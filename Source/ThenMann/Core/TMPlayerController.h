@@ -1,0 +1,31 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/PlayerController.h"
+#include "TMPlayerController.generated.h"
+
+class UTMHudWidget;
+
+/** Owns the HUD widget and switches between game and UI input. */
+UCLASS()
+class THENMANN_API ATMPlayerController : public APlayerController
+{
+	GENERATED_BODY()
+
+public:
+	virtual void BeginPlay() override;
+
+	UFUNCTION(BlueprintPure, Category = "HUD") UTMHudWidget* GetHudWidget() const { return Hud; }
+
+	/** Opens the "hang out - where to?" menu for this companion (switches to UI input). */
+	UFUNCTION(BlueprintCallable, Category = "UI") class UTMHangoutWidget* OpenHangoutMenu(class ATMCharacter* Companion);
+	UFUNCTION(BlueprintPure, Category = "UI") class UTMHangoutWidget* GetHangoutMenu() const { return HangoutMenu; }
+
+	/** Menu screens (wardrobe, phone...) call these. UI mode shows the mouse cursor and pauses game input. */
+	UFUNCTION(BlueprintCallable, Category = "UI") void EnterUIMode();
+	UFUNCTION(BlueprintCallable, Category = "UI") void ExitUIMode();
+
+protected:
+	UPROPERTY() TObjectPtr<UTMHudWidget> Hud;
+	UPROPERTY() TObjectPtr<class UTMHangoutWidget> HangoutMenu;
+};

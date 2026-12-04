@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.8",
+	"Category": "",
+	"Description": "GTA THENNADU - Southern Tamil Nadu open-world action-adventure",
+	"Modules": [
+		{
+			"Name": "ThenMann",
+			"Type": "Runtime",
+			"LoadingPhase": "Default",
+			"AdditionalDependencies": [ "Engine" ]
+		}
+	],
+	"Plugins": [
+		{ "Name": "ModelingToolsEditorMode", "Enabled": true, "TargetAllowList": [ "Editor" ] },
+		{ "Name": "ChaosVehiclesPlugin", "Enabled": true },
+		{ "Name": "ControlRig", "Enabled": true },
+		{ "Name": "MetaHumanCharacter", "Enabled": true, "TargetAllowList": [ "Editor" ] },
+		{ "Name": "MetaHuman", "Enabled": true, "TargetAllowList": [ "Editor" ] },
+		{ "Name": "PythonScriptPlugin", "Enabled": true, "TargetAllowList": [ "Editor" ] },
+		{ "Name": "EditorScriptingUtilities", "Enabled": true, "TargetAllowList": [ "Editor" ] }
+	]
+}

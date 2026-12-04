@@ -1,0 +1,47 @@
+{
+  "_note": "DRAFT Tamil lines for the ASVI hangout. They were written by an AI assistant and MUST be reviewed and corrected by a fluent Tamil speaker before release. English is the subtitle.",
+  "destinations": [
+    {
+      "id": "TeaShop",
+      "name": "Tea Shop (placeholder)",
+      "locked": false,
+      "lockedReason": "",
+      "arrivalTamil": "வந்துட்டோம்! இன்னைக்கு டீ உன் செலவு.",
+      "arrivalEnglish": "We're here! Tea is on you today."
+    },
+    {
+      "id": "Courtallam",
+      "name": "Courtallam Road (placeholder)",
+      "locked": false,
+      "lockedReason": "",
+      "arrivalTamil": "இந்த இடம் எனக்கு ரொம்ப பிடிக்கும்.",
+      "arrivalEnglish": "I really like this place."
+    },
+    {
+      "id": "SwapnPoint",
+      "name": "Swapn Point",
+      "locked": true,
+      "lockedReason": "Location not verified yet. Needs a photo or map pin from the owner.",
+      "arrivalTamil": "",
+      "arrivalEnglish": ""
+    }
+  ],
+  "boarding": {
+    "tamil": "சரி, கிளம்பலாம்! நான் ரெடி.",
+    "english": "Okay, let's go! I'm ready."
+  },
+  "ride": {
+    "morning": [
+      { "tamil": "இன்னைக்கு காலை நல்லா இருக்கு, இல்ல?", "english": "The morning feels nice today, doesn't it?" },
+      { "tamil": "அஜய், மெதுவா ஓட்டு! நான் இன்னும் டீ குடிக்கல.", "english": "Ajay, drive slowly! I haven't even had my tea yet." }
+    ],
+    "afternoon": [
+      { "tamil": "வெயில் அதிகமா இருக்கு. ஏசி போடு!", "english": "It's so hot. Turn on the AC!" },
+      { "tamil": "நீ ஓட்டுறது பாத்தா எனக்கு பயமா இருக்கு.", "english": "Watching you drive makes me nervous." }
+    ],
+    "evening": [
+      { "tamil": "மாலை நேரம் ரொம்ப அழகா இருக்கு.", "english": "The evening looks so beautiful." },
+      { "tamil": "இன்னைக்கு நாம எங்க போனாலும் ஜாலிதான்!", "english": "Wherever we go today, it'll be fun!" }
+    ]
+  }
+}

@@ -1,0 +1,710 @@
+#include "Core/TMGameMode.h"
+#include "EngineUtils.h"
+#include "HAL/FileManager.h"
+#include "HAL/PlatformMisc.h"
+#include "Misc/Paths.h"
+#include "UnrealClient.h"
+#include "Interaction/TMInteractables.h"
+#include "Core/TMPlayerController.h"
+#include "Hangout/TMDestinationMarker.h"
+#include "Hangout/TMHangoutSubsystem.h"
+#include "UI/TMHangoutWidget.h"
+#include "UI/TMHudWidget.h"
+#include "UI/TMWardrobeWidget.h"
+#include "Characters/TMCharacter.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/GameInstance.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/World.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Vehicles/TMVehicle.h"
+#include "ChaosWheeledVehicleMovementComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/CommandLine.h"
+#include "SaveSystem/TMGameStateSubsystem.h"
+#include "TimerManager.h"
+
+ATMGameMode::ATMGameMode()
+{
+	DefaultPawnClass = ATMCharacter::StaticClass();
+	PlayerControllerClass = ATMPlayerController::StaticClass();
+}
+
+void ATMGameMode::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// `-TMSelfTest` runs the save/relationship/wardrobe checks, then the interaction checks.
+	if (FParse::Param(FCommandLine::Get(), TEXT("TMSelfTest")))
+	{
+		if (UTMGameStateSubsystem* State = GetGameInstance()->GetSubsystem<UTMGameStateSubsystem>())
+		{
+			State->RunSelfTest();
+		}
+		FTimerHandle Handle;
+		GetWorldTimerManager().SetTimer(Handle, this, &ATMGameMode::RunInteractionSelfTest, 1.0f, false);
+	}
+
+	if (FParse::Param(FCommandLine::Get(), TEXT("TMTour")))
+	{
+		IFileManager::Get().MakeDirectory(*(FPaths::ProjectSavedDir() / TEXT("Tour")), true);
+		// First shot waits longer: shaders compile and lighting settles after the level loads.
+		GetWorldTimerManager().SetTimer(TourTimer, this, &ATMGameMode::TourStep, 10.0f, false);
+	}
+}
+
+namespace
+{
+	struct FTourStop { FVector Loc; float Yaw; float Pitch; const TCHAR* Name; float Delay = 4.f; };
+	// Character stands 92 cm above the floor. Floors: ground 0, upper 320, terrace 640.
+	const FTourStop GTourStops[] = {
+		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("01_gate_front_of_house") },
+		{ FVector(600, -300, 92),  90.f, -5.f,  TEXT("02_yard_front_door") },
+		{ FVector(550, -90, 92),   90.f, -5.f,  TEXT("03_front_door_prompt") },
+		{ FVector(300, 250, 92),    0.f, -8.f,  TEXT("04_living_room") },
+		{ FVector(250, 600, 92),   90.f, -8.f,  TEXT("05_kitchen") },
+		{ FVector(600, 300, 412), 90.f, -8.f,   TEXT("06_upper_lounge") },
+		{ FVector(250, 600, 412), 90.f, -8.f,   TEXT("07_ajay_room") },
+		{ FVector(600, -100, 412), -90.f, -8.f, TEXT("08_balcony_view") },
+		{ FVector(600, 600, 732),  0.f, -10.f,  TEXT("09_terrace") },
+		{ FVector(250, 600, 412), 90.f, -8.f,   TEXT("10_wardrobe_screen") },   // opens AJAY's wardrobe screen
+		{ FVector(540, 170, 92),   90.f, -6.f,  TEXT("11_ajay_meets_asvi") },    // ASVI (680,350) stands ahead-right, not hidden behind AJAY
+		{ FVector(-80, 360, 92),  180.f, -8.f,  TEXT("12_garage_car") },         // the parked car, seen from the garage door side
+		{ FVector(-90, 260, 92),  180.f, -8.f,  TEXT("13_driving_out_of_garage"), 1.8f },   // gets in (Interact) and drives for ~1.8s, speed on HUD
+		{ FVector(680, 250, 92),   90.f, -6.f,  TEXT("14_hangout_menu"), 2.0f },             // talks to ASVI: destination menu
+		{ FVector(680, 250, 92),   90.f, -6.f,  TEXT("15_hangout_ride"), 0.5f },             // picks Tea Shop: ASVI boards, boarding subtitle, driving
+		{ FVector(-120, -300, 92), 163.f, -6.f, TEXT("16_hangout_arrival"), 0.8f },          // arrived: ASVI out, arrival subtitle + friendship notice
+	};
+}
+
+void ATMGameMode::TourStep()
+{
+	// If the previous stop left the player driving, get out first so the tour can place the character.
+	if (ATMVehicle* Driving = Cast<ATMVehicle>(UGameplayStatics::GetPlayerPawn(this, 0)))
+	{
+		Driving->DoThrottle(0.f);
+		Driving->ExitVehicle();
+	}
+	ATMCharacter* Player = Cast<ATMCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
+	ATMPlayerController* PC = Player ? Cast<ATMPlayerController>(Player->GetController()) : nullptr;
+	if (!Player || !PC) { UE_LOG(LogTemp, Display, TEXT("TM TOUR: no player, exiting")); FPlatformMisc::RequestExit(false); return; }
+
+	// Close a wardrobe screen left open by the previous stop.
+	for (TActorIterator<ATMWardrobe> It(GetWorld()); It; ++It)
+	{
+		if (It->IsUiOpen()) { It->GetActiveWidget()->CloseWardrobe(); }
+	}
+
+	if (TourIndex >= UE_ARRAY_COUNT(GTourStops))
+	{
+		UE_LOG(LogTemp, Display, TEXT("TM TOUR DONE (%d shots)"), TourIndex);
+		FPlatformMisc::RequestExit(false);
+		return;
+	}
+
+	const FTourStop& Stop = GTourStops[TourIndex];
+	if (TourIndex == 0) { GetWorld()->Exec(GetWorld(), TEXT("DisableAllScreenMessages")); }   // hide "Preparing Shaders" etc.
+	// The tour owns the camera: ignore keyboard/mouse so stray input cannot move the player,
+	// and place the player without sweeping (TeleportTo can refuse when it thinks it overlaps).
+	PC->SetIgnoreMoveInput(true);
+	PC->SetIgnoreLookInput(true);
+	Player->GetCharacterMovement()->StopMovementImmediately();
+	Player->SetActorLocationAndRotation(Stop.Loc, FRotator(0.f, Stop.Yaw, 0.f), /*bSweep*/ false, nullptr, ETeleportType::ResetPhysics);
+	PC->SetControlRotation(FRotator(Stop.Pitch, Stop.Yaw, 0.f));
+
+	if (FCString::Strstr(Stop.Name, TEXT("wardrobe")))
+	{
+		for (TActorIterator<ATMWardrobe> It(GetWorld()); It; ++It)
+		{
+			if (It->WardrobeOwner == ETMCharacterId::Ajay) { It->Interact(Player); break; }
+		}
+	}
+	if (FCString::Strstr(Stop.Name, TEXT("hangout_menu")))
+	{
+		UE_LOG(LogTemp, Display, TEXT("TM TOUR hangout menu opened = %d"), Player->TryInteract() ? 1 : 0);
+	}
+	else if (FCString::Strstr(Stop.Name, TEXT("hangout_ride")))
+	{
+		bool bStarted = false;
+		if (UTMHangoutWidget* Menu = PC->GetHangoutMenu()) { bStarted = Menu->ChooseDestination(TEXT("TeaShop")); }
+		UE_LOG(LogTemp, Display, TEXT("TM TOUR hangout started from the menu = %d"), bStarted ? 1 : 0);
+		if (ATMVehicle* Car = Cast<ATMVehicle>(UGameplayStatics::GetPlayerPawn(this, 0))) { Car->DoSteering(0.f); Car->DoThrottle(0.5f); }
+	}
+	if (FCString::Strstr(Stop.Name, TEXT("driving")))
+	{
+		// What is directly under the car? (the car rests ~60 cm higher in the garage than in the open yard)
+		for (TActorIterator<ATMVehicle> CarIt(GetWorld()); CarIt; ++CarIt)
+		{
+			TArray<FHitResult> Hits;
+			FCollisionQueryParams Q(SCENE_QUERY_STAT(TMUnderCar), false, *CarIt);
+			const FVector C = CarIt->GetActorLocation();
+			// Trace down from below the garage roof at the centre and at points around the car (along its own axes).
+			const FVector Fw = CarIt->GetActorForwardVector(), Rt = CarIt->GetActorRightVector();
+			const FVector Offsets[] = { FVector::ZeroVector, Fw * 180.f, -Fw * 180.f, Rt * 80.f, -Rt * 80.f };
+			for (const FVector& O : Offsets)
+			{
+				FHitResult H;
+				const FVector S(C.X + O.X, C.Y + O.Y, 250.f);
+				const bool bHit = GetWorld()->LineTraceSingleByChannel(H, S, FVector(S.X, S.Y, -50.f), ECC_Visibility, Q);
+				UE_LOG(LogTemp, Display, TEXT("TM TOUR   below car at (%.0f,%.0f): %s top z=%.0f"), S.X, S.Y, bHit ? *GetNameSafe(H.GetActor()) : TEXT("nothing"), bHit ? H.ImpactPoint.Z : -999.f);
+			}
+			UE_LOG(LogTemp, Display, TEXT("TM TOUR   car before entering: pos=%s awake=%d"), *C.ToCompactString(), CarIt->GetMesh()->RigidBodyIsAwake() ? 1 : 0);
+		}
+		// Get in through the normal Interact path and drive: proves the car works in the real map.
+		const bool bEntered = Player->TryInteract();
+		UE_LOG(LogTemp, Display, TEXT("TM TOUR driving stop: entered car = %d"), bEntered ? 1 : 0);
+		if (ATMVehicle* Car = Cast<ATMVehicle>(UGameplayStatics::GetPlayerPawn(this, 0))) { Car->DoThrottle(0.6f); }
+	}
+	GetWorldTimerManager().SetTimer(TourTimer, this, &ATMGameMode::TourShoot, Stop.Delay, false);
+}
+
+void ATMGameMode::TourShoot()
+{
+	const FTourStop& Stop = GTourStops[TourIndex];
+
+	// Log what the game believes at this moment so screenshots can be cross-checked against state.
+	if (const ATMVehicle* Car = Cast<ATMVehicle>(UGameplayStatics::GetPlayerPawn(this, 0)))
+	{
+		UE_LOG(LogTemp, Display, TEXT("TM TOUR   driving: car speed at shot %.1f km/h at %s"), Car->GetSpeedKmh(), *Car->GetActorLocation().ToCompactString());
+	}
+	if (const ATMCharacter* Player = Cast<ATMCharacter>(UGameplayStatics::GetPlayerPawn(this, 0)))
+	{
+		const ATMInteractable* Focus = Player->FindInteractable();
+		UE_LOG(LogTemp, Display, TEXT("TM TOUR state %s: want=%s pos=%s yaw=%.0f vel=%s lastInput=%s focus=%s prompt='%s'"), Stop.Name,
+			*Stop.Loc.ToCompactString(), *Player->GetActorLocation().ToCompactString(), Player->GetActorRotation().Yaw,
+			*Player->GetVelocity().ToCompactString(), *Player->GetLastMovementInputVector().ToCompactString(),
+			Focus ? *Focus->GetName() : TEXT("none"), Focus ? *Focus->GetPrompt().ToString() : TEXT(""));
+		for (TActorIterator<ATMDoor> It(GetWorld()); It; ++It)
+		{
+			UE_LOG(LogTemp, Display, TEXT("TM TOUR   door %s open=%d"), *It->GetActorLabel(), It->IsOpen() ? 1 : 0);
+		}
+	}
+
+	const FString Path = FPaths::ProjectSavedDir() / TEXT("Tour") / (FString(Stop.Name) + TEXT(".png"));
+	FScreenshotRequest::RequestScreenshot(Path, /*bShowUI*/ true, /*bAddFilenameSuffix*/ false);
+	UE_LOG(LogTemp, Display, TEXT("TM TOUR shot %s"), *Path);
+	++TourIndex;
+	GetWorldTimerManager().SetTimer(TourTimer, this, &ATMGameMode::TourStep, 2.0f, false);
+}
+
+void ATMGameMode::RunInteractionSelfTest()
+{
+	bool bOk = true;
+	auto Check = [&bOk](bool Cond, const char* What)
+	{
+		UE_LOG(LogTemp, Display, TEXT("TM INTERACT %s: %s"), Cond ? TEXT("ok  ") : TEXT("FAIL"), UTF8_TO_TCHAR(What));
+		bOk &= Cond;
+	};
+
+	UWorld* World = GetWorld();
+	ATMCharacter* Player = Cast<ATMCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
+	UTMGameStateSubsystem* State = GetGameInstance()->GetSubsystem<UTMGameStateSubsystem>();
+	Check(Player != nullptr && State != nullptr, "player pawn and game state exist");
+	if (!Player || !State) { UE_LOG(LogTemp, Display, TEXT("TM INTERACT RESULT: FAIL")); return; }
+	State->NewGame();
+
+	// ---------------- character bodies (placeholder mannequins; no photo likeness yet)
+	Check(Player->GetBodyMeshName() == TEXT("SKM_Manny_Simple"), "AJAY uses the Manny body");
+	Check(Player->GetMesh()->GetAnimInstance() != nullptr, "AJAY has a running animation instance");
+	{
+		FActorSpawnParameters P;
+		P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		ATMCharacter* TestAsvi = World->SpawnActor<ATMCharacter>(FVector(5000, 5000, 200), FRotator::ZeroRotator, P);
+		ATMCharacter* TestAfi = World->SpawnActor<ATMCharacter>(FVector(5200, 5000, 200), FRotator::ZeroRotator, P);
+		Check(TestAsvi && TestAfi, "ASVI and AFI test pawns spawned");
+		if (TestAsvi && TestAfi)
+		{
+			TestAsvi->SetCharacterId(ETMCharacterId::Asvi);
+			TestAfi->SetCharacterId(ETMCharacterId::Afi);
+			Check(TestAsvi->GetBodyMeshName() == TEXT("SKM_Quinn_Simple") && TestAsvi->GetCharacterDisplayName().ToString() == TEXT("ASVI"), "ASVI uses the Quinn body and is named ASVI");
+			Check(TestAfi->GetBodyMeshName() == TEXT("SKM_Quinn_Simple") && TestAfi->GetCharacterDisplayName().ToString() == TEXT("AFI"), "AFI uses a Quinn body and is named AFI");
+			Check(TestAsvi->GetMesh()->GetMaterial(0) != TestAfi->GetMesh()->GetMaterial(0), "ASVI and AFI have different body materials");
+			Check(TestAsvi->GetBodyMeshName() != Player->GetBodyMeshName(), "ASVI's body differs from AJAY's");
+			TestAsvi->Destroy();
+			TestAfi->Destroy();
+		}
+	}
+
+	// ---------------- door in front of the player (player faces +Y at the gate)
+	const FVector P = Player->GetActorLocation();
+	const FVector Fwd = Player->GetActorForwardVector();
+	const float GroundZ = P.Z - 92.15f;                       // capsule rests ~92 cm above ground
+	FVector DoorPos = P + Fwd * 120.f;                        // hinge 120 cm ahead
+	DoorPos.Z = GroundZ;
+	DoorPos.X -= 60.f;                                        // door panel spans X -60..+60 around the player's line
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	ATMDoor* Door = World->SpawnActor<ATMDoor>(DoorPos, FRotator::ZeroRotator, Params);
+	Check(Door != nullptr, "door spawned");
+	if (!Door) { return; }
+	Door->ConfigureDoor(120.f, 90.f);
+
+	// a sofa directly behind the player must not be picked
+	ATMSofa* BehindSofa = World->SpawnActor<ATMSofa>(P - Fwd * 90.f + FVector(0, 0, -P.Z + GroundZ + 40.f), FRotator::ZeroRotator, Params);
+	Check(BehindSofa != nullptr, "sofa behind player spawned");
+
+	Check(Player->FindInteractable() == Door, "FindInteractable picks the door in front, not the sofa behind");
+
+	// ---------------- HUD
+	ATMPlayerController* PC = Cast<ATMPlayerController>(Player->GetController());
+	Check(PC != nullptr, "player controller is ATMPlayerController");
+	UTMHudWidget* Hud = PC ? PC->GetHudWidget() : nullptr;
+	Check(Hud != nullptr && Hud->IsInViewport(), "HUD widget created and on screen");
+	if (Hud)
+	{
+		Hud->Refresh();
+		Check(Hud->IsPromptVisible() && Hud->GetPromptText().ToString().Contains(TEXT("Open door")), "HUD prompt shows 'Open door' for the door in front");
+		State->CurrentSave->Money = 1234;
+		State->CurrentSave->Day = 2;
+		State->CurrentSave->GameHour = 7.5f;
+		Hud->Refresh();
+		Check(Hud->GetMoneyText().ToString() == TEXT("Rs. 1234"), "HUD money text");
+		Check(Hud->GetTimeText().ToString() == TEXT("Day 2  07:30"), "HUD day/time text");
+		Check(Hud->GetObjectiveText().ToString().Contains(TEXT("ASVI")), "HUD objective text mentions ASVI");
+		Hud->ShowNotification(FText::FromString(TEXT("Saved")), 3.f);
+		Check(Hud->IsNotificationVisible() && Hud->GetNotificationText().ToString() == TEXT("Saved"), "HUD notification shows");
+		State->NewGame();
+	}
+
+	// closed door blocks a walking capsule; open door lets it pass
+	auto Blocked = [&]() -> bool
+	{
+		// Start close to the door: the test sofa is parked behind the player and must not be in the sweep path.
+		const FVector S(DoorPos.X + 60.f, DoorPos.Y - 90.f, GroundZ + 95.f);
+		const FVector E(DoorPos.X + 60.f, DoorPos.Y + 150.f, GroundZ + 95.f);
+		FHitResult Hit;
+		FCollisionQueryParams Q(SCENE_QUERY_STAT(TMDoorTest), false, Player);
+		return World->SweepSingleByChannel(Hit, S, E, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeCapsule(35.f, 90.f), Q);
+	};
+	// remove the behind-sofa from the sweep path (it is behind the start point anyway)
+	Check(!Door->IsOpen() && Blocked(), "closed door blocks the capsule");
+	Check(Player->TryInteract() && Door->IsOpen(), "TryInteract opens the door");
+	if (Hud) { Hud->Refresh(); Check(Hud->GetPromptText().ToString().Contains(TEXT("Close door")), "HUD prompt switches to 'Close door'"); }
+	Check(!Blocked(), "open door lets the capsule pass");
+	Check(Player->TryInteract() && !Door->IsOpen(), "TryInteract closes the door again");
+
+	// ---------------- sofa: sit locks movement, interact again stands up
+	ATMSofa* Sofa = World->SpawnActor<ATMSofa>(FVector(3000, 3000, GroundZ + 40.f), FRotator::ZeroRotator, Params);
+	Check(Sofa->Interact(Player), "sit on sofa");
+	Check(Sofa->IsOccupied() && Player->LockedInteractable == Sofa && Player->GetCharacterMovement()->MovementMode == MOVE_None, "seated: movement locked");
+	if (Hud) { Hud->Refresh(); Check(Hud->GetPromptText().ToString().Contains(TEXT("Stand up")), "HUD prompt shows 'Stand up' while seated"); }
+	Check(Player->TryInteract(), "interact key while seated goes to the sofa");
+	Check(!Sofa->IsOccupied() && Player->LockedInteractable == nullptr && Player->GetCharacterMovement()->MovementMode == MOVE_Walking, "stood up: movement restored");
+
+	// ---------------- bed: advances time and autosaves (uses slot 98, not the real autosave slot)
+	ATMBed* Bed = World->SpawnActor<ATMBed>(FVector(3200, 3000, GroundZ + 25.f), FRotator::ZeroRotator, Params);
+	Bed->AutosaveSlot = 98;
+	State->CurrentSave->GameHour = 22.f;
+	const int32 DayBefore = State->CurrentSave->Day;
+	Check(Bed->Interact(Player), "sleep in bed");
+	Check(State->CurrentSave->GameHour == 7.f && State->CurrentSave->Day == DayBefore + 1, "time advanced to 07:00 next day");
+	Check(State->DoesSlotExist(98), "bed autosaved");
+	State->DeleteSlot(98);
+
+	// ---------------- wardrobes: change the owner's outfit; wrong character is refused
+	State->UnlockClothing(TEXT("Ajay_FestivalShirt"));
+	ATMWardrobe* AjayWardrobe = World->SpawnActor<ATMWardrobe>(FVector(3400, 3000, GroundZ + 100.f), FRotator::ZeroRotator, Params);
+	AjayWardrobe->WardrobeOwner = ETMCharacterId::Ajay;
+	ATMWardrobe* AsviWardrobe = World->SpawnActor<ATMWardrobe>(FVector(3600, 3000, GroundZ + 100.f), FRotator::ZeroRotator, Params);
+	AsviWardrobe->WardrobeOwner = ETMCharacterId::Asvi;
+
+	Check(State->GetCurrentOutfit(ETMCharacterId::Ajay).Top == TEXT("Ajay_CasualShirt"), "AJAY starts in casual shirt");
+	Check(!AsviWardrobe->Interact(Player), "AJAY cannot use ASVI's wardrobe");
+	Check(!AsviWardrobe->IsUiOpen(), "ASVI's wardrobe screen did not open for AJAY");
+
+	// Opening the wardrobe shows the screen and switches to UI input.
+	Check(AjayWardrobe->Interact(Player), "AJAY opens AJAY's wardrobe");
+	Check(AjayWardrobe->IsUiOpen(), "wardrobe screen is on screen");
+	Check(PC && PC->bShowMouseCursor && PC->IsMoveInputIgnored(), "UI mode: cursor shown, movement paused");
+	UTMWardrobeWidget* W = AjayWardrobe->GetActiveWidget();
+	Check(W != nullptr, "wardrobe widget exists");
+	if (W)
+	{
+		const FName Top(TEXT("Top")), Bottom(TEXT("Bottom")), Shoes(TEXT("Shoes")), Accessory(TEXT("Accessory"));
+		Check(W->GetTitleText().ToString().Contains(TEXT("AJAY")), "wardrobe title names AJAY");
+		Check(W->GetItemText(Top).ToString() == TEXT("Casual Shirt"), "top row shows Casual Shirt");
+		Check(W->GetItemText(Shoes).ToString() == TEXT("(none)"), "shoes row shows (none) at start");
+
+		W->StepSlot(Top, +1);
+		Check(State->GetCurrentOutfit(ETMCharacterId::Ajay).Top == TEXT("Ajay_FestivalShirt") && W->GetItemText(Top).ToString() == TEXT("Festival Shirt"), "next top -> Festival Shirt (model and screen agree)");
+		W->StepSlot(Top, +1);
+		Check(State->GetCurrentOutfit(ETMCharacterId::Ajay).Top == TEXT("Ajay_BlueCottonShirt") && W->GetItemText(Top).ToString() == TEXT("Blue Cotton Shirt"), "next top wraps to Blue Cotton Shirt");
+		W->StepSlot(Top, -1);
+		W->StepSlot(Top, -1);
+		Check(State->GetCurrentOutfit(ETMCharacterId::Ajay).Top == TEXT("Ajay_CasualShirt"), "previous twice returns to Casual Shirt");
+		W->StepSlot(Bottom, +1);
+		Check(State->GetCurrentOutfit(ETMCharacterId::Ajay).Bottom == TEXT("Ajay_Trousers"), "next bottom -> Trousers");
+		W->StepSlot(Shoes, +1);
+		Check(State->GetCurrentOutfit(ETMCharacterId::Ajay).Shoes == TEXT("Ajay_Sneakers") && W->GetItemText(Shoes).ToString() == TEXT("Sneakers"), "next shoes -> Sneakers");
+		W->StepSlot(Accessory, +1);
+		Check(W->GetStatusText().ToString().Contains(TEXT("No owned items")), "empty accessory slot reports no owned items");
+		Check(State->GetCurrentOutfit(ETMCharacterId::Asvi).Top == TEXT("Asvi_CasualTop"), "ASVI's outfit untouched by AJAY's wardrobe");
+
+		W->SaveLook();
+		W->StepSlot(Top, +1);
+		const FName ChangedTop = State->GetCurrentOutfit(ETMCharacterId::Ajay).Top;
+		W->LoadLook();
+		Check(ChangedTop != State->GetCurrentOutfit(ETMCharacterId::Ajay).Top && State->GetCurrentOutfit(ETMCharacterId::Ajay).Top == TEXT("Ajay_CasualShirt"), "Save look / Load look restores the saved outfit");
+
+		W->CloseWardrobe();
+		Check(!AjayWardrobe->IsUiOpen(), "Close removes the wardrobe screen");
+		Check(PC && !PC->bShowMouseCursor && !PC->IsMoveInputIgnored(), "back to gameplay input: cursor hidden, movement restored");
+	}
+
+	// The outfit chosen in the wardrobe persists through a save/load cycle.
+	State->EquipClothing(ETMCharacterId::Ajay, TEXT("Top"), TEXT("Ajay_FestivalShirt"));
+	State->SaveToSlot(97);
+	State->NewGame();
+	State->LoadFromSlot(97);
+	Check(State->GetCurrentOutfit(ETMCharacterId::Ajay).Top == TEXT("Ajay_FestivalShirt") && State->GetCurrentOutfit(ETMCharacterId::Ajay).Shoes == TEXT("Ajay_Sneakers"), "wardrobe choices persist after save and reload");
+	State->DeleteSlot(97);
+
+	// ---------------- television
+	ATMTelevision* TV = World->SpawnActor<ATMTelevision>(FVector(3800, 3000, GroundZ + 60.f), FRotator::ZeroRotator, Params);
+	Check(!TV->IsOn() && TV->Interact(Player) && TV->IsOn() && TV->Interact(Player) && !TV->IsOn(), "TV toggles on and off");
+
+	// With nothing usable in range, the HUD prompt must hide.
+	Door->Destroy();
+	BehindSofa->Destroy();
+	if (Hud) { Hud->Refresh(); Check(!Hud->IsPromptVisible(), "HUD prompt hides when nothing is in range"); }
+
+	State->NewGame();
+	UE_LOG(LogTemp, Display, TEXT("TM INTERACT RESULT: %s"), bOk ? TEXT("PASS") : TEXT("FAIL"));
+
+	GetWorldTimerManager().SetTimer(VehicleTimer, this, &ATMGameMode::RunVehicleSelfTest, 1.0f, false);
+}
+
+// ======================================================================== vehicle test
+void ATMGameMode::VehicleCheck(bool bCond, const char* What)
+{
+	UE_LOG(LogTemp, Display, TEXT("TM VEHICLE %s: %s"), bCond ? TEXT("ok  ") : TEXT("FAIL"), UTF8_TO_TCHAR(What));
+	bVehicleOk &= bCond;
+}
+
+void ATMGameMode::RunVehicleSelfTest()
+{
+	ATMCharacter* Player = Cast<ATMCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
+	if (!Player) { UE_LOG(LogTemp, Display, TEXT("TM VEHICLE RESULT: FAIL (no player)")); return; }
+
+	// The map has a car parked in the garage (placed by tools/make_safehouse.py). It must settle on its wheels like a spawned one.
+	// Doors: where is each panel actually? (a car must never rest on one)
+	for (TActorIterator<ATMDoor> DoorIt(GetWorld()); DoorIt; ++DoorIt)
+	{
+		const FBox DB = DoorIt->GetComponentsBoundingBox();
+		UE_LOG(LogTemp, Display, TEXT("TM VEHICLE   door %s: origin=%s open=%d bounds min=%s max=%s"), *DoorIt->GetActorLabel(),
+			*DoorIt->GetActorLocation().ToCompactString(), DoorIt->IsOpen() ? 1 : 0, *DB.Min.ToCompactString(), *DB.Max.ToCompactString());
+	}
+
+	TArray<ATMVehicle*> PlacedCars;
+	for (TActorIterator<ATMVehicle> It(GetWorld()); It; ++It) { PlacedCars.Add(*It); }
+	for (ATMVehicle* Placed : PlacedCars)
+	{
+		VehicleDiagnosticsFor(Placed, TEXT("placed garage car"));
+		const float Rest = Placed->GetActorLocation().Z;
+		UE_LOG(LogTemp, Display, TEXT("TM VEHICLE measured: placed car %s rests at z=%.1f (a car on its wheels on flat ground rests at about z=17)"), *Placed->GetActorLabel(), Rest);
+		VehicleCheck(Rest < 40.f, "the car parked in the garage rests on its wheels, not hovering");
+	}
+
+	// The yard is walled (X -690..1690, Y -790..1190). Test on the long runway: car at the west end
+	// pointing +X (about 1900 cm of free road), player standing beside it. Ground top is z=0.
+	FActorSpawnParameters P;
+	P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	Player->SetActorLocationAndRotation(FVector(-420.f, -480.f, 92.15f), FRotator(0.f, 0.f, 0.f), false, nullptr, ETeleportType::ResetPhysics);
+	const FVector Pos(-420.f, -650.f, 110.f);
+	TestCar = GetWorld()->SpawnActor<ATMVehicle>(Pos, FRotator::ZeroRotator, P);
+	VehicleCheck(TestCar != nullptr, "car spawned");
+	if (!TestCar) { return; }
+	GetWorldTimerManager().SetTimer(VehicleTimer, this, &ATMGameMode::VehiclePhase1, 2.5f, false);   // let it settle on its wheels
+}
+
+void ATMGameMode::VehiclePhase1()
+{
+	ATMCharacter* Player = Cast<ATMCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
+	ATMPlayerController* PC = Player ? Cast<ATMPlayerController>(Player->GetController()) : nullptr;
+	if (!Player || !PC || !TestCar) { VehicleCheck(false, "player, controller and car exist"); return; }
+
+	VehicleCheck(TestCar->GetMesh()->GetSkeletalMeshAsset() && TestCar->GetMesh()->GetSkeletalMeshAsset()->GetName() == TEXT("SKM_SportsCar"), "car uses the sports car body");
+	VehicleCheck(TestCar->GetSpeedKmh() < 3.f, "parked car is stationary (handbrake holds it)");
+
+	VehicleCheck(Player->FindVehicle() == TestCar, "FindVehicle finds the parked car near the player");
+	VehicleCheck(Player->GetInteractionPrompt().ToString().Contains(TEXT("Drive car")), "interaction prompt says 'Drive car'");
+
+	UTMHudWidget* Hud = PC->GetHudWidget();
+	if (Hud) { Hud->Refresh(); VehicleCheck(Hud->GetPromptText().ToString().Contains(TEXT("Drive car")), "HUD prompt says 'Drive car'"); }
+
+	VehicleCheck(Player->TryInteract(), "Interact gets into the car");
+	VehicleCheck(PC->GetPawn() == TestCar && TestCar->IsOccupied(), "controller now possesses the car");
+	VehicleCheck(Player->IsHidden(), "driver is hidden while inside");
+	if (Hud)
+	{
+		Hud->Refresh();
+		VehicleCheck(Hud->IsSpeedVisible() && Hud->GetPromptText().ToString().Contains(TEXT("Get out")), "HUD shows speed and 'Get out' while driving");
+	}
+
+	VehicleDiagnostics(TEXT("before throttle"));
+	TestStart = TestCar->GetActorLocation();
+	TestCar->DoThrottle(1.f);
+	VehicleDiagnostics(TEXT("throttle just applied"));
+	GetWorldTimerManager().SetTimer(VehicleTimer, this, &ATMGameMode::VehiclePhase2, 1.0f, false);
+}
+
+void ATMGameMode::VehicleDiagnostics(const TCHAR* When)
+{
+	VehicleDiagnosticsFor(TestCar, When);
+}
+
+void ATMGameMode::VehicleDiagnosticsFor(ATMVehicle* Car, const TCHAR* When)
+{
+	if (!Car) { return; }
+	UChaosWheeledVehicleMovementComponent* M = Cast<UChaosWheeledVehicleMovementComponent>(Car->GetVehicleMovement());
+	USkeletalMeshComponent* Body = Car->GetMesh();
+	UE_LOG(LogTemp, Display, TEXT("TM VEHICLE diag [%s]: pos=%s simPhysics=%d awake=%d wheels=%d gear=%d throttleIn=%.2f brakeIn=%.2f rpm=%.0f linVel=%s bodies=%d"),
+		When, *Car->GetActorLocation().ToCompactString(), Body->IsSimulatingPhysics() ? 1 : 0, Body->RigidBodyIsAwake() ? 1 : 0,
+		M ? M->Wheels.Num() : -1, M ? M->GetCurrentGear() : -99, M ? M->GetThrottleInput() : -1.f, M ? M->GetBrakeInput() : -1.f,
+		M ? M->GetEngineRotationSpeed() : -1.f, *Body->GetPhysicsLinearVelocity().ToCompactString(), Body->Bodies.Num());
+	if (FCString::Strstr(When, TEXT("placed")))
+	{
+		// Which other actors touch the car's bounds (expanded a little)? Reveals what it is resting on.
+		const FBox CarBox = Car->GetComponentsBoundingBox().ExpandBy(40.f);
+		UE_LOG(LogTemp, Display, TEXT("TM VEHICLE   car bounds z=%.0f..%.0f x=%.0f..%.0f y=%.0f..%.0f"),
+			Car->GetComponentsBoundingBox().Min.Z, Car->GetComponentsBoundingBox().Max.Z,
+			Car->GetComponentsBoundingBox().Min.X, Car->GetComponentsBoundingBox().Max.X,
+			Car->GetComponentsBoundingBox().Min.Y, Car->GetComponentsBoundingBox().Max.Y);
+		for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+		{
+			if (*It == Car) { continue; }
+			const FBox B = It->GetComponentsBoundingBox();
+			if (B.IsValid && B.Max.X - B.Min.X < 50000.f && CarBox.Intersect(B))   // skip the huge ground plane
+			{
+				UE_LOG(LogTemp, Display, TEXT("TM VEHICLE   near car: %s [%s] z=%.0f..%.0f"), *It->GetActorLabel(), *It->GetClass()->GetName(), B.Min.Z, B.Max.Z);
+			}
+		}
+	}
+	if (M)
+	{
+		UE_LOG(LogTemp, Display, TEXT("TM VEHICLE diag [%s]: handbrake=%d parked=%d targetGear=%d fwdSpeed=%.1f movingOnGround=%d"),
+			When, M->GetHandbrakeInput() ? 1 : 0, M->IsParked() ? 1 : 0, M->GetTargetGear(), M->GetForwardSpeed(), M->IsMovingOnGround() ? 1 : 0);
+		for (int32 i = 0; i < M->Wheels.Num(); ++i)
+		{
+			if (const UChaosVehicleWheel* W = M->Wheels[i])
+			{
+				UE_LOG(LogTemp, Display, TEXT("TM VEHICLE diag [%s]:   wheel %d inAir=%d angVel=%.2f suspOffset=%.1f steer=%.1f radius=%.1f"),
+					When, i, W->IsInAir() ? 1 : 0, W->GetWheelAngularVelocity(), W->GetSuspensionOffset(), W->GetSteerAngle(), W->GetWheelRadius());
+			}
+		}
+	}
+}
+
+void ATMGameMode::VehicleTrace()
+{
+	if (!TestCar) { return; }
+	UChaosWheeledVehicleMovementComponent* M = Cast<UChaosWheeledVehicleMovementComponent>(TestCar->GetVehicleMovement());
+	if (!M) { return; }
+	TestMinFwd = FMath::Min(TestMinFwd, M->GetForwardSpeed());   // most negative = fastest reversing so far
+	UE_LOG(LogTemp, Display, TEXT("TM VEHICLE trace t=%.2f fwd=%.0f cm/s rpm=%.0f gear=%d/%d rawThrottle=%.1f rawBrake=%.1f pos=%s"),
+		GetWorld()->GetTimeSeconds(), M->GetForwardSpeed(), M->GetEngineRotationSpeed(), M->GetCurrentGear(), M->GetTargetGear(),
+		M->GetThrottleInput(), M->GetBrakeInput(), *TestCar->GetActorLocation().ToCompactString());
+}
+
+void ATMGameMode::VehiclePhase2()
+{
+	VehicleDiagnostics(TEXT("after 4s throttle"));
+	const float Dist = (TestCar->GetActorLocation() - TestStart).Size2D();
+	UE_LOG(LogTemp, Display, TEXT("TM VEHICLE measured: after 1s full throttle speed=%.1f km/h travelled=%.0f cm (x=%.0f)"), TestCar->GetSpeedKmh(), Dist, TestCar->GetActorLocation().X);
+	VehicleCheck(TestCar->GetSpeedKmh() > 10.f, "full throttle gains speed");
+	VehicleCheck(Dist > 100.f, "car actually travels forward");
+	TestYaw = TestCar->GetActorRotation().Yaw;
+	TestCar->DoThrottle(0.5f);      // keep some speed while steering so the turn is measured at speed
+	TestCar->DoSteering(1.f);
+	GetWorldTimerManager().SetTimer(VehicleTimer, this, &ATMGameMode::VehiclePhase3, 1.0f, false);
+}
+
+void ATMGameMode::VehiclePhase3()
+{
+	const float Turned = FMath::Abs(FMath::FindDeltaAngleDegrees(TestYaw, TestCar->GetActorRotation().Yaw));
+	TestSpeed = TestCar->GetSpeedKmh();
+	UE_LOG(LogTemp, Display, TEXT("TM VEHICLE measured: steering for 1s at half throttle turned the car %.1f degrees, speed=%.1f km/h, pos=%s"), Turned, TestSpeed, *TestCar->GetActorLocation().ToCompactString());
+	VehicleCheck(Turned > 8.f, "steering turns the car");
+	VehicleCheck(TestSpeed > 6.f, "car is still moving when the brake test starts");
+	TestCar->DoSteering(0.f);
+	TestCar->DoThrottle(0.f);
+	TestCar->DoBrake(1.f);          // brake while moving forward
+	GetWorldTimerManager().SetTimer(VehicleTraceTimer, this, &ATMGameMode::VehicleTrace, 0.25f, true);   // sample every 0.25s while braking/reversing
+	GetWorldTimerManager().SetTimer(VehicleTimer, this, &ATMGameMode::VehiclePhase4, 0.7f, false);
+}
+
+void ATMGameMode::VehiclePhase4()
+{
+	const float SpeedNow = TestCar->GetSpeedKmh();
+	UE_LOG(LogTemp, Display, TEXT("TM VEHICLE measured: braking for 0.7s took the car from %.1f to %.1f km/h"), TestSpeed, SpeedNow);
+	VehicleCheck(SpeedNow < TestSpeed * 0.6f, "braking while moving slows the car substantially");
+	VehicleDiagnostics(TEXT("0.7s into braking"));
+	// Keep holding the brake: from standstill the car should engage reverse (auto-reverse).
+	GetWorldTimerManager().SetTimer(VehicleTimer, this, &ATMGameMode::VehiclePhase5, 1.8f, false);
+}
+
+void ATMGameMode::VehiclePhase5()
+{
+	ATMCharacter* Player = Cast<ATMCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
+	ATMPlayerController* PC = Cast<ATMPlayerController>(GetWorld()->GetFirstPlayerController());
+	const float SignedFwd = Cast<UChaosWheeledVehicleMovementComponent>(TestCar->GetVehicleMovement())->GetForwardSpeed();   // cm/s, negative = backwards
+	UE_LOG(LogTemp, Display, TEXT("TM VEHICLE measured: final forward speed %.0f cm/s; fastest reverse seen while holding the brake = %.0f cm/s (negative = backwards)"), SignedFwd, TestMinFwd);
+	GetWorldTimerManager().ClearTimer(VehicleTraceTimer);
+	VehicleDiagnostics(TEXT("2.5s into braking"));
+	// The car may hit the yard wall while reversing, so judge the peak reverse speed, not the final speed.
+	VehicleCheck(TestMinFwd < -100.f, "holding the brake after stopping makes the car reverse (peak over 1 m/s backwards)");
+	TestCar->DoBrake(0.f);
+
+	// The driver is still the character we put in; exit through the car.
+	ATMCharacter* Driver = TestCar->GetDriver();
+	VehicleCheck(Driver != nullptr, "car knows its driver");
+	VehicleCheck(TestCar->ExitVehicle(), "ExitVehicle succeeds");
+	VehicleCheck(PC && PC->GetPawn() == Driver && Driver && !Driver->IsHidden(), "control and visibility return to the character");
+	VehicleCheck(Driver && Driver->GetCharacterMovement()->MovementMode == MOVE_Walking, "character can walk again");
+	VehicleCheck(!TestCar->IsOccupied(), "car is empty after exit");
+	if (Driver)
+	{
+		const float Gap = FMath::Sqrt(TestCar->GetComponentsBoundingBox().ComputeSquaredDistanceToPoint(Driver->GetActorLocation()));
+		UE_LOG(LogTemp, Display, TEXT("TM VEHICLE measured: exit spot is %.0f cm from the car body"), Gap);
+		VehicleCheck(Gap > 20.f, "driver is placed outside the car body, not inside it");
+	}
+	if (PC && PC->GetHudWidget()) { PC->GetHudWidget()->Refresh(); VehicleCheck(!PC->GetHudWidget()->IsSpeedVisible(), "HUD speed hides after getting out"); }
+
+	UE_LOG(LogTemp, Display, TEXT("TM VEHICLE RESULT: %s"), bVehicleOk ? TEXT("PASS") : TEXT("FAIL"));
+	TestCar->Destroy();
+	GetWorldTimerManager().SetTimer(HangoutTimer, this, &ATMGameMode::RunHangoutSelfTest, 1.5f, false);
+}
+
+// ======================================================================== hangout test
+void ATMGameMode::HangoutCheck(bool bCond, const char* What)
+{
+	UE_LOG(LogTemp, Display, TEXT("TM HANGOUT %s: %s"), bCond ? TEXT("ok  ") : TEXT("FAIL"), UTF8_TO_TCHAR(What));
+	bHangoutOk &= bCond;
+}
+
+void ATMGameMode::RunHangoutSelfTest()
+{
+	UWorld* World = GetWorld();
+	ATMCharacter* Player = Cast<ATMCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
+	ATMPlayerController* PC = Cast<ATMPlayerController>(UGameplayStatics::GetPlayerController(this, 0));
+	UTMGameStateSubsystem* State = GetGameInstance()->GetSubsystem<UTMGameStateSubsystem>();
+	UTMHangoutSubsystem* Hang = World->GetSubsystem<UTMHangoutSubsystem>();
+	HangoutCheck(Player && PC && State && Hang, "player, controller, game state and hangout system exist");
+	if (!Player || !PC || !State || !Hang) { UE_LOG(LogTemp, Display, TEXT("TM HANGOUT RESULT: FAIL")); return; }
+	HangoutCheck(Hang->WasDialogueLoaded() && Hang->GetLoadedRideLineCount() >= 6, "dialogue file loaded (destinations and ride lines)");
+
+	for (TActorIterator<ATMCharacter> It(World); It; ++It)
+	{
+		if (*It != Player && It->CharacterId == ETMCharacterId::Asvi) { HangoutAsvi = *It; break; }
+	}
+	HangoutCheck(HangoutAsvi != nullptr, "ASVI is standing in the safehouse");
+	for (TActorIterator<ATMVehicle> It(World); It; ++It) { if (!It->IsOccupied()) { HangoutCar = *It; break; } }
+	HangoutCheck(HangoutCar != nullptr, "the garage car exists");
+	if (!HangoutAsvi || !HangoutCar) { UE_LOG(LogTemp, Display, TEXT("TM HANGOUT RESULT: FAIL")); return; }
+
+	State->NewGame();
+	State->CurrentSave->GameHour = 8.f;   // morning ride lines
+	HangoutFriendBefore = State->GetRelationship(TEXT("Ajay"), TEXT("Asvi")).Friendship;
+
+	// Stand in front of ASVI and talk to her.
+	Player->SetActorLocationAndRotation(FVector(680.f, 250.f, 92.15f), FRotator(0.f, 90.f, 0.f), false, nullptr, ETeleportType::ResetPhysics);
+	PC->SetControlRotation(FRotator(0.f, 90.f, 0.f));
+	HangoutCheck(Player->FindCompanion() == HangoutAsvi, "FindCompanion finds ASVI beside the player");
+	HangoutCheck(Player->GetInteractionPrompt().ToString() == TEXT("Hang out with ASVI"), "prompt reads 'Hang out with ASVI'");
+	if (UTMHudWidget* Hud = PC->GetHudWidget()) { Hud->Refresh(); HangoutCheck(Hud->GetPromptText().ToString().Contains(TEXT("Hang out with ASVI")), "HUD shows 'Hang out with ASVI'"); }
+
+	HangoutCheck(Player->TryInteract(), "Interact on ASVI opens the menu");
+	UTMHangoutWidget* Menu = PC->GetHangoutMenu();
+	HangoutCheck(Menu && Menu->IsInViewport() && PC->bShowMouseCursor, "destination menu is on screen in UI mode");
+	if (!Menu) { UE_LOG(LogTemp, Display, TEXT("TM HANGOUT RESULT: FAIL")); return; }
+	HangoutCheck(Menu->GetShownDestinationCount() == 3, "menu lists 3 destinations");
+	HangoutCheck(Menu->GetDestinationLabel(0).ToString().Contains(TEXT("Tea Shop")) && Menu->IsDestinationEnabled(0), "Tea Shop is listed and enabled");
+	HangoutCheck(Menu->IsDestinationEnabled(1), "Courtallam road is listed and enabled");
+	HangoutCheck(Menu->GetDestinationLabel(2).ToString().Contains(TEXT("Swapn Point")) && Menu->GetDestinationLabel(2).ToString().Contains(TEXT("locked")) && !Menu->IsDestinationEnabled(2), "Swapn Point is listed but locked");
+	HangoutCheck(Menu->GetReasonText(2).ToString().Contains(TEXT("not verified")), "Swapn Point shows why it is locked (location not verified)");
+
+	HangoutCheck(!Menu->ChooseDestination(TEXT("SwapnPoint")), "choosing the locked destination is refused");
+	HangoutCheck(!Menu->GetStatusText().IsEmpty() && Menu->IsInViewport() && !Hang->IsHangoutActive(), "refusal shows a message and keeps the menu open");
+
+	HangoutCheck(Menu->ChooseDestination(TEXT("TeaShop")), "choosing Tea Shop starts the hangout");
+	HangoutCheck(Hang->IsHangoutActive() && Hang->GetActiveDestinationId() == TEXT("TeaShop"), "hangout is active for Tea Shop");
+	HangoutCheck(PC->GetPawn() == HangoutCar && HangoutCar->IsOccupied(), "AJAY is now driving the car");
+	HangoutCheck(HangoutCar->GetPassenger() == HangoutAsvi && HangoutAsvi->IsHidden(), "ASVI is in the passenger seat (hidden: no seated pose yet)");
+	HangoutCheck(!Menu->IsInViewport() && !PC->bShowMouseCursor, "menu closed and controls back to gameplay");
+	HangoutCheck(State->CurrentSave->CurrentObjective.ToString().Contains(TEXT("Tea Shop")), "objective says to drive ASVI to the Tea Shop");
+	if (UTMHudWidget* Hud = PC->GetHudWidget())
+	{
+		HangoutCheck(Hud->IsSubtitleVisible() && Hud->GetSubtitleSpeaker().ToString() == TEXT("ASVI"), "boarding subtitle shown, speaker ASVI");
+		HangoutCheck(Hud->GetSubtitleEnglish().ToString().Contains(TEXT("let's go")) && !Hud->GetSubtitleTamil().IsEmpty(), "subtitle has Tamil text and English translation");
+	}
+
+	// Autopilot to the marker (test only): steer towards it, throttle, then coast and brake near it.
+	HangoutElapsed = 0.f;
+	GetWorldTimerManager().SetTimer(HangoutDriveTimer, this, &ATMGameMode::HangoutDriveTick, 0.2f, true);
+}
+
+void ATMGameMode::HangoutDriveTick()
+{
+	UTMHangoutSubsystem* Hang = GetWorld()->GetSubsystem<UTMHangoutSubsystem>();
+	HangoutElapsed += 0.2f;
+	if (!Hang->IsHangoutActive() || HangoutElapsed > 25.f) { HangoutFinish(); return; }
+
+	FVector Target = FVector::ZeroVector;
+	for (TActorIterator<ATMDestinationMarker> It(GetWorld()); It; ++It) { if (It->DestinationId == TEXT("TeaShop")) { Target = It->GetActorLocation(); } }
+	const FVector CarLoc = HangoutCar->GetActorLocation();
+	const float Dist = FVector::Dist2D(CarLoc, Target);
+	if (FMath::Fmod(HangoutElapsed, 2.0f) < 0.19f)   // roughly every 2 seconds
+	{
+		UE_LOG(LogTemp, Display, TEXT("TM HANGOUT trace t=%.1f dist=%.0f speed=%.1f km/h pos=%s"), HangoutElapsed, Dist, HangoutCar->GetSpeedKmh(), *CarLoc.ToCompactString());
+	}
+	const float DesiredYaw = (Target - CarLoc).Rotation().Yaw;
+	const float Delta = FMath::FindDeltaAngleDegrees(HangoutCar->GetActorRotation().Yaw, DesiredYaw);
+	HangoutCar->DoSteering(FMath::Clamp(Delta / 25.f, -1.f, 1.f));
+	// The garage is only ~710 cm from the Tea Shop marker, so start braking late (450 cm) and only while moving
+	// forward fast: braking from a standstill engages reverse by design and would back the car out again.
+	if (Dist > 450.f) { HangoutCar->DoThrottle(0.5f); }
+	else
+	{
+		HangoutCar->DoThrottle(0.f);
+		HangoutCar->DoBrake(HangoutCar->GetSpeedKmh() > 18.f ? 0.4f : 0.f);
+	}
+}
+
+void ATMGameMode::HangoutFinish()
+{
+	GetWorldTimerManager().ClearTimer(HangoutDriveTimer);
+	UWorld* World = GetWorld();
+	UTMHangoutSubsystem* Hang = World->GetSubsystem<UTMHangoutSubsystem>();
+	UTMGameStateSubsystem* State = GetGameInstance()->GetSubsystem<UTMGameStateSubsystem>();
+	ATMPlayerController* PC = Cast<ATMPlayerController>(UGameplayStatics::GetPlayerController(this, 0));
+
+	FVector Target = FVector::ZeroVector;
+	float Radius = 0.f;
+	for (TActorIterator<ATMDestinationMarker> It(World); It; ++It) { if (It->DestinationId == TEXT("TeaShop")) { Target = It->GetActorLocation(); Radius = It->Radius; } }
+	const float Dist = FVector::Dist2D(HangoutCar->GetActorLocation(), Target);
+	UE_LOG(LogTemp, Display, TEXT("TM HANGOUT measured: after %.1fs the car is %.0f cm from the Tea Shop marker (radius %.0f) at %.1f km/h"), HangoutElapsed, Dist, Radius, HangoutCar->GetSpeedKmh());
+
+	HangoutCheck(!Hang->IsHangoutActive(), "arriving near the marker slowly completes the hangout");
+	HangoutCheck(Dist < Radius + 50.f, "the car really is at the destination");
+	HangoutCheck(HangoutCar->GetPassenger() == nullptr && !HangoutAsvi->IsHidden(), "ASVI got out of the car and is visible again");
+	const float Gap = FMath::Sqrt(HangoutCar->GetComponentsBoundingBox().ComputeSquaredDistanceToPoint(HangoutAsvi->GetActorLocation()));
+	UE_LOG(LogTemp, Display, TEXT("TM HANGOUT measured: ASVI stands %.0f cm from the car body; movement mode %d (1=walking 2=nav-walking 3=falling 0=none) at %s, has controller=%d"),
+		Gap, (int32)HangoutAsvi->GetCharacterMovement()->MovementMode, *HangoutAsvi->GetActorLocation().ToCompactString(), HangoutAsvi->GetController() ? 1 : 0);
+	HangoutCheck(Gap > 20.f && HangoutAsvi->GetCharacterMovement()->MovementMode == MOVE_Walking, "ASVI is placed beside the car, not inside it, and can stand");
+
+	const FTMRelationship R = State->GetRelationship(TEXT("Ajay"), TEXT("Asvi"));
+	UE_LOG(LogTemp, Display, TEXT("TM HANGOUT measured: friendship %d -> %d, trust %d, familiarity %d"), HangoutFriendBefore, R.Friendship, R.Trust, R.Familiarity);
+	HangoutCheck(R.Friendship == HangoutFriendBefore + 5, "friendship with ASVI went up by 5");
+	HangoutCheck(R.SharedMissions.Contains(TEXT("Hangout_TeaShop")) && State->HasStoryFlag(TEXT("Hangout_TeaShop")), "shared hangout recorded in the relationship and story flags");
+	HangoutCheck(State->CurrentSave->CurrentObjective.ToString().Contains(TEXT("Enjoy")), "objective updated after arriving");
+	if (PC && PC->GetHudWidget())
+	{
+		UTMHudWidget* Hud = PC->GetHudWidget();
+		HangoutCheck(Hud->IsSubtitleVisible() && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Tea is on you")) && !Hud->GetSubtitleTamil().IsEmpty(), "arrival subtitle (Tamil + English) shown");
+		HangoutCheck(Hud->IsNotificationVisible() && Hud->GetNotificationText().ToString().Contains(TEXT("Friendship")), "friendship notification shown");
+	}
+
+	HangoutCar->DoThrottle(0.f); HangoutCar->DoBrake(0.f); HangoutCar->DoSteering(0.f);
+	HangoutCar->ExitVehicle();
+	UE_LOG(LogTemp, Display, TEXT("TM HANGOUT RESULT: %s"), bHangoutOk ? TEXT("PASS") : TEXT("FAIL"));
+}
