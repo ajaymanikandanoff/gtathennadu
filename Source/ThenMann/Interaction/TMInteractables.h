@@ -104,6 +104,19 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "TV") bool bOn = false;
 };
 
+/** The counter of Rahmath Begum's tea stall. Interact opens the tea menu (Content/Shop/teashop.json). */
+UCLASS()
+class THENMANN_API ATMTeaCounter : public ATMInteractable
+{
+	GENERATED_BODY()
+
+public:
+	virtual FText GetPrompt() const override;
+
+protected:
+	virtual void OnInteract(ATMCharacter* Who) override;
+};
+
 /**
  * Chapter 1 clue: a survey stake planted on Thaluk Mama's field. Examining it plays the scene named SceneId
  * (from Content/Dialogue/chapter1.json), which sets the "Stake_Examined" story flag. Photographing it with the

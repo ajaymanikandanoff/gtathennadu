@@ -2,6 +2,7 @@
 #include "Characters/TMCharacter.h"
 #include "UI/TMHangoutWidget.h"
 #include "UI/TMPhoneWidget.h"
+#include "UI/TMTeaShopWidget.h"
 #include "UI/TMHudWidget.h"
 
 void ATMPlayerController::BeginPlay()
@@ -44,6 +45,18 @@ UTMHangoutWidget* ATMPlayerController::OpenHangoutMenu(ATMCharacter* Companion)
 		EnterUIMode();
 	}
 	return HangoutMenu;
+}
+
+UTMTeaShopWidget* ATMPlayerController::OpenTeaShop()
+{
+	if (TeaShop && TeaShop->IsInViewport()) { return TeaShop; }
+	TeaShop = CreateWidget<UTMTeaShopWidget>(this, UTMTeaShopWidget::StaticClass());
+	if (TeaShop)
+	{
+		TeaShop->AddToViewport(10);
+		EnterUIMode();
+	}
+	return TeaShop;
 }
 
 void ATMPlayerController::EnterUIMode()

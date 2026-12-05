@@ -1,0 +1,19 @@
+{
+  "_note": "Rahmath Begum's tea stall menu. Prices are in Rs. Tamil names are AI DRAFTS and need review by a fluent Tamil speaker. 'minutes' is how much game time one item takes.",
+  "shopName": "Rahmath Begum's Tea Stall",
+  "items": [
+    { "id": "Tea",       "name": "Tea (chai)",    "tamil": "டீ",                 "price": 10, "minutes": 15 },
+    { "id": "StrongTea", "name": "Strong tea",    "tamil": "ஸ்ட்ராங் டீ",        "price": 15, "minutes": 15 },
+    { "id": "Coffee",    "name": "Filter coffee", "tamil": "ஃபில்டர் காபி",      "price": 15, "minutes": 15 },
+    { "id": "Vadai",     "name": "Vadai",         "tamil": "வடை",                "price": 8,  "minutes": 10 }
+  ],
+  "treat": {
+    "price": 20,
+    "friendship": 3,
+    "trust": 1,
+    "familiarity": 2,
+    "maxDistance": 1800,
+    "asviTamil": "நன்றி அஜய்! டீ சூப்பரா இருக்கு.",
+    "asviEnglish": "Thanks, Ajay! The tea is really good."
+  }
+}

@@ -82,7 +82,14 @@ cb('TeaShop_Back', 20, 32, -29, -28, 0, 3.4, 'shop4')
 cb('TeaShop_WallW', 20, 20.5, -40, -28, 0, 3.4, 'shop4')
 cb('TeaShop_WallE', 31.5, 32, -40, -28, 0, 3.4, 'shop4')
 cb('TeaShop_Roof', 19.5, 32.5, -41.5, -27.5, 3.4, 3.7, 'teared')
-cb('TeaShop_Counter', 21, 28, -39.5, -38.5, 0, 1.0, 'wood')
+_counter = inter(unreal.TMTeaCounter, 'TeaShop_Counter', 2100.0, 2800.0, -3950.0, -3850.0, 0.0, 100.0)   # the stall's interactable counter
+try:
+    _wood = mat('wood')
+    if _wood:
+        _counter.get_editor_property('mesh').set_material(0, _wood)
+except Exception as e:
+    unreal.log_warning('COUNTER_MATERIAL_SKIPPED: %s' % e)
+TOWN_ACTORS[0] += 1
 cb('TeaShop_Sign', 20, 32, -41.5, -41.2, 3.7, 4.7, 'teared')
 cb('TeaShop_Shelf', 21, 31, -29.6, -29.0, 1.0, 1.1, 'wood')
 cb('TeaShop_Kettle', 22, 23, -38.9, -38.2, 1.0, 1.4, 'pole')
@@ -247,6 +254,7 @@ def town_blocked(name, a, b):
 # every coordinate below is centimetres, capsule centre z = F0
 town_walk('gate -> lane -> main road', [(600, -700, F0), (600, -1500, F0), (600, -4400, F0)])
 town_walk('main road -> Tea Shop interior (through the open front)', [(2950, -4600, F0), (2950, -3500, F0), (2950, -3000, F0)])
+town_walk('main road -> front of the tea counter', [(2450, -4600, F0), (2450, -4300, F0), (2450, -4040, F0)])
 town_walk('main road -> bus stand (between the bus and the last post)', [(-2550, -4600, F0), (-2550, -6000, F0), (-2550, -8500, F0)])
 town_walk('main road -> temple plaza -> under gopuram -> courtyard -> mandapam', [
     (7000, -4600, F0), (7000, -5800, F0), (7000, -6800, F0), (7000, -8000, F0), (7000, -9500, F0), (7000, -10000, F0)])

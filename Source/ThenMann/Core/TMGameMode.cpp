@@ -13,6 +13,7 @@
 #include "UI/TMHangoutWidget.h"
 #include "UI/TMHudWidget.h"
 #include "UI/TMPhoneWidget.h"
+#include "UI/TMTeaShopWidget.h"
 #include "UI/TMWardrobeWidget.h"
 #include "Characters/TMCharacter.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -124,6 +125,9 @@ namespace
 		{ FVector(33000, -5900, 92), -90.f, -4.f, TEXT("35_ch1_field_track"), 2.0f },
 		{ FVector(33440, -9640, 92),  80.f, -4.f, TEXT("36_ch1_talk_mama"), 2.0f },
 		{ FVector(33000, -9850, 92), -90.f, -4.f, TEXT("37_ch1_survey_stake"), 2.0f },
+		// Tea stall
+		{ FVector(2450, -4040, 92),   90.f, -4.f, TEXT("38_tea_counter_prompt"), 2.0f },
+		{ FVector(2450, -4040, 92),   90.f, -4.f, TEXT("39_tea_menu"), 1.0f },   // opens the menu through Interact
 	};
 }
 
@@ -138,6 +142,9 @@ void ATMGameMode::TourStep()
 	ATMCharacter* Player = Cast<ATMCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
 	ATMPlayerController* PC = Player ? Cast<ATMPlayerController>(Player->GetController()) : nullptr;
 	if (!Player || !PC) { UE_LOG(LogTemp, Display, TEXT("TM TOUR: no player, exiting")); FPlatformMisc::RequestExit(false); return; }
+
+	// Close a tea menu left open by the previous stop.
+	if (UTMTeaShopWidget* OpenShop = PC->GetTeaShop()) { if (OpenShop->IsInViewport()) { OpenShop->CloseShop(); } }
 
 	// Close a wardrobe screen left open by the previous stop.
 	for (TActorIterator<ATMWardrobe> It(GetWorld()); It; ++It)
@@ -188,6 +195,14 @@ void ATMGameMode::TourStep()
 			else if (FCString::Strstr(Stop.Name, TEXT("field_track"))) { St->NewGame(); Mis->StartMission(TEXT("M1_04")); }
 			else if (FCString::Strstr(Stop.Name, TEXT("survey_stake"))) { St->SetStoryFlag(TEXT("Talked_Mama")); }
 		}
+	}
+	if (FCString::Strstr(Stop.Name, TEXT("tea_counter_prompt")))
+	{
+		if (UTMGameStateSubsystem* St = GetGameInstance()->GetSubsystem<UTMGameStateSubsystem>()) { St->NewGame(); }
+	}
+	if (FCString::Strstr(Stop.Name, TEXT("tea_menu")))
+	{
+		UE_LOG(LogTemp, Display, TEXT("TM TOUR tea menu opened = %d"), Player->TryInteract() ? 1 : 0);
 	}
 	if (FCString::Strstr(Stop.Name, TEXT("wardrobe")))
 	{
@@ -1008,7 +1023,7 @@ void ATMGameMode::RunMissionSelfTest()
 	MissionCheck(State->HasStoryFlag(TEXT("Talked_Rahmath")), "the scene sets Talked_Rahmath");
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M1_02")) == 2, "step 2 (talk to Rahmath) complete");
-	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Is the tea good")), "talking again gives her idle line, not the scene again");
+	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("order at the counter")), "talking again gives her idle line (pointing to the counter), not the scene again");
 	Mis->SkipScene();
 	PlacePlayer(Player, FVector(3350.f, -4000.f, 95.f), 90.f);
 	UE_LOG(LogTemp, Display, TEXT("TM MISSION debug: at Sheru, prompt='%s' talker=%s interactable=%s vehicle=%s companion=%s"), *Player->GetInteractionPrompt().ToString(),
@@ -1102,4 +1117,74 @@ void ATMGameMode::RunMissionPhaseB()
 	HangoutCar->ExitVehicle();
 	State->NewGame();
 	UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: %s"), bMissionOk ? TEXT("PASS") : TEXT("FAIL"));
+	GetWorldTimerManager().SetTimer(TeaTimer, this, &ATMGameMode::RunTeaShopSelfTest, 1.0f, false);
+}
+
+// ======================================================================== tea shop test
+void ATMGameMode::TeaCheck(bool bCond, const char* What)
+{
+	UE_LOG(LogTemp, Display, TEXT("TM TEA %s: %s"), bCond ? TEXT("ok  ") : TEXT("FAIL"), UTF8_TO_TCHAR(What));
+	bTeaOk &= bCond;
+}
+
+void ATMGameMode::RunTeaShopSelfTest()
+{
+	UWorld* World = GetWorld();
+	ATMCharacter* Player = Cast<ATMCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
+	ATMPlayerController* PC = Cast<ATMPlayerController>(UGameplayStatics::GetPlayerController(this, 0));
+	UTMGameStateSubsystem* State = GetGameInstance()->GetSubsystem<UTMGameStateSubsystem>();
+	TeaCheck(Player && PC && State, "player, controller and game state exist");
+	if (!Player || !PC || !State) { UE_LOG(LogTemp, Display, TEXT("TM TEA RESULT: FAIL")); return; }
+	UTMHudWidget* Hud = PC->GetHudWidget();
+	State->NewGame();
+
+	ATMTeaCounter* Counter = nullptr;
+	for (TActorIterator<ATMTeaCounter> It(World); It; ++It) { Counter = *It; }
+	TeaCheck(Counter != nullptr, "the tea stall counter exists in the map");
+	if (!Counter) { UE_LOG(LogTemp, Display, TEXT("TM TEA RESULT: FAIL")); return; }
+	if (HangoutCar) { HangoutCar->SetActorTransform(FTransform(FRotator(0.f, -90.f, 0.f), FVector(-250.f, 260.f, 40.f)), false, nullptr, ETeleportType::TeleportPhysics); }
+	PlacePlayer(Player, FVector(2450.f, -4040.f, 95.f), 90.f);
+	TeaCheck(Player->FindInteractable() == Counter && Player->GetInteractionPrompt().ToString() == TEXT("Order tea"), "standing at the counter the prompt reads 'Order tea'");
+	if (Hud) { Hud->Refresh(); TeaCheck(Hud->IsPromptVisible() && Hud->GetPromptText().ToString().Contains(TEXT("Order tea")), "the HUD shows '[E] Order tea'"); }
+
+	TeaCheck(Player->TryInteract(), "Interact opens the tea menu");
+	UTMTeaShopWidget* Shop = PC->GetTeaShop();
+	TeaCheck(Shop && Shop->IsInViewport() && PC->bShowMouseCursor, "the menu is on screen in UI mode");
+	if (!Shop) { UE_LOG(LogTemp, Display, TEXT("TM TEA RESULT: FAIL")); return; }
+	TeaCheck(Shop->WasMenuLoaded() && Shop->GetItemCount() == 4, "menu loaded from teashop.json: 4 items");
+	TeaCheck(Shop->GetShopName().ToString() == TEXT("RAHMATH BEGUM'S TEA STALL"), "the stall is named for Rahmath Begum");
+	TeaCheck(Shop->GetItemLabel(0).ToString().Contains(TEXT("Tea (chai)")) && Shop->GetItemLabel(0).ToString().Contains(TEXT("Rs. 10")) && !Shop->GetItemTamil(0).IsEmpty(), "item 1 shows name, price and a Tamil name");
+	TeaCheck(Shop->GetMoneyText().ToString() == TEXT("You have Rs. 500"), "the menu shows your money (Rs. 500)");
+
+	TeaCheck(Shop->BuyItem(TEXT("Tea")) && State->CurrentSave->Money == 490, "buying tea costs Rs. 10");
+	TeaCheck(Shop->GetStatusText().ToString().Contains(TEXT("You had Tea")) && Shop->GetMoneyText().ToString() == TEXT("You have Rs. 490"), "the menu confirms it and updates the money");
+	TeaCheck(FMath::IsNearlyEqual(State->CurrentSave->GameHour, 8.25f, 0.01f), "the clock moves forward 15 minutes (08:15)");
+	TeaCheck(State->HasStoryFlag(TEXT("Bought_Tea")) && State->CurrentSave->StoryScores.FindRef(TEXT("TeasBought")) == 1, "the purchase is recorded (flag and count)");
+	TeaCheck(!Shop->BuyItem(TEXT("Biryani")) && State->CurrentSave->Money == 490, "an item that is not on the menu is refused");
+	State->CurrentSave->Money = 5;
+	TeaCheck(!Shop->BuyItem(TEXT("StrongTea")) && State->CurrentSave->Money == 5 && Shop->GetStatusText().ToString().Contains(TEXT("Not enough money")), "too little money: refused with a message, nothing charged");
+	TeaCheck(Shop->BuyItem(TEXT("Vadai")) == false, "even the Rs. 8 vadai is refused at Rs. 5");
+	State->CurrentSave->Money = 500;
+
+	// Treat ASVI: she must be nearby
+	for (TActorIterator<ATMCharacter> It(World); It; ++It) { if (*It != Player && It->CharacterId == ETMCharacterId::Asvi) { HangoutAsvi = *It; } }
+	TeaCheck(HangoutAsvi != nullptr, "ASVI exists");
+	if (!HangoutAsvi) { UE_LOG(LogTemp, Display, TEXT("TM TEA RESULT: FAIL")); return; }
+	HangoutAsvi->SetActorHiddenInGame(false);
+	HangoutAsvi->SetActorLocationAndRotation(FVector(33000.f, -9000.f, 92.f), FRotator::ZeroRotator, false, nullptr, ETeleportType::ResetPhysics);
+	const int32 FriendBefore = State->GetRelationship(TEXT("Ajay"), TEXT("Asvi")).Friendship;
+	TeaCheck(!Shop->TreatAsvi() && Shop->GetStatusText().ToString().Contains(TEXT("not here")) && State->CurrentSave->Money == 500, "treating ASVI is refused when she is far away");
+	HangoutAsvi->SetActorLocationAndRotation(FVector(2700.f, -4400.f, 92.f), FRotator::ZeroRotator, false, nullptr, ETeleportType::ResetPhysics);
+	TeaCheck(Shop->TreatAsvi() && State->CurrentSave->Money == 480, "treating ASVI when she is near costs Rs. 20");
+	const FTMRelationship R = State->GetRelationship(TEXT("Ajay"), TEXT("Asvi"));
+	TeaCheck(R.Friendship == FriendBefore + 3, "friendship with ASVI goes up by 3");
+	TeaCheck(Hud && Hud->IsSubtitleVisible() && Hud->GetSubtitleSpeaker().ToString() == TEXT("ASVI") && !Hud->GetSubtitleTamil().IsEmpty() && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("tea is really good")), "ASVI thanks you (Tamil + English subtitle)");
+	TeaCheck(!Shop->TreatAsvi() && Shop->GetStatusText().ToString().Contains(TEXT("already")) && State->CurrentSave->Money == 480, "a second treat on the same day is refused");
+	State->CurrentSave->Day += 1;
+	TeaCheck(Shop->TreatAsvi() && State->CurrentSave->Money == 460, "the next day she can be treated again");
+
+	Shop->CloseShop();
+	TeaCheck(!Shop->IsInViewport() && !PC->bShowMouseCursor, "closing the menu returns to gameplay");
+	State->NewGame();
+	UE_LOG(LogTemp, Display, TEXT("TM TEA RESULT: %s"), bTeaOk ? TEXT("PASS") : TEXT("FAIL"));
 }

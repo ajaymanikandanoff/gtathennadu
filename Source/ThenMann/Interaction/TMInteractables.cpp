@@ -145,6 +145,16 @@ void ATMTelevision::OnInteract(ATMCharacter* Who)
 	bOn = !bOn;
 }
 
+FText ATMTeaCounter::GetPrompt() const
+{
+	return NSLOCTEXT("TMInteraction", "OrderTea", "Order tea");
+}
+
+void ATMTeaCounter::OnInteract(ATMCharacter* Who)
+{
+	if (ATMPlayerController* PC = Who ? Cast<ATMPlayerController>(Who->GetController()) : nullptr) { PC->OpenTeaShop(); }
+}
+
 FText ATMSurveyStake::GetPrompt() const
 {
 	return NSLOCTEXT("TMInteraction", "ExamineStake", "Examine survey stake");

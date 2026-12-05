@@ -38,6 +38,12 @@ private:
 	void VehicleDiagnosticsFor(class ATMVehicle* Car, const TCHAR* When);
 	FTimerHandle VehicleTimer;
 	UPROPERTY(Transient) TObjectPtr<class ATMVehicle> TestCar;
+	/** Rahmath Begum's tea stall: counter, menu, buying, treating ASVI; starts after the mission test. */
+	void RunTeaShopSelfTest();
+	void TeaCheck(bool bCond, const char* What);
+	FTimerHandle TeaTimer;
+	bool bTeaOk = true;
+
 	/** Plays Chapter 1 (M1_01..M1_05) through the real systems; starts after the phone test. Phase B runs after the ride. */
 	void RunMissionSelfTest();
 	void RunMissionPhaseB();
