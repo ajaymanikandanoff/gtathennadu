@@ -97,6 +97,8 @@ bool UTMStartScreenWidget::Initialize()
 	Column->AddChildToVerticalBox(Quit);
 
 	Column->AddChildToVerticalBox(StartText(WidgetTree, TEXT("Enter or Space = Play.   Early build: Chapter 1 only."), 15, FLinearColor(0.7f, 0.65f, 0.8f)))->SetPadding(FMargin(0.f, 30.f, 0.f, 0.f));
+	// Required credit for the map data (OpenStreetMap, ODbL).
+	Column->AddChildToVerticalBox(StartText(WidgetTree, TEXT("Map data (c) OpenStreetMap contributors, ODbL."), 13, FLinearColor(0.6f, 0.58f, 0.7f)))->SetPadding(FMargin(0.f, 10.f, 0.f, 0.f));
 	return true;
 }
 

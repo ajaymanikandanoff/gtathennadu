@@ -1,0 +1,345 @@
+#include "World/TMRealWorld.h"
+
+#include "Algo/Reverse.h"
+#include "Dom/JsonObject.h"
+#include "HAL/PlatformTime.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "ProceduralMeshComponent.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+
+namespace
+{
+	// Mesh sections (flat, no collision) and (solid, collision).
+	enum EFlat : int32 { F_Road, F_Footpath, F_Water, F_Farm, F_Orchard, F_Wood, F_Count };
+	enum ESolid : int32 { S_Real, S_House0, S_House1, S_House2, S_House3, S_House4, S_House5, S_Count };
+
+	FLinearColor FlatColor(int32 S)
+	{
+		switch (S)
+		{
+		case F_Road: return FLinearColor(0.045f, 0.045f, 0.05f);
+		case F_Footpath: return FLinearColor(0.30f, 0.28f, 0.25f);
+		case F_Water: return FLinearColor(0.10f, 0.28f, 0.45f);
+		case F_Farm: return FLinearColor(0.30f, 0.34f, 0.12f);
+		case F_Orchard: return FLinearColor(0.08f, 0.26f, 0.07f);
+		default: return FLinearColor(0.04f, 0.17f, 0.05f);
+		}
+	}
+	FLinearColor SolidColor(int32 S)
+	{
+		static const FLinearColor C[S_Count] = {
+			FLinearColor(0.62f, 0.60f, 0.56f), FLinearColor(0.80f, 0.70f, 0.45f), FLinearColor(0.55f, 0.75f, 0.80f), FLinearColor(0.85f, 0.55f, 0.55f),
+			FLinearColor(0.60f, 0.80f, 0.50f), FLinearColor(0.85f, 0.80f, 0.55f), FLinearColor(0.75f, 0.60f, 0.80f) };
+		return C[FMath::Clamp(S, 0, S_Count - 1)];
+	}
+
+	bool ReadPts(const TSharedPtr<FJsonValue>& V, TArray<FVector2D>& Out)
+	{
+		const TArray<TSharedPtr<FJsonValue>>* Arr = nullptr;
+		if (!V.IsValid() || !V->TryGetArray(Arr)) { return false; }
+		Out.Reset(Arr->Num());
+		for (const TSharedPtr<FJsonValue>& P : *Arr)
+		{
+			const TArray<TSharedPtr<FJsonValue>>* XY = nullptr;
+			if (P->TryGetArray(XY) && XY->Num() >= 2) { Out.Add(FVector2D((*XY)[0]->AsNumber(), (*XY)[1]->AsNumber())); }
+		}
+		return Out.Num() >= 2;
+	}
+
+	float SignedArea(const TArray<FVector2D>& P)
+	{
+		double A = 0;
+		for (int32 i = 0; i < P.Num(); ++i) { const FVector2D& a = P[i]; const FVector2D& b = P[(i + 1) % P.Num()]; A += a.X * b.Y - b.X * a.Y; }
+		return (float)(A * 0.5);
+	}
+
+	/** Ear clipping. Input must be positively oriented (SignedArea > 0). Output triangles are positively oriented too. */
+	void EarClip(const TArray<FVector2D>& P, TArray<int32>& Out)
+	{
+		TArray<int32> Idx; for (int32 i = 0; i < P.Num(); ++i) { Idx.Add(i); }
+		auto Cross = [&](int32 a, int32 b, int32 c) { return (P[b].X - P[a].X) * (P[c].Y - P[a].Y) - (P[b].Y - P[a].Y) * (P[c].X - P[a].X); };
+		auto InTri = [&](const FVector2D& p, int32 a, int32 b, int32 c)
+		{
+			const double d1 = (p.X - P[b].X) * (P[a].Y - P[b].Y) - (P[a].X - P[b].X) * (p.Y - P[b].Y);
+			const double d2 = (p.X - P[c].X) * (P[b].Y - P[c].Y) - (P[b].X - P[c].X) * (p.Y - P[c].Y);
+			const double d3 = (p.X - P[a].X) * (P[c].Y - P[a].Y) - (P[c].X - P[a].X) * (p.Y - P[a].Y);
+			return !(((d1 < 0) || (d2 < 0) || (d3 < 0)) && ((d1 > 0) || (d2 > 0) || (d3 > 0)));
+		};
+		int32 Guard = 0;
+		while (Idx.Num() > 3 && Guard++ < 100000)
+		{
+			bool bClipped = false;
+			for (int32 k = 0; k < Idx.Num(); ++k)
+			{
+				const int32 a = Idx[(k + Idx.Num() - 1) % Idx.Num()], b = Idx[k], c = Idx[(k + 1) % Idx.Num()];
+				if (Cross(a, b, c) <= 0.f) { continue; }
+				bool bEmpty = true;
+				for (int32 m : Idx) { if (m != a && m != b && m != c && InTri(P[m], a, b, c)) { bEmpty = false; break; } }
+				if (!bEmpty) { continue; }
+				Out.Add(a); Out.Add(b); Out.Add(c);
+				Idx.RemoveAt(k);
+				bClipped = true;
+				break;
+			}
+			if (!bClipped) { break; }   // degenerate outline: give up on the rest
+		}
+		if (Idx.Num() == 3) { Out.Add(Idx[0]); Out.Add(Idx[1]); Out.Add(Idx[2]); }
+	}
+}
+
+ATMRealWorld::ATMRealWorld()
+{
+	PrimaryActorTick.bCanEverTick = false;
+	Flat = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("FlatLayers"));
+	RootComponent = Flat;
+	Flat->bUseAsyncCooking = false;
+	Flat->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Flat->SetCastShadow(false);
+	Solid = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("Buildings"));
+	Solid->SetupAttachment(Flat);
+	Solid->bUseAsyncCooking = true;
+	Solid->bUseComplexAsSimpleCollision = true;
+	Solid->SetCollisionProfileName(FName("BlockAll"));
+}
+
+bool ATMRealWorld::GetAnchor(const FString& Name, FVector2D& Out) const
+{
+	if (const FVector2D* P = Anchors.Find(Name)) { Out = *P; return true; }
+	return false;
+}
+
+TArray<FVector2D> ATMRealWorld::GetRoute(const FString& Name) const
+{
+	const TArray<FVector2D>* R = Routes.Find(Name);
+	return R ? *R : TArray<FVector2D>();
+}
+
+void ATMRealWorld::BeginPlay()
+{
+	Super::BeginPlay();
+	Build();
+}
+
+// ------------------------------------------------------------------ geometry builders
+void ATMRealWorld::AddRibbon(const TArray<FVector2D>& Pts, float Width, float Z, int32 Section)
+{
+	FBuf& B = FlatBuf.FindOrAdd(Section);
+	const float H = Width * 0.5f;
+	auto Quad = [&](FVector A, FVector Bv, FVector C, FVector D)
+	{
+		const int32 Base = B.V.Num();
+		B.V.Add(A); B.V.Add(Bv); B.V.Add(C); B.V.Add(D);
+		for (int32 i = 0; i < 4; ++i) { B.N.Add(FVector::UpVector); B.UV.Add(FVector2D::ZeroVector); }
+		// (the opposite order to AddPolygon's: this corner order is the one that faces up in the X-east / Y-south frame)
+		if (bFlipWinding) { B.I.Append({ Base, Base + 1, Base + 2, Base, Base + 2, Base + 3 }); }
+		else { B.I.Append({ Base, Base + 2, Base + 1, Base, Base + 3, Base + 2 }); }
+	};
+	for (int32 i = 0; i + 1 < Pts.Num(); ++i)
+	{
+		const FVector2D Dir = (Pts[i + 1] - Pts[i]);
+		const float L = Dir.Size();
+		if (L < 1.f) { continue; }
+		const FVector2D N(-Dir.Y / L * H, Dir.X / L * H);
+		// Order chosen so the top face points up in this X-east / Y-south frame.
+		Quad(FVector(Pts[i] - N, Z), FVector(Pts[i + 1] - N, Z), FVector(Pts[i + 1] + N, Z), FVector(Pts[i] + N, Z));
+		++SegmentCount;
+	}
+	// Round the joints with small octagons so bends do not show wedge gaps.
+	for (int32 i = 1; i + 1 < Pts.Num(); ++i)
+	{
+		const int32 Base = B.V.Num();
+		B.V.Add(FVector(Pts[i], Z)); B.N.Add(FVector::UpVector); B.UV.Add(FVector2D::ZeroVector);
+		for (int32 k = 0; k < 8; ++k)
+		{
+			const float A = k * PI * 0.25f;
+			B.V.Add(FVector(Pts[i].X + FMath::Cos(A) * H, Pts[i].Y + FMath::Sin(A) * H, Z)); B.N.Add(FVector::UpVector); B.UV.Add(FVector2D::ZeroVector);
+		}
+		for (int32 k = 0; k < 8; ++k)
+		{
+			const int32 a = Base + 1 + k, b = Base + 1 + (k + 1) % 8;
+			if (bFlipWinding) { B.I.Append({ Base, a, b }); } else { B.I.Append({ Base, b, a }); }
+		}
+	}
+}
+
+void ATMRealWorld::AddPolygon(const TArray<FVector2D>& InPoly, float Z, int32 Section)
+{
+	if (InPoly.Num() < 3) { return; }
+	TArray<FVector2D> P = InPoly;
+	if (SignedArea(P) < 0.f) { Algo::Reverse(P); }
+	TArray<int32> Tri; EarClip(P, Tri);
+	FBuf& B = FlatBuf.FindOrAdd(Section);
+	const int32 Base = B.V.Num();
+	for (const FVector2D& p : P) { B.V.Add(FVector(p, Z)); B.N.Add(FVector::UpVector); B.UV.Add(FVector2D::ZeroVector); }
+	for (int32 t = 0; t + 2 < Tri.Num(); t += 3)
+	{
+		if (!bFlipWinding) { B.I.Append({ Base + Tri[t], Base + Tri[t + 1], Base + Tri[t + 2] }); }
+		else { B.I.Append({ Base + Tri[t], Base + Tri[t + 2], Base + Tri[t + 1] }); }
+	}
+}
+
+void ATMRealWorld::AddPrism(const TArray<FVector2D>& InPoly, float Height, int32 Section)
+{
+	if (InPoly.Num() < 3) { return; }
+	TArray<FVector2D> P = InPoly;
+	if (SignedArea(P) < 0.f) { Algo::Reverse(P); }
+	FBuf& B = SolidBuf.FindOrAdd(Section);
+	// roof
+	{
+		TArray<int32> Tri; EarClip(P, Tri);
+		const int32 Base = B.V.Num();
+		for (const FVector2D& p : P) { B.V.Add(FVector(p, Height)); B.N.Add(FVector::UpVector); B.UV.Add(FVector2D::ZeroVector); }
+		for (int32 t = 0; t + 2 < Tri.Num(); t += 3)
+		{
+			if (!bFlipWinding) { B.I.Append({ Base + Tri[t], Base + Tri[t + 1], Base + Tri[t + 2] }); }
+			else { B.I.Append({ Base + Tri[t], Base + Tri[t + 2], Base + Tri[t + 1] }); }
+		}
+	}
+	// walls (outward normal for a positively oriented outline is (dy, -dx))
+	for (int32 i = 0; i < P.Num(); ++i)
+	{
+		const FVector2D a = P[i], b = P[(i + 1) % P.Num()];
+		const FVector2D D = b - a; const float L = D.Size(); if (L < 1.f) { continue; }
+		const FVector N(D.Y / L, -D.X / L, 0.f);
+		const int32 Base = B.V.Num();
+		B.V.Add(FVector(a, 0.f)); B.V.Add(FVector(b, 0.f)); B.V.Add(FVector(b, Height)); B.V.Add(FVector(a, Height));
+		for (int32 k = 0; k < 4; ++k) { B.N.Add(N); B.UV.Add(FVector2D::ZeroVector); }
+		if (!bFlipWinding) { B.I.Append({ Base, Base + 2, Base + 1, Base, Base + 3, Base + 2 }); }
+		else { B.I.Append({ Base, Base + 1, Base + 2, Base, Base + 2, Base + 3 }); }
+	}
+}
+
+void ATMRealWorld::AddBox(FVector2D C, float W, float D, float YawDeg, float Height, int32 Section)
+{
+	const float Y = FMath::DegreesToRadians(YawDeg), c = FMath::Cos(Y), s = FMath::Sin(Y);
+	auto Corner = [&](float lx, float ly) { return FVector2D(C.X + lx * c - ly * s, C.Y + lx * s + ly * c); };
+	TArray<FVector2D> P = { Corner(-W / 2, -D / 2), Corner(W / 2, -D / 2), Corner(W / 2, D / 2), Corner(-W / 2, D / 2) };
+	AddPrism(P, Height, Section);
+}
+
+void ATMRealWorld::Commit()
+{
+	for (auto& KV : FlatBuf)
+	{
+		FBuf& B = KV.Value; if (B.V.IsEmpty()) { continue; }
+		Flat->CreateMeshSection(KV.Key, B.V, B.I, B.N, B.UV, TArray<FColor>(), TArray<FProcMeshTangent>(), false);
+	}
+	for (auto& KV : SolidBuf)
+	{
+		FBuf& B = KV.Value; if (B.V.IsEmpty()) { continue; }
+		Solid->CreateMeshSection(KV.Key, B.V, B.I, B.N, B.UV, TArray<FColor>(), TArray<FProcMeshTangent>(), true);
+	}
+	UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+	if (!Base) { return; }
+	for (int32 s = 0; s < F_Count; ++s)
+	{
+		UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(Base, this);
+		M->SetVectorParameterValue(TEXT("Color"), FlatColor(s));
+		Flat->SetMaterial(s, M);
+	}
+	for (int32 s = 0; s < S_Count; ++s)
+	{
+		UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(Base, this);
+		M->SetVectorParameterValue(TEXT("Color"), SolidColor(s));
+		Solid->SetMaterial(s, M);
+	}
+}
+
+void ATMRealWorld::Build()
+{
+	const double T0 = FPlatformTime::Seconds();
+	FString Text;
+	const FString Path = FPaths::ProjectContentDir() / DataFile;
+	TSharedPtr<FJsonObject> Root;
+	if (!FFileHelper::LoadFileToString(Text, *Path) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root) || !Root.IsValid())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("TM: real-world data missing or invalid: %s"), *Path);
+		return;
+	}
+	TArray<FVector2D> Pts;
+
+	// flat ground cover first (lowest), then water, then roads on top
+	auto Areas = [&](const TCHAR* Key, float Z, int32 Section)
+	{
+		const TArray<TSharedPtr<FJsonValue>>* Arr = nullptr;
+		if (!Root->TryGetArrayField(Key, Arr)) { return; }
+		for (const TSharedPtr<FJsonValue>& V : *Arr) { if (ReadPts(V, Pts)) { AddPolygon(Pts, Z, Section); ++AreaCount; } }
+	};
+	Areas(TEXT("wood"), 1.0f, F_Wood);
+	Areas(TEXT("orchard"), 1.2f, F_Orchard);
+	Areas(TEXT("farm"), 1.4f, F_Farm);
+	Areas(TEXT("water"), 1.8f, F_Water);
+
+	const TArray<TSharedPtr<FJsonValue>>* Arr = nullptr;
+	if (Root->TryGetArrayField(TEXT("streams"), Arr))
+	{
+		for (const TSharedPtr<FJsonValue>& V : *Arr)
+		{
+			const TSharedPtr<FJsonObject> O = V->AsObject(); if (!O.IsValid()) { continue; }
+			if (ReadPts(O->TryGetField(TEXT("p")), Pts)) { AddRibbon(Pts, (float)O->GetNumberField(TEXT("w")), 2.0f, F_Water); }
+		}
+	}
+	if (Root->TryGetArrayField(TEXT("roads"), Arr))
+	{
+		for (const TSharedPtr<FJsonValue>& V : *Arr)
+		{
+			const TSharedPtr<FJsonObject> O = V->AsObject(); if (!O.IsValid()) { continue; }
+			if (!ReadPts(O->TryGetField(TEXT("p")), Pts)) { continue; }
+			const FString Cls = O->GetStringField(TEXT("c"));
+			const bool bFoot = Cls == TEXT("footway") || Cls == TEXT("path") || Cls == TEXT("pedestrian");
+			AddRibbon(Pts, (float)O->GetNumberField(TEXT("w")), bFoot ? 2.6f : 3.0f, bFoot ? F_Footpath : F_Road);
+			++RoadCount;
+		}
+	}
+
+	// solid buildings: the real outlines, then the generated filler houses
+	if (Root->TryGetArrayField(TEXT("realBuildings"), Arr))
+	{
+		for (const TSharedPtr<FJsonValue>& V : *Arr) { if (ReadPts(V, Pts)) { AddPrism(Pts, 700.f, S_Real); ++RealBuildings; } }
+	}
+	if (Root->TryGetArrayField(TEXT("fillerHouses"), Arr))
+	{
+		for (const TSharedPtr<FJsonValue>& V : *Arr)
+		{
+			const TArray<TSharedPtr<FJsonValue>>* H = nullptr;
+			if (!V->TryGetArray(H) || H->Num() < 7) { continue; }
+			AddBox(FVector2D((*H)[0]->AsNumber(), (*H)[1]->AsNumber()), (*H)[2]->AsNumber(), (*H)[3]->AsNumber(), (*H)[4]->AsNumber(), (*H)[5]->AsNumber(),
+				S_House0 + FMath::Clamp((int32)(*H)[6]->AsNumber(), 0, 5));
+			++FillerHouses;
+		}
+	}
+
+	// anchors and routes (read by the map builder, the tests and the autopilot)
+	const TSharedPtr<FJsonObject>* AnchorObj = nullptr;
+	if (Root->TryGetObjectField(TEXT("anchors"), AnchorObj))
+	{
+		for (const auto& KV : (*AnchorObj)->Values)
+		{
+			const TArray<TSharedPtr<FJsonValue>>* XY = nullptr;
+			if (KV.Value->TryGetArray(XY) && XY->Num() >= 2)
+			{
+				const FString AnchorName(KV.Key);
+				const FVector2D AnchorPos((*XY)[0]->AsNumber(), (*XY)[1]->AsNumber());
+				Anchors.Add(AnchorName, AnchorPos);
+			}
+		}
+	}
+	const TSharedPtr<FJsonObject>* RouteObj = nullptr;
+	if (Root->TryGetObjectField(TEXT("routes"), RouteObj))
+	{
+		for (const auto& KV : (*RouteObj)->Values)
+		{
+			TArray<FVector2D> RoutePts;
+			if (ReadPts(KV.Value, RoutePts)) { const FString RouteName(KV.Key); Routes.Add(RouteName, MoveTemp(RoutePts)); }
+		}
+	}
+
+	Commit();
+	bBuilt = true;
+	BuildMs = (float)((FPlatformTime::Seconds() - T0) * 1000.0);
+	UE_LOG(LogTemp, Display, TEXT("TM: real world built in %.0f ms: %d roads (%d segments), %d areas, %d real building outlines, %d generated filler houses"),
+		BuildMs, RoadCount, SegmentCount, AreaCount, RealBuildings, FillerHouses);
+}

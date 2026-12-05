@@ -74,6 +74,7 @@ private:
 	int32 HangoutFriendBefore = 0;
 	float HangoutElapsed = 0.f;
 	int32 HangoutWaypoint = 0;
+	TArray<FVector> HangoutRoute;
 	UPROPERTY(Transient) TObjectPtr<class ATMCharacter> HangoutAsvi;
 	UPROPERTY(Transient) TObjectPtr<class ATMVehicle> HangoutCar;
 	FVector TestStart = FVector::ZeroVector;

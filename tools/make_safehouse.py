@@ -91,7 +91,7 @@ def label(text, x, y, z):
 
 
 # ---------------------------------------------------------------- ground / compound
-box('GroundPlane', -100000, 100000, -100000, 100000, -100, 0)   # huge so the horizon is not a black void
+box('GroundPlane', -1500000, 1500000, -1500000, 1500000, -100, 0)   # 30 km square: covers the whole real map, no black void at the horizon
 
 # compound wall (200 high), gate opening on the south side (X 300..900)
 wall_x('Compound_South', -800, -700, 1700, 0, 200, gaps=[(300, 900)])
@@ -297,42 +297,12 @@ asvi.set_actor_label('ASVI_NPC')
 spot = eas.spawn_actor_from_class(unreal.TMVehicleSpawnPoint, unreal.Vector(-250, 260, 50), unreal.Rotator(0, 0, -90))
 spot.set_actor_label('Garage_CarSpawn')
 
-# The town (stylised blockout) is built by town_blockout.py, which shares this script's helpers.
-_town = unreal.Paths.project_dir() + 'tools/town_blockout.py'
-exec(compile(open(_town, encoding='utf-8').read(), _town, 'exec'), globals())
-verdict = verdict and all(town_results)
-unreal.log('SAFEHOUSE_AND_TOWN_FINAL %s' % ('PASS' if verdict else 'FAIL'))
-
-# Hangout destinations. Names/dialogue come from Content/Dialogue/hangout.json.
-# Tea Shop: roadside pad in front of the town's Tea Shop. Courtallam: the west end of Main Road, by the waterfall pool.
+# The real Tenkasi - Courtallam map and the story places on it (tools/real_world.py, data from tools/process_osm.py).
 # "SwapnPoint" is deliberately NOT placed: its real location is unverified, so it stays locked in the menu.
-# "MamaField" is the Chapter 1 ride destination (listed only while mission M1_03 is active). Ids starting "M_" are
-# mission-only pads (shown only while a mission step uses them): ASVI's spot in the living room, parking in the garage.
-for dest_id, x, y, z, radius in (('TeaShop', 2600, -4600, 1, 350.0), ('Courtallam', -50000, -4600, 1, 350.0),
-                                 ('MamaField', 33000, -6200, 1, 450.0), ('M_AsviMeet', 600, 330, 1, 450.0),
-                                 ('M_GarageParking', -250, 300, 1, 320.0)):
-    marker = eas.spawn_actor_from_class(unreal.TMDestinationMarker, unreal.Vector(x, y, z))
-    marker.set_actor_label('Destination_' + dest_id)
-    marker.set_editor_property('destination_id', dest_id)
-    marker.set_editor_property('radius', radius)
+_rw = unreal.Paths.project_dir() + 'tools/real_world.py'
+exec(compile(open(_rw, encoding='utf-8').read(), _rw, 'exec'), globals())
+unreal.log('SAFEHOUSE_AND_WORLD_FINAL %s' % ('PASS' if verdict else 'FAIL'))
 
-# ---------------------------------------------------------------- Chapter 1 people and clue (spawned after all route checks)
-def npc(label, npc_id, display, who, x, y, yaw):
-    c = eas.spawn_actor_from_class(unreal.TMCharacter, unreal.Vector(x, y, 92), unreal.Rotator(0, 0, yaw))
-    c.set_actor_label(label)
-    c.set_editor_property('npc_id', npc_id)
-    c.set_editor_property('npc_name', unreal.Text(display))
-    c.set_editor_property('character_id', char_id(who))
-    return c
-
-
-npc('NPC_Rahmath', 'Rahmath', 'Rahmath Begum', 'afi', 2880, -3800, -90)       # behind the Tea Shop counter (Quinn body, placeholder)
-npc('NPC_Sheru', 'Sheru', 'Sheru Bhai', 'ajay', 3350, -4120, 180)             # on the pavement beside the Tea Shop (Manny body, placeholder)
-npc('NPC_Mama', 'Mama', 'Thaluk Pulak Thallaki Mama', 'ajay', 33500, -9800, 90)  # in his field, near the stake
-stake = eas.spawn_actor_from_class(unreal.TMSurveyStake, unreal.Vector(33000, -10000, 75))
-stake.set_actor_label('SurveyStake')
-stake.set_actor_scale3d(unreal.Vector(0.12, 0.12, 1.5))
-stake.set_editor_property('tags', [unreal.Name('SurveyStake')])
 # Chapter 1 begins in AJAY's room, facing his wardrobe. Tests and tours keep using PlayerStart_Gate.
 ps = eas.spawn_actor_from_class(unreal.PlayerStart, unreal.Vector(330, 650, 412), unreal.Rotator(0, 0, 90))
 ps.set_actor_label('PlayerStart_AjayRoom')

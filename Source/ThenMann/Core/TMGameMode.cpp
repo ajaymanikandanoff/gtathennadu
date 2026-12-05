@@ -8,6 +8,7 @@
 #include "Core/TMPlayerController.h"
 #include "GameFramework/PlayerStart.h"
 #include "Missions/TMMissionSubsystem.h"
+#include "World/TMRealWorld.h"
 #include "Hangout/TMDestinationMarker.h"
 #include "Hangout/TMHangoutSubsystem.h"
 #include "UI/TMHangoutWidget.h"
@@ -116,7 +117,7 @@ namespace
 		{ FVector(-90, 260, 92),  180.f, -8.f,  TEXT("13_driving_out_of_garage"), 1.8f },   // gets in (Interact) and drives for ~1.8s, speed on HUD
 		{ FVector(680, 250, 92),   90.f, -6.f,  TEXT("14_hangout_menu"), 2.0f },             // talks to ASVI: destination menu
 		{ FVector(680, 250, 92),   90.f, -6.f,  TEXT("15_hangout_ride"), 0.9f },             // picks Tea Shop: ASVI boards, boarding subtitle, driving
-		{ FVector(2550, -4150, 92), -90.f, -6.f, TEXT("16_hangout_arrival"), 0.8f },         // arrived at the town Tea Shop: ASVI out, arrival subtitle + friendship notice
+		{ FVector(0, 0, 92),        0.f, -6.f, TEXT("16_hangout_arrival"), 0.8f },           // pose computed from the tea stall pad (real map): ASVI out, arrival subtitle + friendship notice
 		// Phones (the player stands at the gate; the phone is drawn over the scene)
 		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("17_phone_ajay_home"), 1.0f },
 		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("18_phone_ajay_messages"), 1.0f },
@@ -126,29 +127,113 @@ namespace
 		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("22_phone_asvi_home"), 1.0f },
 		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("23_phone_asvi_contacts"), 1.0f },
 		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("24_phone_asvi_messages"), 1.0f },
-		// Tenkasi town (stylised blockout)
-		{ FVector(600, -1200, 92), -90.f, -4.f, TEXT("25_town_gate_lane"), 3.0f },
-		{ FVector(600, -4600, 92),   0.f, -3.f, TEXT("26_town_main_road_east"), 1.0f },
-		{ FVector(2600, -4500, 92), 90.f, -3.f, TEXT("27_town_tea_shop"), 1.0f },
-		{ FVector(3000, -4300, 92), -25.f, 24.f, TEXT("28_town_temple_gopuram"), 1.0f },
-		{ FVector(7000, -9000, 92), -90.f, 8.f, TEXT("29_town_temple_courtyard"), 1.0f },
-		{ FVector(-2550, -5300, 92), -90.f, -4.f, TEXT("30_town_bus_stand"), 1.0f },
-		{ FVector(9000, -4600, 92),  0.f, -3.f, TEXT("31_town_market_street"), 1.0f },
-		{ FVector(-48000, -4600, 92), 180.f, 12.f, TEXT("32_town_courtallam_falls"), 1.0f },
+		// The real Tenkasi - Courtallam map. Stops marked (dynamic) are placed from the map data / placed actors by ResolveTourPose.
+		{ FVector(600, -1100, 92), -90.f, -4.f, TEXT("25_real_road_from_gate"), 3.0f },     // the real road in front of the safehouse gate
+		{ FVector(600, -1400, 92),   0.f, -3.f, TEXT("26_real_road_along"), 1.0f },
+		{ FVector(0, 0, 92),         0.f, -3.f, TEXT("27_real_tea_stall"), 1.0f },           // (dynamic)
+		{ FVector(0, 0, 92),         0.f, 24.f, TEXT("28_real_temple_gopuram"), 1.0f },      // (dynamic) the real temple outline, stand-in tower
+		{ FVector(0, 0, 92),         0.f, 8.f,  TEXT("29_real_temple_inside"), 1.0f },       // (dynamic)
+		{ FVector(0, 0, 92),         0.f, -4.f, TEXT("30_real_old_bus_stand"), 1.0f },       // (dynamic)
+		{ FVector(0, 0, 92),         0.f, -3.f, TEXT("31_real_street_with_houses"), 1.0f },  // (dynamic) along the real road, generated filler houses
+		{ FVector(0, 0, 92),         0.f, 14.f, TEXT("32_real_courtallam_falls"), 1.0f },    // (dynamic) 6 km away by road
 		// Chapter 1 people and clue (these stops start missions so the objective and waypoint show)
-		{ FVector(2960, -3990, 92),  125.f, -4.f, TEXT("33_ch1_talk_rahmath"), 2.0f },
-		{ FVector(3290, -4000, 92),  -55.f, -4.f, TEXT("34_ch1_talk_sheru"), 2.0f },
-		{ FVector(33000, -5900, 92), -90.f, -4.f, TEXT("35_ch1_field_track"), 2.0f },
-		{ FVector(33440, -9640, 92),  80.f, -4.f, TEXT("36_ch1_talk_mama"), 2.0f },
-		{ FVector(33000, -9850, 92), -90.f, -4.f, TEXT("37_ch1_survey_stake"), 2.0f },
+		{ FVector(0, 0, 92),         0.f, -4.f, TEXT("33_ch1_talk_rahmath"), 2.0f },         // (dynamic)
+		{ FVector(0, 0, 92),         0.f, -4.f, TEXT("34_ch1_talk_sheru"), 2.0f },           // (dynamic)
+		{ FVector(0, 0, 92),         0.f, -4.f, TEXT("35_ch1_field_track"), 2.0f },          // (dynamic) the real farmland outline
+		{ FVector(0, 0, 92),         0.f, -4.f, TEXT("36_ch1_talk_mama"), 2.0f },            // (dynamic)
+		{ FVector(0, 0, 92),         0.f, -4.f, TEXT("37_ch1_survey_stake"), 2.0f },         // (dynamic)
 		// Tea stall
-		{ FVector(2450, -4040, 92),   90.f, -4.f, TEXT("38_tea_counter_prompt"), 2.0f },
-		{ FVector(2450, -4040, 92),   90.f, -4.f, TEXT("39_tea_menu"), 1.0f },   // opens the menu through Interact
-		// The car parked on Main Road, seen from the side, the rear and the front (wheel check)
-		{ FVector(1000, -4330, 92),  -90.f, -3.f, TEXT("40_car_view_side"), 2.0f },
-		{ FVector(560, -4600, 92),     0.f, -3.f, TEXT("41_car_view_rear"), 1.0f },
-		{ FVector(1500, -4600, 92),  180.f, -3.f, TEXT("42_car_view_front"), 1.0f },
+		{ FVector(0, 0, 92),         0.f, -4.f, TEXT("38_tea_counter_prompt"), 2.0f },       // (dynamic)
+		{ FVector(0, 0, 92),         0.f, -4.f, TEXT("39_tea_menu"), 1.0f },                 // (dynamic) opens the menu through Interact
+		// The car parked on the road in front of the gate, seen from the side, the rear and the front (wheel check)
+		{ FVector(1000, -1050, 92),  -90.f, -3.f, TEXT("40_car_view_side"), 2.0f },
+		{ FVector(560, -1400, 92),     0.f, -3.f, TEXT("41_car_view_rear"), 1.0f },
+		{ FVector(1500, -1400, 92),  180.f, -3.f, TEXT("42_car_view_front"), 1.0f },
 	};
+
+	// ---- poses that depend on where the real-map places are ----
+	ATMRealWorld* RealWorldOf(UWorld* W) { for (TActorIterator<ATMRealWorld> It(W); It; ++It) { return *It; } return nullptr; }
+	FVector2D AnchorOf(UWorld* W, const TCHAR* N) { FVector2D P(0, 0); if (ATMRealWorld* R = RealWorldOf(W)) { R->GetAnchor(N, P); } return P; }
+	ATMCharacter* TourNpc(UWorld* W, FName Id) { for (TActorIterator<ATMCharacter> It(W); It; ++It) { if (It->NpcId == Id) { return *It; } } return nullptr; }
+	FVector TourMarker(UWorld* W, FName Id) { for (TActorIterator<ATMDestinationMarker> It(W); It; ++It) { if (It->DestinationId == Id) { return It->GetActorLocation(); } } return FVector::ZeroVector; }
+	/** Unit direction of the last stretch of the drive route to the tea stall (pointing at the stall's road pad). */
+	FVector TeaRouteDir(UWorld* W)
+	{
+		if (ATMRealWorld* R = RealWorldOf(W))
+		{
+			const TArray<FVector2D> Rt = R->GetRoute(TEXT("TeaShop"));
+			if (Rt.Num() >= 2) { return FVector(Rt.Last() - Rt[Rt.Num() - 2], 0.f).GetSafeNormal(); }
+		}
+		return FVector::ForwardVector;
+	}
+	float YawTo(const FVector& From, const FVector& To) { return (To - From).GetSafeNormal2D().Rotation().Yaw; }
+
+	/** Fills in the pose for a dynamic stop. Returns false for stops that keep their table pose. */
+	bool ResolveTourPose(UWorld* W, const FString& Name, FVector& Loc, float& Yaw)
+	{
+		auto Is = [&](const TCHAR* Part) { return Name.Contains(Part); };
+		if (Is(TEXT("hangout_arrival")))
+		{
+			const FVector M = TourMarker(W, TEXT("TeaShop")); const FVector D = TeaRouteDir(W); const FVector Perp(-D.Y, D.X, 0.f);
+			Loc = M + Perp * 1100.f; Loc.Z = 92.f; Yaw = YawTo(Loc, M); return true;
+		}
+		if (Is(TEXT("real_tea_stall")) || Is(TEXT("tea_counter_prompt")) || Is(TEXT("tea_menu")))
+		{
+			const bool bCounter = !Is(TEXT("real_tea_stall"));
+			for (TActorIterator<ATMTeaCounter> It(W); It; ++It)
+			{
+				const FVector F = It->GetActorForwardVector();
+				Loc = It->GetActorLocation() + F * (bCounter ? 220.f : 1800.f); Loc.Z = 92.f; Yaw = YawTo(Loc, It->GetActorLocation()); return true;
+			}
+		}
+		if (Is(TEXT("temple_gopuram")) || Is(TEXT("temple_inside")))
+		{
+			const FVector2D G = AnchorOf(W, TEXT("templeGate")), O = AnchorOf(W, TEXT("templeOut")), C = AnchorOf(W, TEXT("templeCentre"));
+			const FVector Gate(G.X, G.Y, 92.f), Out(O.X, O.Y, 0.f);
+			if (Is(TEXT("temple_gopuram"))) { Loc = Gate + Out * 4800.f; Yaw = YawTo(Loc, Gate); }
+			else { Loc = Gate - Out * 3000.f; Loc.Z = 92.f; Yaw = YawTo(Loc, FVector(C.X, C.Y, 0.f)); }
+			return true;
+		}
+		if (Is(TEXT("old_bus_stand")))
+		{
+			const FVector2D B = AnchorOf(W, TEXT("oldBusStand")); const FVector Bs(B.X, B.Y, 92.f);
+			Loc = Bs + FVector(2200.f, 1400.f, 0.f); Yaw = YawTo(Loc, Bs); return true;
+		}
+		if (Is(TEXT("street_with_houses")))
+		{
+			if (ATMRealWorld* R = RealWorldOf(W))
+			{
+				const TArray<FVector2D> Rt = R->GetRoute(TEXT("TeaShop"));
+				if (Rt.Num() >= 6) { const int32 I = Rt.Num() / 2; Loc = FVector(Rt[I], 92.f); Yaw = FVector(Rt[I + 1] - Rt[I], 0.f).Rotation().Yaw; return true; }
+			}
+		}
+		if (Is(TEXT("courtallam_falls")))
+		{
+			const FVector2D R0 = AnchorOf(W, TEXT("courtallamRoad")), F0 = AnchorOf(W, TEXT("falls"));
+			Loc = FVector(R0.X, R0.Y, 92.f); Yaw = YawTo(Loc, FVector(F0.X, F0.Y, 0.f)); return true;
+		}
+		if (Is(TEXT("talk_rahmath")) || Is(TEXT("talk_sheru")) || Is(TEXT("talk_mama")))
+		{
+			ATMCharacter* N = TourNpc(W, Is(TEXT("talk_rahmath")) ? FName("Rahmath") : (Is(TEXT("talk_sheru")) ? FName("Sheru") : FName("Mama")));
+			if (N)
+			{
+				const FVector F = N->GetActorForwardVector(), Perp(-F.Y, F.X, 0.f);
+				Loc = N->GetActorLocation() + F * 170.f + Perp * 50.f; Loc.Z = 92.f; Yaw = YawTo(Loc, N->GetActorLocation()); return true;
+			}
+		}
+		if (Is(TEXT("field_track")))
+		{
+			const FVector M = TourMarker(W, TEXT("MamaField")); const FVector2D S = AnchorOf(W, TEXT("stake"));
+			Loc = M; Loc.Z = 92.f; Yaw = YawTo(Loc, FVector(S.X, S.Y, 0.f)); return true;
+		}
+		if (Is(TEXT("survey_stake")))
+		{
+			const FVector2D S = AnchorOf(W, TEXT("stake")), Ma = AnchorOf(W, TEXT("mama"));
+			const FVector Away = FVector(S - Ma, 0.f).GetSafeNormal2D(); const FVector St(S.X, S.Y, 92.f);
+			Loc = St + Away * 160.f; Yaw = YawTo(Loc, St); return true;
+		}
+		return false;
+	}
 }
 
 void ATMGameMode::TourStep()
@@ -186,8 +271,10 @@ void ATMGameMode::TourStep()
 	PC->SetIgnoreMoveInput(true);
 	PC->SetIgnoreLookInput(true);
 	Player->GetCharacterMovement()->StopMovementImmediately();
-	Player->SetActorLocationAndRotation(Stop.Loc, FRotator(0.f, Stop.Yaw, 0.f), /*bSweep*/ false, nullptr, ETeleportType::ResetPhysics);
-	PC->SetControlRotation(FRotator(Stop.Pitch, Stop.Yaw, 0.f));
+	FVector StopLoc = Stop.Loc; float StopYaw = Stop.Yaw;
+	ResolveTourPose(GetWorld(), Stop.Name, StopLoc, StopYaw);   // real-map stops: pose from the placed actors / map data
+	Player->SetActorLocationAndRotation(StopLoc, FRotator(0.f, StopYaw, 0.f), /*bSweep*/ false, nullptr, ETeleportType::ResetPhysics);
+	PC->SetControlRotation(FRotator(Stop.Pitch, StopYaw, 0.f));
 
 	// Phone stops: close the previous phone, open the right one on the right app.
 	if (UTMPhoneWidget* Old = PC->GetPhone()) { if (Old->IsInViewport()) { Old->ClosePhone(); } }
@@ -224,7 +311,7 @@ void ATMGameMode::TourStep()
 	{
 		for (TActorIterator<ATMVehicle> CarIt(GetWorld()); CarIt; ++CarIt)
 		{
-			CarIt->SetActorTransform(FTransform(FRotator(0.f, 0.f, 0.f), FVector(1000.f, -4600.f, 40.f)), false, nullptr, ETeleportType::TeleportPhysics);
+			CarIt->SetActorTransform(FTransform(FRotator(0.f, 0.f, 0.f), FVector(1000.f, -1400.f, 40.f)), false, nullptr, ETeleportType::TeleportPhysics);   // on the real road in front of the gate
 			CarIt->GetMesh()->WakeAllRigidBodies();
 			// Diagnostics for the wheel visuals: every bone with its axes in the car's own frame, plus the wheel mesh size.
 			const USkeletalMeshComponent* Sk = CarIt->GetMesh();
@@ -267,7 +354,9 @@ void ATMGameMode::TourStep()
 		// The Tea Shop is ~50 m away in town: put the car on Main Road just before the pad and let it roll in.
 		if (ATMVehicle* Car = Cast<ATMVehicle>(UGameplayStatics::GetPlayerPawn(this, 0)))
 		{
-			Car->SetActorTransform(FTransform(FRotator(0.f, 0.f, 0.f), FVector(2000.f, -4600.f, 30.f)), false, nullptr, ETeleportType::TeleportPhysics);
+			const FVector RideDir = TeaRouteDir(GetWorld());
+			FVector CarStart = TourMarker(GetWorld(), TEXT("TeaShop")) - RideDir * 1000.f; CarStart.Z = 30.f;
+			Car->SetActorTransform(FTransform(RideDir.Rotation(), CarStart), false, nullptr, ETeleportType::TeleportPhysics);
 			Car->GetMesh()->WakeAllRigidBodies();
 			Car->DoSteering(0.f); Car->DoThrottle(0.4f);
 		}
@@ -783,6 +872,7 @@ void ATMGameMode::RunHangoutSelfTest()
 	// Autopilot to the marker (test only): steer towards it, throttle, then coast and brake near it.
 	HangoutElapsed = 0.f;
 	HangoutWaypoint = 0;
+	HangoutRoute.Reset();
 	GetWorldTimerManager().SetTimer(HangoutDriveTimer, this, &ATMGameMode::HangoutDriveTick, 0.2f, true);
 }
 
@@ -790,17 +880,47 @@ void ATMGameMode::HangoutDriveTick()
 {
 	UTMHangoutSubsystem* Hang = GetWorld()->GetSubsystem<UTMHangoutSubsystem>();
 	HangoutElapsed += 0.2f;
-	if (!Hang->IsHangoutActive() || HangoutElapsed > 70.f) { HangoutFinish(); return; }
+	if (!Hang->IsHangoutActive() || HangoutElapsed > 180.f) { HangoutFinish(); return; }
 
 	FVector Target = FVector::ZeroVector;
 	for (TActorIterator<ATMDestinationMarker> It(GetWorld()); It; ++It) { if (It->DestinationId == TEXT("TeaShop")) { Target = It->GetActorLocation(); } }
 	const FVector CarLoc = HangoutCar->GetActorLocation();
 	const float Dist = FVector::Dist2D(CarLoc, Target);
-	// The Tea Shop is in the town now: out of the garage, through the gate (x 300..900), down the lane, along Main Road.
-	static const FVector Route[] = { FVector(-250, -250, 0), FVector(600, -650, 0), FVector(600, -1400, 0), FVector(600, -3600, 0), FVector(1000, -4400, 0), FVector(1800, -4600, 0) };
-	const FVector Steer = HangoutWaypoint < UE_ARRAY_COUNT(Route) ? Route[HangoutWaypoint] : Target;
-	if (HangoutWaypoint < UE_ARRAY_COUNT(Route) && FVector::Dist2D(CarLoc, Steer) < 450.f) { ++HangoutWaypoint; }
-	if (FMath::Fmod(HangoutElapsed, 2.0f) < 0.19f)   // roughly every 2 seconds
+	// The route: out of the garage, through the gate (x 300..900), then along the REAL roads (computed from the map data).
+	if (HangoutRoute.IsEmpty())
+	{
+		HangoutRoute = { FVector(-250, -250, 0), FVector(600, -700, 0) };
+		for (TActorIterator<ATMRealWorld> It(GetWorld()); It; ++It) { for (const FVector2D& P : It->GetRoute(TEXT("TeaShop"))) { HangoutRoute.Add(FVector(P.X, P.Y, 0)); } }
+	}
+	// Pure pursuit: find the nearest point on the route line (searching a short window ahead), then steer at the point
+	// 9 m further along the line. This follows the road's own shape instead of cutting corners into houses.
+	const int32 RouteCount = HangoutRoute.Num();
+	FVector Steer = Target;
+	bool bOnRoute = false;
+	if (HangoutWaypoint < RouteCount - 1)
+	{
+		float BestD = TNumericLimits<float>::Max(); int32 BestI = HangoutWaypoint; FVector BestP = HangoutRoute[HangoutWaypoint];
+		for (int32 i = HangoutWaypoint; i < FMath::Min(RouteCount - 1, HangoutWaypoint + 10); ++i)
+		{
+			const FVector A = HangoutRoute[i], B = HangoutRoute[i + 1];
+			const FVector AB = B - A; const float L2 = AB.SizeSquared2D();
+			const float T = L2 > 1.f ? FMath::Clamp(FVector::DotProduct(CarLoc - A, AB) / L2, 0.f, 1.f) : 0.f;
+			const FVector P = A + AB * T;
+			const float D = FVector::Dist2D(CarLoc, P);
+			if (D < BestD) { BestD = D; BestI = i; BestP = P; }
+		}
+		HangoutWaypoint = BestI;
+		float Remain = 900.f; FVector P = BestP; int32 i = BestI; bOnRoute = true;
+		while (true)
+		{
+			const FVector Next = HangoutRoute[i + 1];
+			const float L = FVector::Dist2D(P, Next);
+			if (L >= Remain) { Steer = P + (Next - P).GetSafeNormal2D() * Remain; break; }
+			Remain -= L; P = Next; ++i;
+			if (i + 1 >= RouteCount) { Steer = Target; break; }
+		}
+	}
+	if (FMath::RoundToInt(HangoutElapsed * 5.f) % 10 == 0)   // every 2 seconds (the timer ticks every 0.2 s)
 	{
 		UE_LOG(LogTemp, Display, TEXT("TM HANGOUT trace t=%.1f dist=%.0f speed=%.1f km/h pos=%s"), HangoutElapsed, Dist, HangoutCar->GetSpeedKmh(), *CarLoc.ToCompactString());
 	}
@@ -811,10 +931,11 @@ void ATMGameMode::HangoutDriveTick()
 	// forward fast: braking from a standstill engages reverse by design and would back the car out again.
 	// Now the Tea Shop is ~50 m away through the gate: cruise, slow down inside 1500 cm, then creep onto the pad.
 	// (Only brake while moving forward fast: braking from a standstill engages reverse by design.)
-	if (HangoutWaypoint < UE_ARRAY_COUNT(Route) || Dist > 1500.f)
+	if (Dist > (bOnRoute ? 2500.f : 1500.f))   // slow down well before the pad: arrival needs less than 25 km/h
 	{
-		// Speed governor (~22 km/h): corners at the lane/road junction must not be taken at full speed.
-		HangoutCar->DoThrottle(HangoutCar->GetSpeedKmh() < 22.f ? 0.5f : 0.f); HangoutCar->DoBrake(0.f);
+		// Speed governor (~30 km/h), and no throttle while the car is pointed well away from where it must go (sharp bends).
+		const bool bTurning = FMath::Abs(Delta) > 28.f;
+		HangoutCar->DoThrottle((HangoutCar->GetSpeedKmh() < (bTurning ? 14.f : 30.f)) ? 0.5f : 0.f); HangoutCar->DoBrake(0.f);
 	}
 	else
 	{
@@ -999,6 +1120,26 @@ namespace
 		P->SetActorLocationAndRotation(L, FRotator(0.f, Yaw, 0.f), false, nullptr, ETeleportType::ResetPhysics);
 		if (AController* C = P->GetController()) { C->SetControlRotation(FRotator(0.f, Yaw, 0.f)); }
 	}
+
+	// The real-map positions are not hard-coded in the tests: they are looked up from the placed actors.
+	ATMCharacter* FindNpc(UWorld* W, FName Id)
+	{
+		for (TActorIterator<ATMCharacter> It(W); It; ++It) { if (It->NpcId == Id) { return *It; } }
+		return nullptr;
+	}
+	FVector MarkerLoc(UWorld* W, FName Id)
+	{
+		for (TActorIterator<ATMDestinationMarker> It(W); It; ++It) { if (It->DestinationId == Id) { return It->GetActorLocation(); } }
+		return FVector::ZeroVector;
+	}
+	FVector ActorLocOf(const AActor* A) { return A ? A->GetActorLocation() : FVector::ZeroVector; }
+	/** Puts the player Dist cm from Target in direction Dir (2D), facing Target. */
+	void StandNear(ATMCharacter* P, const FVector& Target, const FVector& Dir, float Dist)
+	{
+		const FVector D = Dir.GetSafeNormal2D();
+		FVector L = Target + D * Dist; L.Z = 95.f;
+		PlacePlayer(P, L, (-D).Rotation().Yaw);
+	}
 }
 
 void ATMGameMode::RunMissionSelfTest()
@@ -1055,10 +1196,15 @@ void ATMGameMode::RunMissionSelfTest()
 	MissionCheck(Mis->GetCurrentStepText().ToString().StartsWith(TEXT("Walk to the Tea Shop")) && State->WaypointName.ToString() == TEXT("Tea Shop"), "M1_02 sends you to the Tea Shop with a waypoint");
 	// The hangout test left the car at the Tea Shop; in the story it is in the garage, so put it back (a car next to an NPC wins the "nearest target" choice).
 	if (HangoutCar) { HangoutCar->SetActorTransform(FTransform(FRotator(0.f, -90.f, 0.f), FVector(-250.f, 260.f, 40.f)), false, nullptr, ETeleportType::TeleportPhysics); }
-	PlacePlayer(Player, FVector(2600.f, -4300.f, 95.f), 90.f);
+	ATMCharacter* RahmathNpc = FindNpc(World, TEXT("Rahmath"));
+	ATMCharacter* SheruNpc = FindNpc(World, TEXT("Sheru"));
+	ATMCharacter* MamaNpc = FindNpc(World, TEXT("Mama"));
+	MissionCheck(RahmathNpc && SheruNpc && MamaNpc, "Rahmath Begum, Sheru Bhai and Mama are placed on the real map");
+	if (!RahmathNpc || !SheruNpc || !MamaNpc) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
+	PlacePlayer(Player, MarkerLoc(World, TEXT("TeaShop")) + FVector(0.f, 0.f, 94.f), 0.f);
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M1_02")) == 1, "reaching the Tea Shop completes step 1");
-	PlacePlayer(Player, FVector(2880.f, -3990.f, 95.f), 90.f);
+	StandNear(Player, RahmathNpc->GetActorLocation(), RahmathNpc->GetActorForwardVector(), 130.f);
 	ATMCharacter* Talker = Player->FindTalker();
 	MissionCheck(Talker && Talker->NpcId == TEXT("Rahmath") && Player->GetInteractionPrompt().ToString() == TEXT("Talk to Rahmath Begum"), "Rahmath Begum is found and the prompt reads 'Talk to Rahmath Begum'");
 	MissionCheck(Player->TryInteract() && Mis->IsScenePlaying() && Hud && Hud->GetSubtitleSpeaker().ToString() == TEXT("Rahmath Begum"), "talking to her plays the tea scene");
@@ -1068,7 +1214,7 @@ void ATMGameMode::RunMissionSelfTest()
 	MissionCheck(Mis->GetStepIndex(TEXT("M1_02")) == 2, "step 2 (talk to Rahmath) complete");
 	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("order at the counter")), "talking again gives her idle line (pointing to the counter), not the scene again");
 	Mis->SkipScene();
-	PlacePlayer(Player, FVector(3350.f, -4000.f, 95.f), 90.f);
+	StandNear(Player, SheruNpc->GetActorLocation(), SheruNpc->GetActorForwardVector(), 130.f);
 	UE_LOG(LogTemp, Display, TEXT("TM MISSION debug: at Sheru, prompt='%s' talker=%s interactable=%s vehicle=%s companion=%s"), *Player->GetInteractionPrompt().ToString(),
 		Player->FindTalker() ? *Player->FindTalker()->NpcId.ToString() : TEXT("none"), Player->FindInteractable() ? *Player->FindInteractable()->GetName() : TEXT("none"),
 		Player->FindVehicle() ? *Player->FindVehicle()->GetName() : TEXT("none"), Player->FindCompanion() ? *Player->FindCompanion()->GetName() : TEXT("none"));
@@ -1093,7 +1239,7 @@ void ATMGameMode::RunMissionSelfTest()
 	MissionCheck(Mis->GetStepIndex(TEXT("M1_03")) == 1, "standing next to ASVI completes step 1");
 	FText Err;
 	MissionCheck(Hang->BeginHangout(TEXT("MamaField"), Player, HangoutAsvi, Err), "the ride to Thaluk Mama's field can be started");
-	HangoutCar->SetActorTransform(FTransform(FRotator(0.f, 0.f, 0.f), FVector(33000.f, -6200.f, 40.f)), false, nullptr, ETeleportType::TeleportPhysics);
+	HangoutCar->SetActorTransform(FTransform(FRotator(0.f, 0.f, 0.f), MarkerLoc(World, TEXT("MamaField")) + FVector(0.f, 0.f, 40.f)), false, nullptr, ETeleportType::TeleportPhysics);
 	HangoutCar->GetMesh()->WakeAllRigidBodies();
 	GetWorldTimerManager().SetTimer(MissionTimer, this, &ATMGameMode::RunMissionPhaseB, 2.5f, false);
 }
@@ -1120,12 +1266,18 @@ void ATMGameMode::RunMissionPhaseB()
 
 	// ---------- M1_04 The Stake
 	Pump();
-	PlacePlayer(Player, FVector(33500.f, -9650.f, 95.f), 90.f);
+	ATMCharacter* MamaNpc = FindNpc(World, TEXT("Mama"));
+	ATMSurveyStake* StakeActor = nullptr;
+	for (TActorIterator<ATMSurveyStake> It(World); It; ++It) { StakeActor = *It; }
+	MissionCheck(MamaNpc && StakeActor, "Mama and the survey stake are placed on the real farmland");
+	if (!MamaNpc || !StakeActor) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
+	const FVector AwayFromMama = (StakeActor->GetActorLocation() - MamaNpc->GetActorLocation()).GetSafeNormal2D();   // stand on the far side of the stake
+	StandNear(Player, MamaNpc->GetActorLocation(), MamaNpc->GetActorForwardVector(), 130.f);
 	MissionCheck(Player->FindTalker() && Player->FindTalker()->NpcId == TEXT("Mama") && Player->TryInteract() && Hud && Hud->GetSubtitleSpeaker().ToString() == TEXT("Thaluk Pulak Thallaki Mama"), "Thaluk Pulak Thallaki Mama talks about the stake");
 	Mis->SkipScene();
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M1_04")) == 1, "talking to Mama completes step 1");
-	PlacePlayer(Player, FVector(33000.f, -9850.f, 95.f), -90.f);
+	StandNear(Player, StakeActor->GetActorLocation(), AwayFromMama, 150.f);
 	MissionCheck(Player->GetInteractionPrompt().ToString() == TEXT("Examine survey stake"), "the stake shows 'Examine survey stake'");
 	MissionCheck(Player->TryInteract() && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Sri Vengai Developers")), "examining it reads 'Sri Vengai Developers' (Tamil + English)");
 	Mis->SkipScene();
@@ -1136,7 +1288,7 @@ void ATMGameMode::RunMissionPhaseB()
 	PlacePlayer(Player, FVector(600.f, -700.f, 95.f), 90.f);
 	P->TakePhoto();
 	MissionCheck(!State->HasStoryFlag(TEXT("Photo_Stake")), "a photo taken far from the stake does not count");
-	PlacePlayer(Player, FVector(33000.f, -9850.f, 95.f), -90.f);
+	StandNear(Player, StakeActor->GetActorLocation(), AwayFromMama, 150.f);
 	P->TakePhoto();
 	MissionCheck(State->HasStoryFlag(TEXT("Photo_Stake")), "a photo taken next to the stake counts");
 	P->ClosePhone();
@@ -1186,7 +1338,7 @@ void ATMGameMode::RunTeaShopSelfTest()
 	TeaCheck(Counter != nullptr, "the tea stall counter exists in the map");
 	if (!Counter) { UE_LOG(LogTemp, Display, TEXT("TM TEA RESULT: FAIL")); return; }
 	if (HangoutCar) { HangoutCar->SetActorTransform(FTransform(FRotator(0.f, -90.f, 0.f), FVector(-250.f, 260.f, 40.f)), false, nullptr, ETeleportType::TeleportPhysics); }
-	PlacePlayer(Player, FVector(2450.f, -4040.f, 95.f), 90.f);
+	StandNear(Player, Counter->GetActorLocation(), Counter->GetActorForwardVector(), 220.f);   // in front of the counter, facing it
 	TeaCheck(Player->FindInteractable() == Counter && Player->GetInteractionPrompt().ToString() == TEXT("Order tea"), "standing at the counter the prompt reads 'Order tea'");
 	if (Hud) { Hud->Refresh(); TeaCheck(Hud->IsPromptVisible() && Hud->GetPromptText().ToString().Contains(TEXT("Order tea")), "the HUD shows '[E] Order tea'"); }
 
@@ -1214,10 +1366,10 @@ void ATMGameMode::RunTeaShopSelfTest()
 	TeaCheck(HangoutAsvi != nullptr, "ASVI exists");
 	if (!HangoutAsvi) { UE_LOG(LogTemp, Display, TEXT("TM TEA RESULT: FAIL")); return; }
 	HangoutAsvi->SetActorHiddenInGame(false);
-	HangoutAsvi->SetActorLocationAndRotation(FVector(33000.f, -9000.f, 92.f), FRotator::ZeroRotator, false, nullptr, ETeleportType::ResetPhysics);
+	HangoutAsvi->SetActorLocationAndRotation(FVector(900000.f, 900000.f, 92.f), FRotator::ZeroRotator, false, nullptr, ETeleportType::ResetPhysics);
 	const int32 FriendBefore = State->GetRelationship(TEXT("Ajay"), TEXT("Asvi")).Friendship;
 	TeaCheck(!Shop->TreatAsvi() && Shop->GetStatusText().ToString().Contains(TEXT("not here")) && State->CurrentSave->Money == 500, "treating ASVI is refused when she is far away");
-	HangoutAsvi->SetActorLocationAndRotation(FVector(2700.f, -4400.f, 92.f), FRotator::ZeroRotator, false, nullptr, ETeleportType::ResetPhysics);
+	HangoutAsvi->SetActorLocationAndRotation(Counter->GetActorLocation() + Counter->GetActorForwardVector() * 600.f + FVector(0.f, 0.f, 92.f), FRotator::ZeroRotator, false, nullptr, ETeleportType::ResetPhysics);
 	TeaCheck(Shop->TreatAsvi() && State->CurrentSave->Money == 480, "treating ASVI when she is near costs Rs. 20");
 	const FTMRelationship R = State->GetRelationship(TEXT("Ajay"), TEXT("Asvi"));
 	TeaCheck(R.Friendship == FriendBefore + 3, "friendship with ASVI goes up by 3");

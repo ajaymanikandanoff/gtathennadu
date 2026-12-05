@@ -1,0 +1,228 @@
+"""Places the real-map world and the story locations in the map (executed by make_safehouse.py, which provides
+unreal, eas, cube, char_id and the house).  Data: Content/World/tenkasi_world.json (made by tools/process_osm.py).
+
+The streets, water, fields and the temple outline are REAL (OpenStreetMap). The tea stall, bus-stand shelters, the temple
+tower, the waterfall and Mama's hut are simple stand-ins placed at real spots; they are not accurate models of the real
+buildings. Positions of the story places (tea stall, field) are story choices on real roads / a real farmland outline.
+"""
+import json
+import math
+
+WORLD = json.load(open(unreal.Paths.project_dir() + 'Content/World/tenkasi_world.json', encoding='utf-8'))
+A = WORLD['anchors']
+
+# ---------------------------------------------------------------- materials (same coloured instances as before)
+_asset_tools = unreal.AssetToolsHelpers.get_asset_tools()
+_base_mat = unreal.EditorAssetLibrary.load_asset('/Engine/BasicShapes/BasicShapeMaterial')
+unreal.EditorAssetLibrary.make_directory('/Game/Materials/Town')
+_COL = {
+    'grass': (0.07, 0.19, 0.05), 'wood': (0.35, 0.22, 0.12), 'shop4': (0.85, 0.80, 0.55), 'teared': (0.65, 0.12, 0.08),
+    'pole': (0.25, 0.25, 0.27), 'rock': (0.22, 0.20, 0.17), 'water': (0.55, 0.75, 0.90), 'stone': (0.55, 0.50, 0.42),
+    'temple': (0.62, 0.30, 0.14), 'templelight': (0.80, 0.62, 0.40), 'gold': (0.90, 0.65, 0.10), 'bus': (0.85, 0.15, 0.12),
+    'bus2': (0.10, 0.30, 0.70), 'pavement': (0.35, 0.33, 0.30), 'dirt': (0.35, 0.25, 0.12), 'stakered': (0.85, 0.12, 0.10),
+}
+_mats = {}
+
+
+def mat(name):
+    if name in _mats:
+        return _mats[name]
+    mi = None
+    try:
+        path = '/Game/Materials/Town/MI_%s' % name
+        if unreal.EditorAssetLibrary.does_asset_exist(path):
+            mi = unreal.EditorAssetLibrary.load_asset(path)
+        else:
+            mi = _asset_tools.create_asset('MI_%s' % name, '/Game/Materials/Town', unreal.MaterialInstanceConstant,
+                                           unreal.MaterialInstanceConstantFactoryNew())
+        mi.set_editor_property('parent', _base_mat)
+        r, g, b = _COL[name]
+        unreal.MaterialEditingLibrary.set_material_instance_vector_parameter_value(mi, 'Color', unreal.LinearColor(r, g, b, 1.0))
+        unreal.EditorAssetLibrary.save_loaded_asset(mi)
+    except Exception as e:
+        unreal.log_warning('MATERIAL_SKIPPED %s: %s' % (name, e))
+    _mats[name] = mi
+    return mi
+
+
+# ---------------------------------------------------------------- local-frame helpers (cm, yaw in degrees like Unreal)
+def wp(cx, cy, yaw, lx, ly):
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    return (cx + lx * c - ly * s, cy + lx * s + ly * c)
+
+
+def rbox(name, cx, cy, yaw, lx0, lx1, ly0, ly1, z0, z1, color=None):
+    mx, my = wp(cx, cy, yaw, (lx0 + lx1) / 2.0, (ly0 + ly1) / 2.0)
+    a = eas.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(mx, my, (z0 + z1) / 2.0), unreal.Rotator(0, 0, yaw))
+    a.set_actor_label(name)
+    a.static_mesh_component.set_static_mesh(cube)
+    a.set_actor_scale3d(unreal.Vector((lx1 - lx0) / 100.0, (ly1 - ly0) / 100.0, (z1 - z0) / 100.0))
+    if color:
+        m = mat(color)
+        if m:
+            a.static_mesh_component.set_material(0, m)
+    return a
+
+
+def rinter(cls, name, cx, cy, yaw, lx0, lx1, ly0, ly1, z0, z1, color=None):
+    mx, my = wp(cx, cy, yaw, (lx0 + lx1) / 2.0, (ly0 + ly1) / 2.0)
+    a = eas.spawn_actor_from_class(cls, unreal.Vector(mx, my, (z0 + z1) / 2.0), unreal.Rotator(0, 0, yaw))
+    a.set_actor_label(name)
+    a.set_actor_scale3d(unreal.Vector((lx1 - lx0) / 100.0, (ly1 - ly0) / 100.0, (z1 - z0) / 100.0))
+    if color:
+        try:
+            m = mat(color)
+            if m:
+                a.get_editor_property('mesh').set_material(0, m)
+        except Exception as e:
+            unreal.log_warning('INTERACTABLE_MATERIAL_SKIPPED %s: %s' % (name, e))
+    return a
+
+
+def npc(label, npc_id, display, who, x, y, yaw):
+    c = eas.spawn_actor_from_class(unreal.TMCharacter, unreal.Vector(x, y, 92), unreal.Rotator(0, 0, yaw))
+    c.set_actor_label(label)
+    c.set_editor_property('npc_id', npc_id)
+    c.set_editor_property('npc_name', unreal.Text(display))
+    c.set_editor_property('character_id', char_id(who))
+    return c
+
+
+def road_tangent_yaw(x, y):
+    best = (1e18, 0.0)
+    for r in WORLD['roads']:
+        if r['c'] in ('footway', 'path', 'pedestrian'):
+            continue
+        p = r['p']
+        for i in range(len(p) - 1):
+            ax, ay, bx, by = p[i][0], p[i][1], p[i + 1][0], p[i + 1][1]
+            dx, dy = bx - ax, by - ay
+            L2 = dx * dx + dy * dy
+            if L2 == 0:
+                continue
+            t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / L2))
+            d = math.hypot(x - (ax + t * dx), y - (ay + t * dy))
+            if d < best[0]:
+                best = (d, math.degrees(math.atan2(dy, dx)))
+    return best[1]
+
+
+# ---------------------------------------------------------------- the real map itself (roads, water, fields, buildings) built at game start
+world_actor = eas.spawn_actor_from_class(unreal.TMRealWorld, unreal.Vector(0, 0, 0))
+world_actor.set_actor_label('RealWorld_TenkasiCourtallam')
+
+# the ground plane (made huge by make_safehouse.py) gets a grass colour
+for a in eas.get_all_level_actors():
+    if a.get_actor_label() == 'GroundPlane':
+        m = mat('grass')
+        if m:
+            a.static_mesh_component.set_material(0, m)
+
+# ---------------------------------------------------------------- Rahmath Begum's tea stall (beside the temple, on the real road)
+tx, ty = A['teaCentre']
+tyaw = A['teaYaw']          # +X of the local frame points towards the road / customers
+rbox('Tea_Floor', tx, ty, tyaw, -300, 450, -650, 650, 0, 8, 'pavement')
+rbox('Tea_BackWall', tx, ty, tyaw, -320, -300, -650, 650, 0, 340, 'shop4')
+rbox('Tea_SideWall_L', tx, ty, tyaw, -300, 300, -660, -640, 0, 340, 'shop4')
+rbox('Tea_SideWall_R', tx, ty, tyaw, -300, 300, 640, 660, 0, 340, 'shop4')
+rbox('Tea_Roof', tx, ty, tyaw, -350, 450, -700, 700, 340, 370, 'teared')
+rbox('Tea_Sign', tx, ty, tyaw, 440, 460, -700, 700, 370, 470, 'teared')
+rbox('Tea_Shelf', tx, ty, tyaw, -290, -230, -600, 600, 100, 110, 'wood')
+rbox('Tea_Kettle', tx, ty, tyaw, -150, -90, -520, -440, 110, 150, 'pole')
+rinter(unreal.TMTeaCounter, 'TeaShop_Counter', tx, ty, tyaw, 100, 200, -600, 350, 0, 100, 'wood')   # opening at the right of the counter
+npc('NPC_Rahmath', 'Rahmath', 'Rahmath Begum', 'afi', *wp(tx, ty, tyaw, 150, 470), tyaw)         # in the gap beside the counter, facing customers
+sx, sy = wp(tx, ty, tyaw, 330, 900)
+npc('NPC_Sheru', 'Sheru', 'Sheru Bhai', 'ajay', sx, sy, tyaw)                                    # beside the stall
+
+# ---------------------------------------------------------------- the temple (real outline; tower and sanctum are stand-ins)
+poly = WORLD['temple']['poly']
+em = WORLD['temple']['entranceMid']
+ox, oy = WORLD['temple']['outwardX'], WORLD['temple']['outwardY']
+gyaw = math.degrees(math.atan2(oy, ox))             # local +X = outwards, towards the road
+gcx, gcy = em[0] - ox * 400, em[1] - oy * 400
+for i in range(len(poly)):
+    a, b = poly[i], poly[(i + 1) % len(poly)]
+    L = math.hypot(b[0] - a[0], b[1] - a[1])
+    if L < 100:
+        continue
+    yaw_e = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+    mx, my = (a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0
+    if math.hypot(mx - em[0], my - em[1]) < 5:       # the entrance edge: leave a 24 m gap for the gate
+        gap = 1200.0
+        rbox('Temple_Wall_%d_a' % i, mx, my, yaw_e, -L / 2.0, -gap, -50, 50, 0, 500, 'templelight')
+        rbox('Temple_Wall_%d_b' % i, mx, my, yaw_e, gap, L / 2.0, -50, 50, 0, 500, 'templelight')
+    else:
+        rbox('Temple_Wall_%d' % i, mx, my, yaw_e, -L / 2.0, L / 2.0, -50, 50, 0, 500, 'templelight')
+# gopuram: passage 8 m wide, tapering tiers
+rbox('Gopuram_BaseL', gcx, gcy, gyaw, -400, 400, -1200, -400, 0, 700, 'temple')
+rbox('Gopuram_BaseR', gcx, gcy, gyaw, -400, 400, 400, 1200, 0, 700, 'temple')
+rbox('Gopuram_Lintel', gcx, gcy, gyaw, -400, 400, -1200, 1200, 700, 1150, 'temple')
+z = 1150.0
+for t in range(9):
+    hw = 1200.0 - 115.0 * t
+    hd = 400.0 - 32.0 * t
+    rbox('Gopuram_Tier%d' % t, gcx, gcy, gyaw, -hd, hd, -hw, hw, z, z + 420, 'temple')
+    rbox('Gopuram_Ledge%d' % t, gcx, gcy, gyaw, -hd - 40, hd + 40, -hw - 50, hw + 50, z + 420, z + 450, 'templelight')
+    z += 450
+rbox('Gopuram_Crown', gcx, gcy, gyaw, -150, 150, -400, 400, z, z + 220, 'gold')
+tcx, tcy = WORLD['temple']['centre']
+rbox('Sanctum_Base', tcx, tcy, gyaw, -800, 800, -700, 700, 0, 700, 'templelight')
+rbox('Sanctum_Tower1', tcx, tcy, gyaw, -600, 600, -500, 500, 700, 1100, 'temple')
+rbox('Sanctum_Tower2', tcx, tcy, gyaw, -350, 350, -300, 300, 1100, 1400, 'temple')
+rbox('Sanctum_Kalasam', tcx, tcy, gyaw, -150, 150, -150, 150, 1400, 1600, 'gold')
+fmx, fmy = wp(tcx, tcy, gyaw, 2200, 0)
+rbox('Flagmast', fmx, fmy, gyaw, -40, 40, -40, 40, 0, 1600, 'gold')
+
+# ---------------------------------------------------------------- the two bus stands (shelters and two buses at the real positions)
+for label, key, c1, c2 in (('OldBusStand', 'oldBusStand', 'bus', 'bus2'), ('NewBusStand', 'newBusStand', 'bus2', 'bus')):
+    bx, by = A[key]
+    byaw = road_tangent_yaw(bx, by)
+    px, py = wp(bx, by, byaw, 0, 1100)               # shelter set back from the road
+    rbox(label + '_Roof', px, py, byaw, -1800, 1800, -400, 400, 400, 430, 'bus2')
+    for k, lx in enumerate((-1700, -600, 600, 1700)):
+        rbox('%s_Post%d' % (label, k), px, py, byaw, lx - 20, lx + 20, -380, -340, 0, 400, 'pole')
+    rbox(label + '_Bench', px, py, byaw, -1200, 1200, -150, -100, 0, 50, 'wood')
+    rbox(label + '_BusA', px, py, byaw, -2200, -1000, 700, 950, 0, 320, c1)
+    rbox(label + '_BusB', px, py, byaw, 600, 1800, 1150, 1400, 0, 320, c2)
+
+# ---------------------------------------------------------------- Courtallam: the falls stand-in, the pool and the hills behind them
+fx, fy = A['falls']
+hx, hy = A['hillDirX'], A['hillDirY']
+hyaw = math.degrees(math.atan2(hy, hx))              # local +X = away from the town, towards the hills
+rbox('Falls_Pool', fx, fy, hyaw, 3000, 5400, -1400, 1400, 0, 6, 'water')
+rbox('Falls_Water', fx, fy, hyaw, 5460, 5500, -700, 700, 600, 6000, 'water')
+rbox('Falls_Rocks', fx, fy, hyaw, 5300, 5700, -1500, 1500, 0, 600, 'rock')
+for k in range(5):
+    rbox('Hill_%d' % k, fx, fy, hyaw, 5500 + 4000 * k, 5500 + 4000 * k + 4200, -30000 + 2500 * k, 30000 - 2500 * k, 0, 6000 + 2500 * k, 'rock')
+
+# ---------------------------------------------------------------- Thaluk Mama's field (a real farmland outline; hut, stake and Mama are stand-ins)
+kx, ky = A['stake']
+mx_, my_ = A['mama']
+field_yaw = road_tangent_yaw(*A['fieldRoad'])
+rbox('MamaHut_Walls', mx_ + 900, my_ - 700, field_yaw, -600, 600, -500, 500, 0, 280, 'shop4')
+rbox('MamaHut_Roof', mx_ + 900, my_ - 700, field_yaw, -650, 650, -550, 550, 280, 310, 'teared')
+npc('NPC_Mama', 'Mama', 'Thaluk Pulak Thallaki Mama', 'ajay', mx_, my_, math.degrees(math.atan2(ky - my_, kx - mx_)))
+stake = eas.spawn_actor_from_class(unreal.TMSurveyStake, unreal.Vector(kx, ky, 75))
+stake.set_actor_label('SurveyStake')
+stake.set_actor_scale3d(unreal.Vector(0.12, 0.12, 1.5))
+stake.set_editor_property('tags', [unreal.Name('SurveyStake')])
+try:
+    m = mat('stakered')
+    if m:
+        stake.get_editor_property('mesh').set_material(0, m)
+except Exception as e:
+    unreal.log_warning('STAKE_MATERIAL_SKIPPED: %s' % e)
+
+# ---------------------------------------------------------------- destination and mission pads
+# Ids starting "M_" are mission-only pads shown only while a mission step uses them.
+for dest_id, x, y, radius in (('TeaShop', A['teaRoad'][0], A['teaRoad'][1], 500.0),
+                              ('Courtallam', A['courtallamRoad'][0], A['courtallamRoad'][1], 600.0),
+                              ('MamaField', A['fieldMarker'][0], A['fieldMarker'][1], 600.0),
+                              ('M_AsviMeet', 600, 330, 450.0), ('M_GarageParking', -250, 300, 320.0)):
+    marker = eas.spawn_actor_from_class(unreal.TMDestinationMarker, unreal.Vector(x, y, 1))
+    marker.set_actor_label('Destination_' + dest_id)
+    marker.set_editor_property('destination_id', dest_id)
+    marker.set_editor_property('radius', radius)
+
+unreal.log('REAL_WORLD_PLACED tea=%s temple_gate=%s falls=%s field=%s' % (A['teaCentre'], em, A['falls'], A['stake']))
+world_results = [True]
