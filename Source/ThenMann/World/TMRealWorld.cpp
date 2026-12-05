@@ -6,6 +6,7 @@
 #include "HAL/PlatformTime.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "HAL/PlatformFileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "ProceduralMeshComponent.h"
@@ -114,10 +115,64 @@ TArray<FVector2D> ATMRealWorld::GetRoute(const FString& Name) const
 	return R ? *R : TArray<FVector2D>();
 }
 
-bool ATMRealWorld::GetFootprintCentre(int32 Index, FVector2D& Out) const
+FVector2D ATMRealWorld::InteriorPoint(const TArray<FVector2D>& P)
 {
-	if (!Footprints.IsValidIndex(Index)) { return false; }
-	Out = Footprints[Index].Centre;
+	// The middle of the largest triangle of the outline: always INSIDE it (a plain average can fall outside an L-shaped building).
+	TArray<FVector2D> Q = P; if (SignedArea(Q) < 0.f) { Algo::Reverse(Q); }
+	TArray<int32> Tri; EarClip(Q, Tri);
+	FVector2D Sum = FVector2D::ZeroVector; for (const FVector2D& p : P) { Sum += p; }
+	FVector2D Best = Sum / (double)FMath::Max(1, P.Num());
+	double BestArea = 0.0;
+	for (int32 t = 0; t + 2 < Tri.Num(); t += 3)
+	{
+		const FVector2D &A = Q[Tri[t]], &B = Q[Tri[t + 1]], &C = Q[Tri[t + 2]];
+		const double Area = FMath::Abs((B.X - A.X) * (C.Y - A.Y) - (B.Y - A.Y) * (C.X - A.X)) * 0.5;
+		if (Area > BestArea) { BestArea = Area; Best = (A + B + C) / 3.0; }
+	}
+	return Best;
+}
+
+void ATMRealWorld::ReadCell(FIntPoint Cell, TArray<FFootprint>& Out)
+{
+	const FCellEntry* E = Directory.Find(Cell);
+	if (!E || !TmbHandle) { return; }
+	TArray<uint8> Buf; Buf.SetNumUninitialized((int32)E->Length);
+	if (!TmbHandle->Seek(TmbDataStart + E->Offset) || !TmbHandle->Read(Buf.GetData(), E->Length)) { return; }
+	const float OX = Cell.X * CellSize, OY = Cell.Y * CellSize;
+	int32 At = 0;
+	for (uint32 b = 0; b < E->Count && At + 4 <= Buf.Num(); ++b)
+	{
+		FFootprint F;
+		F.Cls = FMath::Clamp((int32)Buf[At], 0, 6);
+		const int32 N = Buf[At + 1];
+		uint16 H; FMemory::Memcpy(&H, &Buf[At + 2], 2); F.Height = (float)H;
+		At += 4;
+		if (At + N * 4 > Buf.Num()) { break; }
+		F.P.Reserve(N);
+		for (int32 v = 0; v < N; ++v)
+		{
+			int16 X, Y; FMemory::Memcpy(&X, &Buf[At], 2); FMemory::Memcpy(&Y, &Buf[At + 2], 2); At += 4;
+			F.P.Add(FVector2D(OX + X, OY + Y));
+		}
+		Out.Add(MoveTemp(F));
+	}
+}
+
+TArray<FVector2D> ATMRealWorld::GetSampleRoadWorld() const
+{
+	TArray<FVector2D> Out;
+	const FVector2D Off(GetActorLocation().X, GetActorLocation().Y);
+	for (const FVector2D& P : SampleRoadLocal) { Out.Add(P + Off); }
+	return Out;
+}
+
+bool ATMRealWorld::GetSampleBuildingWorld(int32 Nth, FVector2D& OutWorld)
+{
+	if (!bFileMode || !DirectoryOrder.IsValidIndex(Nth)) { return false; }
+	TArray<FFootprint> L; ReadCell(DirectoryOrder[Nth], L);
+	if (L.IsEmpty()) { return false; }
+	const FVector2D Local = InteriorPoint(L[0].P);
+	OutWorld = Local + FVector2D(GetActorLocation().X, GetActorLocation().Y);
 	return true;
 }
 
@@ -253,13 +308,21 @@ void ATMRealWorld::CommitFlat()
 void ATMRealWorld::LoadCell(FIntPoint Cell)
 {
 	if (Loaded.Contains(Cell)) { return; }
-	const TArray<int32>* List = CellFootprints.Find(Cell);
-	if (!List || List->IsEmpty()) { return; }
 	TMap<int32, FBuf> Buf;
-	for (int32 Idx : *List)
+	int32 Count = 0;
+	if (bFileMode)
 	{
-		const FFootprint& F = Footprints[Idx];
-		AddPrismTo(Buf, F.P, F.Height, F.Cls);
+		TArray<FFootprint> L; ReadCell(Cell, L);
+		if (L.IsEmpty()) { return; }
+		for (const FFootprint& F : L) { AddPrismTo(Buf, F.P, F.Height, F.Cls); }
+		Count = L.Num();
+	}
+	else
+	{
+		const TArray<int32>* List = CellFootprints.Find(Cell);
+		if (!List || List->IsEmpty()) { return; }
+		for (int32 Idx : *List) { AddPrismTo(Buf, Footprints[Idx].P, Footprints[Idx].Height, Footprints[Idx].Cls); }
+		Count = List->Num();
 	}
 	UProceduralMeshComponent* C = NewObject<UProceduralMeshComponent>(this);
 	C->bUseAsyncCooking = false;               // solid at once: a car may be driving towards this cell
@@ -274,14 +337,15 @@ void ATMRealWorld::LoadCell(FIntPoint Cell)
 		if (SolidMaterials.IsValidIndex(KV.Key)) { C->SetMaterial(KV.Key, SolidMaterials[KV.Key]); }
 	}
 	Loaded.Add(Cell, C);
-	LoadedBuildings += List->Num();
+	LoadedCounts.Add(Cell, Count);
+	LoadedBuildings += Count;
 }
 
 void ATMRealWorld::UnloadCell(FIntPoint Cell)
 {
 	if (TObjectPtr<UProceduralMeshComponent>* C = Loaded.Find(Cell))
 	{
-		if (const TArray<int32>* List = CellFootprints.Find(Cell)) { LoadedBuildings -= List->Num(); }
+		if (const int32* N = LoadedCounts.Find(Cell)) { LoadedBuildings -= *N; LoadedCounts.Remove(Cell); }
 		if (*C) { (*C)->DestroyComponent(); }
 		Loaded.Remove(Cell);
 	}
@@ -289,14 +353,15 @@ void ATMRealWorld::UnloadCell(FIntPoint Cell)
 
 void ATMRealWorld::EnsureLoadedAround(FVector Where, float Radius)
 {
-	const FVector2D P(Where.X, Where.Y);
+	if (!bBuilt) { return; }
+	const FVector2D P(Where.X - GetActorLocation().X, Where.Y - GetActorLocation().Y);   // this city's own frame
 	const FIntPoint Lo = CellOf(P - FVector2D(Radius, Radius)), Hi = CellOf(P + FVector2D(Radius, Radius));
 	for (int32 cx = Lo.X; cx <= Hi.X; ++cx)
 	{
 		for (int32 cy = Lo.Y; cy <= Hi.Y; ++cy)
 		{
 			const FVector2D Centre((cx + 0.5f) * CellSize, (cy + 0.5f) * CellSize);
-			if (FVector2D::Distance(Centre, P) <= Radius + CellSize * 0.7f) { LoadCell(FIntPoint(cx, cy)); }
+			if (HasCell(FIntPoint(cx, cy)) && FVector2D::Distance(Centre, P) <= Radius + CellSize * 0.7f) { LoadCell(FIntPoint(cx, cy)); }
 		}
 	}
 }
@@ -307,7 +372,7 @@ void ATMRealWorld::Tick(float DeltaSeconds)
 	if (!bBuilt) { return; }
 	const APawn* Pawn = UGameplayStatics::GetPlayerPawn(this, 0);
 	if (!Pawn) { return; }
-	const FVector2D P(Pawn->GetActorLocation().X, Pawn->GetActorLocation().Y);
+	const FVector2D P(Pawn->GetActorLocation().X - GetActorLocation().X, Pawn->GetActorLocation().Y - GetActorLocation().Y);   // this city's own frame
 
 	// load the nearest missing cells (a few per tick), unload the ones that are well out of range
 	TArray<TPair<float, FIntPoint>> Missing;
@@ -317,7 +382,7 @@ void ATMRealWorld::Tick(float DeltaSeconds)
 		for (int32 cy = Lo.Y; cy <= Hi.Y; ++cy)
 		{
 			const FIntPoint Cell(cx, cy);
-			if (Loaded.Contains(Cell) || !CellFootprints.Contains(Cell)) { continue; }
+			if (Loaded.Contains(Cell) || !HasCell(Cell)) { continue; }
 			const float D = FVector2D::Distance(FVector2D((cx + 0.5f) * CellSize, (cy + 0.5f) * CellSize), P);
 			if (D <= LoadRadius + CellSize * 0.7f) { Missing.Emplace(D, Cell); }
 		}
@@ -377,6 +442,18 @@ void ATMRealWorld::Build()
 			const FString Cls = O->GetStringField(TEXT("c"));
 			const bool bFoot = Cls == TEXT("footway") || Cls == TEXT("path") || Cls == TEXT("pedestrian");
 			AddRibbon(Pts, (float)O->GetNumberField(TEXT("w")), bFoot ? 2.6f : 3.0f, bFoot ? F_Footpath : F_Road);
+			if (!bFoot && Pts.Num() >= 30)
+			{
+				// a long road near the city centre for tests (roads from the map download can start far outside the building area)
+				int32 Near = 0; double NearD = TNumericLimits<double>::Max();
+				for (int32 i = 0; i < Pts.Num(); ++i) { const double D = Pts[i].Size(); if (D < NearD) { NearD = D; Near = i; } }
+				if (NearD < SampleRoadDist && Near + 30 <= Pts.Num())
+				{
+					SampleRoadDist = NearD;
+					SampleRoadLocal.Reset();
+					for (int32 i = Near; i < FMath::Min(Pts.Num(), Near + 60); ++i) { SampleRoadLocal.Add(Pts[i]); }
+				}
+			}
 			++RoadCount;
 		}
 	}
@@ -402,7 +479,39 @@ void ATMRealWorld::Build()
 		const int32 Index = Footprints.Add(MoveTemp(F));
 		CellFootprints.FindOrAdd(CellOf(Footprints[Index].Centre)).Add(Index);
 	};
-	if (Root->TryGetArrayField(TEXT("footprints"), Arr))
+	FString TmbName;
+	if (Root->TryGetStringField(TEXT("footprintsFile"), TmbName) && !TmbName.IsEmpty())
+	{
+		// binary building file: read the directory now, each square's buildings later when the player comes near
+		const FString TmbPath = FPaths::GetPath(Path) / TmbName;
+		TmbHandle.Reset(FPlatformFileManager::Get().GetPlatformFile().OpenRead(*TmbPath));
+		if (TmbHandle)
+		{
+			uint8 Head[12];
+			if (TmbHandle->Read(Head, 12) && FMemory::Memcmp(Head, "TMB1", 4) == 0)
+			{
+				uint32 CellCm, NCells; FMemory::Memcpy(&CellCm, Head + 4, 4); FMemory::Memcpy(&NCells, Head + 8, 4);
+				TArray<uint8> Dir; Dir.SetNumUninitialized((int32)NCells * 24);
+				if (CellCm == (uint32)CellSize && TmbHandle->Read(Dir.GetData(), Dir.Num()))
+				{
+					for (uint32 i = 0; i < NCells; ++i)
+					{
+						int32 CX, CY; uint32 Off, Cnt, Len;
+						FMemory::Memcpy(&CX, &Dir[i * 24], 4); FMemory::Memcpy(&CY, &Dir[i * 24 + 4], 4);
+						FMemory::Memcpy(&Off, &Dir[i * 24 + 8], 4); FMemory::Memcpy(&Cnt, &Dir[i * 24 + 12], 4); FMemory::Memcpy(&Len, &Dir[i * 24 + 16], 4);
+						FCellEntry E; E.Offset = Off; E.Count = Cnt; E.Length = Len;
+						Directory.Add(FIntPoint(CX, CY), E); DirectoryOrder.Add(FIntPoint(CX, CY));
+						FileBuildingCount += (int32)Cnt;
+					}
+					TmbDataStart = 12 + (int64)NCells * 24;
+					bFileMode = true;
+				}
+			}
+			if (!bFileMode) { UE_LOG(LogTemp, Warning, TEXT("TM: building file is not a valid .tmb: %s"), *TmbPath); TmbHandle.Reset(); }
+		}
+		else { UE_LOG(LogTemp, Warning, TEXT("TM: building file missing: %s"), *TmbPath); }
+	}
+	else if (Root->TryGetArrayField(TEXT("footprints"), Arr))
 	{
 		for (const TSharedPtr<FJsonValue>& V : *Arr)
 		{
@@ -461,6 +570,6 @@ void ATMRealWorld::Build()
 	CommitFlat();
 	bBuilt = true;
 	BuildMs = (float)((FPlatformTime::Seconds() - T0) * 1000.0);
-	UE_LOG(LogTemp, Display, TEXT("TM: real world built in %.0f ms: %d roads (%d segments), %d areas, %d building outlines (%d from OpenStreetMap, %d generated filler), streamed in 300 m squares"),
-		BuildMs, RoadCount, SegmentCount, AreaCount, Footprints.Num(), OsmBuildings, FillerHouses);
+	UE_LOG(LogTemp, Display, TEXT("TM: real world %s built in %.0f ms: %d roads (%d segments), %d areas, %d building outlines in %d squares (%s), %d generated filler, streamed in 300 m squares"),
+		*CityName, BuildMs, RoadCount, SegmentCount, AreaCount, GetFootprintCount(), GetSquareCount(), bFileMode ? TEXT("binary file") : TEXT("inside the JSON"), FillerHouses);
 }

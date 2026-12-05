@@ -91,7 +91,7 @@ def label(text, x, y, z):
 
 
 # ---------------------------------------------------------------- ground / compound
-box('GroundPlane', -1500000, 1500000, -1500000, 1500000, -100, 0)   # 30 km square: covers the whole real map, no black void at the horizon
+box('GroundPlane', -6000000, 6000000, -6000000, 6000000, -100, 0)   # 120 km square: covers Tenkasi and the other cities placed around it, no black void at the horizon
 
 # compound wall (200 high), gate opening on the south side (X 300..900)
 wall_x('Compound_South', -800, -700, 1700, 0, 200, gaps=[(300, 900)])

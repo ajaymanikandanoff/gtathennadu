@@ -111,6 +111,19 @@ def road_tangent_yaw(x, y):
 world_actor = eas.spawn_actor_from_class(unreal.TMRealWorld, unreal.Vector(0, 0, 0))
 world_actor.set_actor_label('RealWorld_TenkasiCourtallam')
 
+# the other cities: each is its own actor placed at the position computed by tools/build_city.py (shortened distances)
+import os
+for city in ('tirunelveli',):
+    jp = unreal.Paths.project_dir() + 'Content/World/%s_world.json' % city
+    if os.path.exists(jp):
+        cj = json.load(open(jp, encoding='utf-8'))
+        px, py = cj['placement']
+        ca = eas.spawn_actor_from_class(unreal.TMRealWorld, unreal.Vector(px, py, 0))
+        ca.set_actor_label('RealWorld_%s' % cj['cityName'])
+        ca.set_editor_property('data_file', 'World/%s_world.json' % city)
+        ca.set_editor_property('city_name', cj['cityName'])
+        unreal.log('CITY_PLACED %s at (%d, %d)' % (cj['cityName'], px, py))
+
 # the ground plane (made huge by make_safehouse.py) gets a grass colour
 for a in eas.get_all_level_actors():
     if a.get_actor_label() == 'GroundPlane':

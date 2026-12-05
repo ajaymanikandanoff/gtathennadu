@@ -152,7 +152,7 @@ namespace
 	};
 
 	// ---- poses that depend on where the real-map places are ----
-	ATMRealWorld* RealWorldOf(UWorld* W) { for (TActorIterator<ATMRealWorld> It(W); It; ++It) { return *It; } return nullptr; }
+	ATMRealWorld* RealWorldOf(UWorld* W) { for (TActorIterator<ATMRealWorld> It(W); It; ++It) { if (It->CityName == TEXT("Tenkasi")) { return *It; } } return nullptr; }
 	FVector2D AnchorOf(UWorld* W, const TCHAR* N) { FVector2D P(0, 0); if (ATMRealWorld* R = RealWorldOf(W)) { R->GetAnchor(N, P); } return P; }
 	ATMCharacter* TourNpc(UWorld* W, FName Id) { for (TActorIterator<ATMCharacter> It(W); It; ++It) { if (It->NpcId == Id) { return *It; } } return nullptr; }
 	FVector TourMarker(UWorld* W, FName Id) { for (TActorIterator<ATMDestinationMarker> It(W); It; ++It) { if (It->DestinationId == Id) { return It->GetActorLocation(); } } return FVector::ZeroVector; }
@@ -891,7 +891,7 @@ void ATMGameMode::HangoutDriveTick()
 	{
 		// out of the garage, through the gate on the west side of the opening, then a wide left turn onto the road (a car needs ~6 m to turn)
 		HangoutRoute = { FVector(-250, -250, 0), FVector(500, -650, 0), FVector(500, -950, 0), FVector(400, -1250, 0), FVector(233, -1400, 0) };
-		for (TActorIterator<ATMRealWorld> It(GetWorld()); It; ++It) { for (const FVector2D& P : It->GetRoute(TEXT("TeaShop"))) { HangoutRoute.Add(FVector(P.X, P.Y, 0)); } }
+		for (TActorIterator<ATMRealWorld> It(GetWorld()); It; ++It) { if (It->CityName == TEXT("Tenkasi")) { for (const FVector2D& P : It->GetRoute(TEXT("TeaShop"))) { HangoutRoute.Add(FVector(P.X, P.Y, 0)); } } }
 	}
 	// Pure pursuit: find the nearest point on the route line (searching a short window ahead), then steer at the point
 	// 9 m further along the line. This follows the road's own shape instead of cutting corners into houses.
@@ -1491,20 +1491,20 @@ void ATMGameMode::RunRealismSelfTest()
 	// ---------- the real map: streamed buildings, solid, and not on the roads
 	{
 		ATMRealWorld* RW = nullptr;
-		for (TActorIterator<ATMRealWorld> It(World); It; ++It) { RW = *It; }
-		RealismCheck(RW && RW->IsBuilt(), "the real-map world is built");
+		for (TActorIterator<ATMRealWorld> It(World); It; ++It) { if (It->CityName == TEXT("Tenkasi")) { RW = *It; } }
+		RealismCheck(RW && RW->IsBuilt(), "the real-map world (Tenkasi) is built");
 		if (RW)
 		{
-			UE_LOG(LogTemp, Display, TEXT("TM REALISM measured: %d building outlines in the data (%d from OpenStreetMap, %d generated), %d loaded now in %d squares"),
-				RW->GetFootprintCount(), RW->GetOsmBuildingCount(), RW->GetFillerHouseCount(), RW->GetLoadedBuildingCount(), RW->GetLoadedCellCount());
-			RealismCheck(RW->GetFootprintCount() >= 1000 && RW->GetFillerHouseCount() == 0, "thousands of real building outlines, no generated filler");
+			UE_LOG(LogTemp, Display, TEXT("TM REALISM measured: %d building outlines in %d squares of the binary file, %d loaded now in %d squares"),
+				RW->GetFootprintCount(), RW->GetSquareCount(), RW->GetLoadedBuildingCount(), RW->GetLoadedCellCount());
+			RealismCheck(RW->IsFromBinaryFile() && RW->GetFootprintCount() >= 1000 && RW->GetFillerHouseCount() == 0, "thousands of real building outlines, read from the compact binary file, no generated filler");
 			RealismCheck(RW->GetLoadedCellCount() > 0, "buildings around the start are loaded");
 
 			// streaming: jump 4 km away, the old squares unload and new ones load
 			FVector2D FarCentre;
 			int32 FarIdx = -1; float BestD = 0.f;
-			for (int32 i = 0; i < RW->GetFootprintCount(); i += 17) { FVector2D C; if (RW->GetFootprintCentre(i, C) && FVector2D::Distance(C, FVector2D(600, 200)) > BestD && FVector2D::Distance(C, FVector2D(600, 200)) < 450000.f) { BestD = FVector2D::Distance(C, FVector2D(600, 200)); FarIdx = i; } }
-			if (FarIdx >= 0 && RW->GetFootprintCentre(FarIdx, FarCentre))
+			for (int32 i = 0; i < RW->GetSquareCount(); i += 5) { FVector2D C; if (RW->GetSampleBuildingWorld(i, C) && FVector2D::Distance(C, FVector2D(600, 200)) > BestD && FVector2D::Distance(C, FVector2D(600, 200)) < 450000.f) { BestD = FVector2D::Distance(C, FVector2D(600, 200)); FarIdx = i; } }
+			if (FarIdx >= 0 && RW->GetSampleBuildingWorld(FarIdx, FarCentre))
 			{
 				const int32 CellsBefore = RW->GetLoadedCellCount();
 				const FVector Far(FarCentre.X, FarCentre.Y, 95.f);
@@ -1538,6 +1538,62 @@ void ATMGameMode::RunRealismSelfTest()
 			}
 			UE_LOG(LogTemp, Display, TEXT("TM REALISM measured: walked %d route segments, %d blocked"), Segments, Blocked);
 			RealismCheck(Segments > 50 && Blocked == 0, "a person can walk the whole 772 m route to the tea stall along the real roads without hitting a building");
+		}
+	}
+
+	// ---------- a second city: Tirunelveli, built from the same compact binary format, placed at its real bearing, distance shortened
+	{
+		ATMRealWorld *Tenkasi = nullptr, *Tvl = nullptr;
+		for (TActorIterator<ATMRealWorld> It(World); It; ++It) { if (It->CityName == TEXT("Tenkasi")) { Tenkasi = *It; } else if (It->CityName == TEXT("Tirunelveli")) { Tvl = *It; } }
+		RealismCheck(Tenkasi && Tvl && Tvl->IsBuilt() && Tvl->IsFromBinaryFile(), "Tirunelveli exists as a second city built from a binary building file");
+		if (Tenkasi && Tvl)
+		{
+			const float KmApart = FVector::Dist2D(Tenkasi->GetActorLocation(), Tvl->GetActorLocation()) / 100000.f;
+			UE_LOG(LogTemp, Display, TEXT("TM REALISM measured: Tirunelveli has %d buildings in %d squares, %d roads (%d segments), built in %.0f ms; it is %.1f km from Tenkasi in the game (51 km in reality)"),
+				Tvl->GetFootprintCount(), Tvl->GetSquareCount(), Tvl->GetRoadCount(), Tvl->GetRoadSegmentCount(), Tvl->GetBuildMilliseconds(), KmApart);
+			RealismCheck(Tvl->GetFootprintCount() > 100000 && Tvl->GetRoadCount() > 3000, "Tirunelveli has more than 100,000 real building outlines and thousands of real roads");
+			RealismCheck(KmApart > 12.f && KmApart < 13.5f, "it is placed about 12.7 km from Tenkasi (the real 51 km divided by 4)");
+
+			// go there: its buildings stream in, Tenkasi's stream out
+			const TArray<FVector2D> Road = Tvl->GetSampleRoadWorld();
+			RealismCheck(Road.Num() >= 30, "a long real road of Tirunelveli is available for the walk test");
+			if (Road.Num() >= 30)
+			{
+				const FVector Start(Road[0].X, Road[0].Y, 95.f);
+				PlacePlayer(Player, Start, 0.f);
+				const int32 TenkasiBefore = Tenkasi->GetLoadedCellCount();
+				for (int32 k = 0; k < 40; ++k) { Tenkasi->Tick(0.25f); Tvl->Tick(0.25f); }
+				UE_LOG(LogTemp, Display, TEXT("TM REALISM measured: in Tirunelveli: %d squares loaded there (%d buildings), Tenkasi has %d squares loaded (was %d)"),
+					Tvl->GetLoadedCellCount(), Tvl->GetLoadedBuildingCount(), Tenkasi->GetLoadedCellCount(), TenkasiBefore);
+				RealismCheck(Tvl->GetLoadedCellCount() >= 8 && Tvl->GetLoadedBuildingCount() > 500, "arriving in Tirunelveli, its buildings stream in around you");
+				RealismCheck(Tenkasi->GetLoadedCellCount() == 0, "and Tenkasi's buildings are unloaded (only one city's buildings are in memory)");
+				FHitResult H; FCollisionQueryParams Q(SCENE_QUERY_STAT(TMCityProbe), true); Q.AddIgnoredActor(Player);
+				FVector2D SampleB;
+				bool bRoof = false;
+				for (int32 n = 0; n < Tvl->GetSquareCount() && !bRoof; n += 37)
+				{
+					if (!Tvl->GetSampleBuildingWorld(n, SampleB)) { continue; }
+					Tvl->EnsureLoadedAround(FVector(SampleB.X, SampleB.Y, 0.f), 20000.f);
+					const FVector Top(SampleB.X, SampleB.Y, 3000.f);
+					bRoof = World->LineTraceSingleByChannel(H, Top, Top - FVector(0, 0, 3100), ECC_Visibility, Q) && H.GetActor() == Tvl && H.ImpactPoint.Z > 200.f;
+				}
+				RealismCheck(bRoof, "a Tirunelveli building is solid (a ray from above hits its roof)");
+				int32 Blocked = 0, Segs = 0;
+				FCollisionQueryParams SQ(SCENE_QUERY_STAT(TMCityWalk), false, Player);
+				for (int32 i = 0; i + 1 < FMath::Min(Road.Num(), 60); ++i)
+				{
+					if (i % 6 == 0) { Tvl->EnsureLoadedAround(FVector(Road[i].X, Road[i].Y, 0.f), 25000.f); }
+					FHitResult SH;
+					if (World->SweepSingleByChannel(SH, FVector(Road[i].X, Road[i].Y, 95.f), FVector(Road[i + 1].X, Road[i + 1].Y, 95.f), FQuat::Identity, ECC_Visibility, FCollisionShape::MakeCapsule(35.f, 90.f), SQ)) { ++Blocked; }
+					++Segs;
+				}
+				UE_LOG(LogTemp, Display, TEXT("TM REALISM measured: walked %d segments of a Tirunelveli road, %d blocked"), Segs, Blocked);
+				RealismCheck(Segs >= 20 && Blocked == 0, "a person can walk along a long real Tirunelveli road without hitting a building");
+				// back home: Tenkasi loads again
+				PlacePlayer(Player, FVector(600.f, -700.f, 95.f), 90.f);
+				for (int32 k = 0; k < 40; ++k) { Tenkasi->Tick(0.25f); Tvl->Tick(0.25f); }
+				RealismCheck(Tenkasi->GetLoadedCellCount() >= 8 && Tvl->GetLoadedCellCount() == 0, "back in Tenkasi its buildings load again and Tirunelveli's unload");
+			}
 		}
 	}
 

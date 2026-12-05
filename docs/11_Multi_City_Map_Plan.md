@@ -50,3 +50,6 @@ Total about 762,000 outlines (Tenkasi has 36,000). **Consequence:** the JSON for
 - Satellite-detected outlines miss or merge some buildings; OpenStreetMap coverage differs by city.
 - Distances between cities are shortened by design; times and distances will not match real travel.
 - Every NPC is a low-poly stand-in, not a real person.
+
+## Progress (2026-12-05)
+Binary building format (tools/tmb.py), general city script (tools/build_city.py) and the streaming loader are built and tested. Tenkasi now reads its buildings from a 755 KB binary file (world builds in 21 ms). Tirunelveli is the first new city: 131,975 buildings in 1,326 squares (2.9 MB), placed 12.5 km from Tenkasi (51 km real, divided by 4). Tests: walk 45 road segments with 0 blocked, roofs are solid, only the nearby city's buildings are loaded. NOT built yet: the shortened highway between cities (Tirunelveli is not drivable-to yet), the other six cities (the script is ready, run it per city), landmarks and NPCs per city, terrain.

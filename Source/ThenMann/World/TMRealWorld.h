@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "HAL/PlatformFile.h"
 #include "TMRealWorld.generated.h"
 
 class UProceduralMeshComponent;
@@ -28,6 +29,8 @@ public:
 
 	/** File relative to Content. */
 	UPROPERTY(EditAnywhere, Category = "RealWorld") FString DataFile = TEXT("World/tenkasi_world.json");
+	/** Which city this actor builds. Several of these actors can exist; each is placed in the world by its own location (cm). */
+	UPROPERTY(EditAnywhere, Category = "RealWorld") FString CityName = TEXT("Tenkasi");
 	/** Set if surfaces turn out inside-out. */
 	UPROPERTY(EditAnywhere, Category = "RealWorld") bool bFlipWinding = false;
 	/** Buildings within this distance (cm) of the player are loaded. */
@@ -38,7 +41,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "RealWorld") int32 GetRoadSegmentCount() const { return SegmentCount; }
 	UFUNCTION(BlueprintPure, Category = "RealWorld") int32 GetAreaCount() const { return AreaCount; }
 	/** Real outlines in the data file (OpenStreetMap + satellite footprints). */
-	UFUNCTION(BlueprintPure, Category = "RealWorld") int32 GetFootprintCount() const { return Footprints.Num(); }
+	UFUNCTION(BlueprintPure, Category = "RealWorld") int32 GetFootprintCount() const { return bFileMode ? FileBuildingCount : Footprints.Num(); }
+	UFUNCTION(BlueprintPure, Category = "RealWorld") int32 GetSquareCount() const { return bFileMode ? Directory.Num() : CellFootprints.Num(); }
+	UFUNCTION(BlueprintPure, Category = "RealWorld") bool IsFromBinaryFile() const { return bFileMode; }
 	UFUNCTION(BlueprintPure, Category = "RealWorld") int32 GetOsmBuildingCount() const { return OsmBuildings; }
 	UFUNCTION(BlueprintPure, Category = "RealWorld") int32 GetFillerHouseCount() const { return FillerHouses; }
 	UFUNCTION(BlueprintPure, Category = "RealWorld") int32 GetLoadedCellCount() const { return Loaded.Num(); }
@@ -48,8 +53,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RealWorld") void EnsureLoadedAround(FVector Where, float Radius);
 	/** True if the 300 m square containing this point is currently loaded. */
 	bool IsLoadedAt(const FVector2D& P) const { return Loaded.Contains(CellOf(P)); }
-	/** A point inside the Index-th building outline (for tests). */
-	bool GetFootprintCentre(int32 Index, FVector2D& Out) const;
+	/** The points (world cm) of one long drivable road of this city, for tests. */
+	TArray<FVector2D> GetSampleRoadWorld() const;
+	/** A WORLD point inside the first building of the Nth square (for tests). */
+	bool GetSampleBuildingWorld(int32 Nth, FVector2D& OutWorld);
 	/** A named anchor from the data file (tea stall, field, falls...). */
 	bool GetAnchor(const FString& Name, FVector2D& Out) const;
 	/** A drive route (list of road points, cm) from the safehouse gate road to a named place. */
@@ -58,6 +65,11 @@ public:
 private:
 	struct FFootprint { int32 Cls = 1; float Height = 400.f; TArray<FVector2D> P; FVector2D Centre = FVector2D::ZeroVector; };
 	struct FBuf { TArray<FVector> V; TArray<int32> I; TArray<FVector> N; TArray<FVector2D> UV; };
+	struct FCellEntry { uint32 Offset = 0, Count = 0, Length = 0; };
+	/** Reads one square's buildings from the .tmb file into Out (local cm). */
+	void ReadCell(FIntPoint Cell, TArray<FFootprint>& Out);
+	bool HasCell(FIntPoint Cell) const { return bFileMode ? Directory.Contains(Cell) : CellFootprints.Contains(Cell); }
+	static FVector2D InteriorPoint(const TArray<FVector2D>& P);
 
 	void Build();
 	void AddRibbon(const TArray<FVector2D>& Pts, float Width, float Z, int32 Section);
@@ -74,10 +86,20 @@ private:
 
 	UPROPERTY() TObjectPtr<UProceduralMeshComponent> Flat;
 	UPROPERTY() TMap<FIntPoint, TObjectPtr<UProceduralMeshComponent>> Loaded;
+	TMap<FIntPoint, int32> LoadedCounts;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> SolidMaterials;
 
 	TMap<int32, FBuf> FlatBuf;
-	TArray<FFootprint> Footprints;
+	TArray<FVector2D> SampleRoadLocal;
+	double SampleRoadDist = TNumericLimits<double>::Max();
+	TArray<FFootprint> Footprints;       // old data files only (buildings inside the JSON)
+	// binary building file (.tmb)
+	bool bFileMode = false;
+	TMap<FIntPoint, FCellEntry> Directory;
+	TArray<FIntPoint> DirectoryOrder;
+	int64 TmbDataStart = 0;
+	int32 FileBuildingCount = 0;
+	TUniquePtr<IFileHandle> TmbHandle;
 	TMap<FIntPoint, TArray<int32>> CellFootprints;
 	TMap<FString, FVector2D> Anchors;
 	TMap<FString, TArray<FVector2D>> Routes;
