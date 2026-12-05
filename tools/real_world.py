@@ -240,5 +240,58 @@ for dest_id, x, y, radius in (('TeaShop', A['teaRoad'][0], A['teaRoad'][1], 500.
     marker.set_editor_property('destination_id', dest_id)
     marker.set_editor_property('radius', radius)
 
+# ---------------------------------------------------------------- landmarks and background people of every city (tools/build_city_life.py)
+# Real named places from OpenStreetMap, shown as simple stand-in structures with a name board; people are CC0 low-poly stand-ins.
+life_path = unreal.Paths.project_dir() + 'Content/World/city_life.json'
+if os.path.exists(life_path):
+    life = json.load(open(life_path, encoding='utf-8'))
+    n_marks = n_people = 0
+    for cname, cl in life['cities'].items():
+        for m in cl['landmarks']:
+            x, y, yw, kind, nm = m['x'], m['y'], m['yaw'], m['kind'], m['name']
+            tag = 'LM_%s_%s' % (cname, nm.replace(' ', '_')[:24])
+            if kind == 'tower':
+                rbox(tag + '_Base', x, y, yw, -400, 400, -400, 400, 0, 500, 'temple')
+                for t in range(3):
+                    h = 340 - t * 90
+                    rbox(tag + '_T%d' % t, x, y, yw, -h, h, -h, h, 500 + t * 330, 500 + t * 330 + 300, 'temple' if t % 2 == 0 else 'templelight')
+                rbox(tag + '_Crown', x, y, yw, -90, 90, -90, 90, 1490, 1700, 'gold')
+            elif kind == 'shelter':
+                for px_ in (-600, 600):
+                    for py_ in (-200, 200):
+                        rbox(tag + '_Post', x, y, yw, px_ - 15, px_ + 15, py_ - 15, py_ + 15, 0, 300, 'pole')
+                rbox(tag + '_Roof', x, y, yw, -750, 750, -300, 300, 300, 330, 'bus2')
+                rbox(tag + '_Bus', x, y, yw, -500, 500, 450, 700, 0, 320, 'bus')
+            elif kind == 'monument':
+                rbox(tag + '_Plinth', x, y, yw, -300, 300, -300, 300, 0, 100, 'pavement')
+                rbox(tag + '_Pillar', x, y, yw, -100, 100, -100, 100, 100, 1400, 'stone')
+                rbox(tag + '_Top', x, y, yw, -130, 130, -130, 130, 1400, 1480, 'gold')
+            else:
+                rbox(tag + '_Block', x, y, yw, -1000, 1000, -500, 500, 0, 1000, 'stone')
+            # name board facing the road
+            try:
+                face = math.degrees(math.atan2(m['roadY'] - y, m['roadX'] - x))
+                tb = eas.spawn_actor_from_class(unreal.TextRenderActor, unreal.Vector(x, y, 1800 if kind == 'tower' else 1700), unreal.Rotator(0, 0, face))
+                tb.set_actor_label(tag + '_Name')
+                tc = tb.get_editor_property('text_render')
+                tc.set_editor_property('text', unreal.Text(nm))
+                tc.set_editor_property('world_size', 160.0)
+                tc.set_editor_property('horizontal_alignment', unreal.HorizTextAligment.EHTA_CENTER)
+                tc.set_editor_property('text_render_color', unreal.Color(255, 240, 200, 255))
+            except Exception as e:
+                unreal.log_warning('LANDMARK_NAME_SKIPPED %s: %s' % (nm, e))
+            n_marks += 1
+        for p in cl['people']:
+            a = eas.spawn_actor_from_class(unreal.TMAmbientNpc, unreal.Vector(p['x'], p['y'], 0), unreal.Rotator(0, 0, p['yaw']))
+            a.set_actor_label('Person_%s_%d' % (cname, n_people))
+            a.set_editor_property('body', p['body'])
+            a.set_editor_property('pose_kind', {'stand': 0, 'sit': 1, 'walk': 2}[p['pose']])
+            if p['pose'] == 'sit':
+                rbox('Bench_%s_%d' % (cname, n_people), p['x'], p['y'], p['yaw'], -45, 45, -90, 90, 0, 45, 'wood')
+            if p['pose'] == 'walk':
+                a.set_editor_property('walk_to', unreal.Vector(p['toX'], p['toY'], 0))
+            n_people += 1
+    unreal.log('CITY_LIFE_PLACED %d landmarks, %d people' % (n_marks, n_people))
+
 unreal.log('REAL_WORLD_PLACED tea=%s temple_gate=%s falls=%s field=%s' % (A['teaCentre'], em, A['falls'], A['stake']))
 world_results = [True]

@@ -1,4 +1,5 @@
 #include "Core/TMGameMode.h"
+#include "Characters/TMAmbientNpc.h"
 #include "EngineUtils.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformMisc.h"
@@ -149,6 +150,12 @@ namespace
 		{ FVector(1000, -1050, 92),  -90.f, -3.f, TEXT("40_car_view_side"), 2.0f },
 		{ FVector(560, -1400, 92),     0.f, -3.f, TEXT("41_car_view_rear"), 1.0f },
 		{ FVector(1500, -1400, 92),  180.f, -3.f, TEXT("42_car_view_front"), 1.0f },
+		// Cities: landmark stand-ins with their name boards, and background people (dynamic poses)
+		{ FVector(0, 0, 92),         0.f, 6.f,  TEXT("43_city_landmark_Meenakshi"), 2.0f },
+		{ FVector(0, 0, 92),         0.f, 6.f,  TEXT("44_city_landmark_Lighthouse"), 2.0f },
+		{ FVector(0, 0, 92),         0.f, -3.f, TEXT("45_city_person_standing"), 2.0f },
+		{ FVector(0, 0, 92),         0.f, -3.f, TEXT("46_city_person_sitting"), 2.0f },
+		{ FVector(0, 0, 92),         0.f, -3.f, TEXT("47_city_person_walking"), 2.0f },
 	};
 
 	// ---- poses that depend on where the real-map places are ----
@@ -231,6 +238,31 @@ namespace
 			const FVector2D S = AnchorOf(W, TEXT("stake")), Ma = AnchorOf(W, TEXT("mama"));
 			const FVector Away = FVector(S - Ma, 0.f).GetSafeNormal2D(); const FVector St(S.X, S.Y, 92.f);
 			Loc = St + Away * 160.f; Yaw = YawTo(Loc, St); return true;
+		}
+		if (Is(TEXT("city_landmark_")))
+		{
+			const FString Key = Name.RightChop(Name.Find(TEXT("city_landmark_")) + 14);   // e.g. "Meenakshi"
+			for (TActorIterator<AActor> It(W); It; ++It)
+			{
+				const FString L = It->GetActorLabel();
+				if (L.StartsWith(TEXT("LM_")) && L.EndsWith(TEXT("_Name")) && L.Contains(Key))
+				{
+					const FVector F = It->GetActorForwardVector();
+					Loc = It->GetActorLocation() + F * 2600.f; Loc.Z = 92.f; Yaw = YawTo(Loc, It->GetActorLocation()); return true;
+				}
+			}
+		}
+		if (Is(TEXT("city_person_")))
+		{
+			const int32 Want = Is(TEXT("sitting")) ? 1 : (Is(TEXT("walking")) ? 2 : 0);
+			for (TActorIterator<ATMAmbientNpc> It(W); It; ++It)
+			{
+				if (It->PoseKind == Want && It->GetActorLabel().Contains(TEXT("madurai")))
+				{
+					const FVector F = It->GetActorForwardVector();
+					Loc = It->GetActorLocation() + F * 350.f; Loc.Z = 92.f; Yaw = YawTo(Loc, It->GetActorLocation()); return true;
+				}
+			}
 		}
 		return false;
 	}
@@ -1630,6 +1662,24 @@ void ATMGameMode::RunRealismSelfTest()
 			TotalBlocked += Blocked;
 		}
 		RealismCheck(TotalBlocked == 0, "a car-size sweep along every highway meets no building");
+	}
+
+	// ---------- people and landmarks of the cities
+	{
+		int32 People = 0, WithMesh = 0, Animating = 0, Walkers = 0, Landmarks = 0;
+		for (TActorIterator<ATMAmbientNpc> It(World); It; ++It)
+		{
+			++People;
+			if (It->HasMesh()) { ++WithMesh; }
+			if (It->IsAnimating()) { ++Animating; }
+			if (It->PoseKind == 2 && !It->WalkTo.IsNearlyZero()) { ++Walkers; }
+		}
+		for (TActorIterator<AActor> It(World); It; ++It) { if (It->GetActorLabel().StartsWith(TEXT("LM_")) && It->GetActorLabel().EndsWith(TEXT("_Name"))) { ++Landmarks; } }
+		UE_LOG(LogTemp, Display, TEXT("TM REALISM measured: %d background people (%d with a body, %d animating, %d walkers), %d named landmarks"), People, WithMesh, Animating, Walkers, Landmarks);
+		RealismCheck(People >= 150, "at least 150 background people stand, sit or walk in the cities");
+		RealismCheck(WithMesh == People && Animating == People, "every one has a body and a running animation");
+		RealismCheck(Walkers > 20, "many of them walk a path");
+		RealismCheck(Landmarks >= 20, "at least 20 named real landmarks are placed in the cities");
 	}
 
 	// ---------- title screen
