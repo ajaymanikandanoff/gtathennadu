@@ -217,6 +217,16 @@ namespace
 		{ FVector(600, -700, 92),    90.f, 0.f,  TEXT("58_outfit_ajay_festival_mix"), 1.2f },
 		{ FVector(600, -700, 92),    90.f, 0.f,  TEXT("59_outfit_asvi_default"), 1.2f },
 		{ FVector(600, -700, 92),    90.f, 0.f,  TEXT("60_outfit_asvi_mixed_colour"), 1.2f },
+		// Chapter 3 in Madurai (dynamic poses; each stop starts the right mission so the HUD objective is real)
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("61_ch3_periyar_arrival"), 4.0f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("62_ch3_talk_priya"), 2.0f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("63_ch3_showroom"), 2.5f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("64_ch3_ledger_prompt"), 2.0f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("65_ch3_choice_showroom"), 2.5f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("66_ch3_theatre"), 2.5f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("67_ch3_night_market"), 2.5f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("68_ch3_chase"), 2.2f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("69_ch3_safehouse_priya"), 2.0f },
 	};
 
 	// ---- poses that depend on where the real-map places are ----
@@ -312,6 +322,41 @@ namespace
 				const FVector F = N->GetActorForwardVector(), Perp(-F.Y, F.X, 0.f);
 				Loc = N->GetActorLocation() + F * 260.f + Perp * 60.f; Loc.Z = 92.f; Yaw = YawTo(Loc, N->GetActorLocation()); return true;
 			}
+		}
+		if (Is(TEXT("ch3_periyar_arrival")))
+		{
+			Loc = TourMarker(W, TEXT("M_MaduraiArrival")); Loc.Z = 92.f;
+			if (ATMCharacter* N = TourNpc(W, TEXT("Priya"))) { Yaw = YawTo(Loc, N->GetActorLocation()); } else { Yaw = 0.f; }
+			return true;
+		}
+		if (Is(TEXT("ch3_talk_priya")) || Is(TEXT("ch3_safehouse_priya")) || Is(TEXT("ch3_showroom")) || Is(TEXT("ch3_theatre")))
+		{
+			const FName Who = Is(TEXT("talk_priya")) ? FName("Priya") : (Is(TEXT("safehouse")) ? FName("PriyaSafe") : (Is(TEXT("showroom")) ? FName("Raghavan") : FName("Balan")));
+			const bool bBuilding = Is(TEXT("showroom")) || Is(TEXT("theatre"));
+			if (ATMCharacter* N = TourNpc(W, Who))
+			{
+				const FVector F = N->GetActorForwardVector(), Perp(-F.Y, F.X, 0.f);
+				if (bBuilding)   // from the road, at an angle: the person in front, the building behind
+				{
+					Loc = N->GetActorLocation() + F * 500.f + Perp * 1700.f; Loc.Z = 92.f; Yaw = YawTo(Loc, N->GetActorLocation() - F * 900.f); return true;
+				}
+				Loc = N->GetActorLocation() + F * 260.f + Perp * 60.f; Loc.Z = 92.f; Yaw = YawTo(Loc, N->GetActorLocation()); return true;
+			}
+		}
+		if (Is(TEXT("ch3_ledger_prompt")) || Is(TEXT("ch3_choice_showroom")))
+		{
+			for (TActorIterator<ATMSurveyStake> It(W); It; ++It)
+			{
+				if (!It->ActorHasTag(TEXT("ShowroomLedger"))) { continue; }
+				Loc = It->GetActorLocation() - It->GetActorRightVector() * (Is(TEXT("ledger")) ? 150.f : 900.f); Loc.Z = 92.f; Yaw = YawTo(Loc, It->GetActorLocation()); return true;
+			}
+		}
+		if (Is(TEXT("ch3_night_market")) || Is(TEXT("ch3_chase")))
+		{
+			const FVector Along = FRotator(0.f, 147.f, 0.f).Vector();   // the chase road runs this way (see tools/real_world.py)
+			Loc = TourMarker(W, TEXT("M_Market")); Loc.Z = 92.f;
+			if (Is(TEXT("night_market"))) { Loc -= Along * 2500.f; Yaw = 147.f; } else { Yaw = 147.f + 180.f; }   // the chase stop faces the runners
+			return true;
 		}
 		if (Is(TEXT("field_track")))
 		{
@@ -431,6 +476,27 @@ void ATMGameMode::TourStep()
 			else if (FCString::Strstr(Stop.Name, TEXT("talk_sheru"))) { St->SetStoryFlag(TEXT("Talked_Rahmath")); }
 			else if (FCString::Strstr(Stop.Name, TEXT("field_track"))) { St->NewGame(); Mis->StartMission(TEXT("M1_04")); }
 			else if (FCString::Strstr(Stop.Name, TEXT("survey_stake"))) { St->SetStoryFlag(TEXT("Talked_Mama")); }
+		}
+	}
+	if (FCString::Strstr(Stop.Name, TEXT("_ch3_")))
+	{
+		UTMGameStateSubsystem* St = GetGameInstance()->GetSubsystem<UTMGameStateSubsystem>();
+		UTMMissionSubsystem* Mis = GetWorld()->GetSubsystem<UTMMissionSubsystem>();
+		if (St && Mis)
+		{
+			St->NewGame();
+			FName Mission = TEXT("M3_01"); int32 StepIndex = 0;
+			if (FCString::Strstr(Stop.Name, TEXT("periyar_arrival")) || FCString::Strstr(Stop.Name, TEXT("talk_priya"))) { StepIndex = 1; }
+			else if (FCString::Strstr(Stop.Name, TEXT("choice_showroom"))) { Mission = TEXT("M3_02"); StepIndex = 2; }
+			else if (FCString::Strstr(Stop.Name, TEXT("ledger_prompt"))) { Mission = TEXT("M3_02"); StepIndex = 3; }
+			else if (FCString::Strstr(Stop.Name, TEXT("_showroom"))) { Mission = TEXT("M3_02"); StepIndex = 1; }
+			else if (FCString::Strstr(Stop.Name, TEXT("_theatre"))) { Mission = TEXT("M3_03"); StepIndex = 1; St->SetStoryFlag(TEXT("Showroom_Direct")); }
+			else if (FCString::Strstr(Stop.Name, TEXT("night_market"))) { Mission = TEXT("M3_04"); StepIndex = 0; }
+			else if (FCString::Strstr(Stop.Name, TEXT("_chase"))) { Mission = TEXT("M3_04"); StepIndex = 1; }
+			else if (FCString::Strstr(Stop.Name, TEXT("safehouse_priya"))) { Mission = TEXT("M3_05"); StepIndex = 0; }
+			Mis->StartMission(Mission);
+			if (StepIndex > 0) { St->AddStoryScore(FName(*FString::Printf(TEXT("Step_%s"), *Mission.ToString())), StepIndex); }
+			Mis->Evaluate();
 		}
 	}
 	if (FCString::Strstr(Stop.Name, TEXT("ch2_choice_screen")))

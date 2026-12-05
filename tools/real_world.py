@@ -299,7 +299,7 @@ def madurai_site(name, rx, ry, yaw, wd, hx, depth, height, color, roof=None, sid
 def madurai_board(name, rx, ry, yaw, wd, lx, z, text, side=1):
     bx, by = wp(rx, ry, yaw, lx, side * (wd / 2.0 + 230.0))
     try:
-        tb = eas.spawn_actor_from_class(unreal.TextRenderActor, unreal.Vector(bx, by, z), unreal.Rotator(0, yaw - 90.0 * side, 0))
+        tb = eas.spawn_actor_from_class(unreal.TextRenderActor, unreal.Vector(bx, by, z), unreal.Rotator(0, 0, yaw - 90.0 * side))   # Rotator(roll, pitch, yaw)
         tb.set_actor_label(name)
         tc = tb.get_editor_property('text_render')
         tc.set_editor_property('text', unreal.Text(text))
@@ -323,11 +323,11 @@ M_SHOW = (5160134.0, 1763067.0, -123.0, 900.0)
 madurai_site('Showroom', *M_SHOW[:2], M_SHOW[2], M_SHOW[3], 1500, 1800, 520, 'stone', 'teared')
 madurai_board('Showroom_Sign', M_SHOW[0], M_SHOW[1], M_SHOW[2], M_SHOW[3], 0, 640, 'Sri Vengai Motors (fictional)')
 madurai_npc('NPC_Raghavan', 'Raghavan', 'Manager Raghavan', 'ajay', M_SHOW[0], M_SHOW[1], M_SHOW[2], M_SHOW[3], -500)
-lx_, ly_ = wp(M_SHOW[0], M_SHOW[1], M_SHOW[2], 700, M_SHOW[3] / 2.0 + 480.0)
+lx_, ly_ = wp(M_SHOW[0], M_SHOW[1], M_SHOW[2], 700, M_SHOW[3] / 2.0 + 150.0)   # on the pavement strip between the road edge and the showroom wall
 ledger = eas.spawn_actor_from_class(unreal.TMSurveyStake, unreal.Vector(lx_, ly_, 85))
 ledger.set_actor_label('ShowroomLedger')
 ledger.set_actor_scale3d(unreal.Vector(0.8, 0.5, 0.5))
-ledger.set_actor_rotation(unreal.Rotator(0, M_SHOW[2], 0), False)
+ledger.set_actor_rotation(unreal.Rotator(0, 0, M_SHOW[2]), False)
 ledger.set_editor_property('tags', [unreal.Name('ShowroomLedger')])
 ledger.set_editor_property('scene_id', unreal.Name('LedgerExamine'))
 ledger.set_editor_property('photo_flag', unreal.Name('Photo_Ledger'))
