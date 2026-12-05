@@ -169,6 +169,16 @@
           "speaker": "Clerk Balan",
           "tamil": "நான் பதிவு அலுவலகத்துல கிளார்க். இந்த நகல் தான் உண்மையான பதிவு. போலி நோட்டீஸ் பதிவுல இல்லை.",
           "english": "I am a clerk at the registry. This copy is the real record. The forged notice is not in it."
+        },
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "நீங்க அடுத்து எங்க போறீங்க? நான் அந்த பக்கம் வராம இருக்கத்தான் கேட்கிறேன்.",
+          "english": "Where will you go after this? I only ask so I can keep away from there."
+        },
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "என் கை நடுங்குறதுக்கு மன்னிச்சிடுங்க. என் மகளோட மருத்துவமனை செலவு என்னை நசுக்குது.",
+          "english": "Forgive my shaking hands. My daughter's hospital bills are crushing me."
         }
       ]
     },
@@ -184,6 +194,16 @@
           "speaker": "Clerk Balan",
           "tamil": "நான் பதிவு அலுவலகத்துல கிளார்க். இந்த நகல் தான் உண்மையான பதிவு. போலி நோட்டீஸ் பதிவுல இல்லை.",
           "english": "I am a clerk at the registry. This copy is the real record. The forged notice is not in it."
+        },
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "நீங்க அடுத்து எங்க போறீங்க? நான் அந்த பக்கம் வராம இருக்கத்தான் கேட்கிறேன்.",
+          "english": "Where will you go after this? I only ask so I can keep away from there."
+        },
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "என் கை நடுங்குறதுக்கு மன்னிச்சிடுங்க. என் மகளோட மருத்துவமனை செலவு என்னை நசுக்குது.",
+          "english": "Forgive my shaking hands. My daughter's hospital bills are crushing me."
         }
       ]
     },
@@ -199,6 +219,16 @@
           "speaker": "Clerk Balan",
           "tamil": "நான் பதிவு அலுவலகத்துல கிளார்க். இந்த நகல் தான் உண்மையான பதிவு. போலி நோட்டீஸ் பதிவுல இல்லை.",
           "english": "I am a clerk at the registry. This copy is the real record. The forged notice is not in it."
+        },
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "நீங்க அடுத்து எங்க போறீங்க? நான் அந்த பக்கம் வராம இருக்கத்தான் கேட்கிறேன்.",
+          "english": "Where will you go after this? I only ask so I can keep away from there."
+        },
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "என் கை நடுங்குறதுக்கு மன்னிச்சிடுங்க. என் மகளோட மருத்துவமனை செலவு என்னை நசுக்குது.",
+          "english": "Forgive my shaking hands. My daughter's hospital bills are crushing me."
         }
       ]
     },
@@ -208,6 +238,11 @@
           "speaker": "Clerk Balan",
           "tamil": "நான் பேசினதை யாருக்கும் சொல்லாதீங்க. எனக்கு பயமா இருக்கு.",
           "english": "Please do not tell anyone I spoke. I am scared."
+        },
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "நீங்க எங்க போறீங்கன்னு மட்டும் சொல்லுங்க... நான் எனக்கு தெரிஞ்சு வச்சுக்கிறேன்.",
+          "english": "Just tell me where you are headed... so that I know."
         }
       ]
     },
@@ -241,6 +276,11 @@
           "speaker": "AJAY",
           "tamil": "பழனியோட ஆளுங்க... என் முகம் அவங்களுக்கு தெரிஞ்சுடுச்சு.",
           "english": "Pazhani's men... they know my face now."
+        },
+        {
+          "speaker": "Priya Dharshini",
+          "tamil": "ஆனா விசித்திரம்... ராகவனுக்கு உங்க முகம் தான் தெரியும், சந்தை பத்தி தெரியாது. இன்னைக்கு சந்தைக்கு வர்றது நீங்க, நான், பாலன் மூணு பேருக்கு தான் தெரியும்.",
+          "english": "But strange... Raghavan knew your face, not the market. Only you, I and Balan knew we were coming to the market tonight."
         },
         {
           "speaker": "Priya Dharshini",
