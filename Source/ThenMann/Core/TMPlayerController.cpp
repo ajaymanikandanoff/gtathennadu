@@ -1,6 +1,7 @@
 #include "Core/TMPlayerController.h"
 #include "Characters/TMCharacter.h"
 #include "UI/TMHangoutWidget.h"
+#include "UI/TMPhoneWidget.h"
 #include "UI/TMHudWidget.h"
 
 void ATMPlayerController::BeginPlay()
@@ -11,6 +12,25 @@ void ATMPlayerController::BeginPlay()
 		Hud = CreateWidget<UTMHudWidget>(this, UTMHudWidget::StaticClass());
 		if (Hud) { Hud->AddToViewport(0); }
 	}
+}
+
+UTMPhoneWidget* ATMPlayerController::OpenPhone(ETMCharacterId PhoneOwner)
+{
+	if (Phone && Phone->IsInViewport()) { return Phone; }
+	Phone = CreateWidget<UTMPhoneWidget>(this, UTMPhoneWidget::StaticClass());
+	if (Phone)
+	{
+		Phone->SetOwner(PhoneOwner);
+		Phone->AddToViewport(20);
+		EnterUIMode();
+	}
+	return Phone;
+}
+
+void ATMPlayerController::TogglePhone(ETMCharacterId PhoneOwner)
+{
+	if (Phone && Phone->IsInViewport()) { Phone->ClosePhone(); }
+	else { OpenPhone(PhoneOwner); }
 }
 
 UTMHangoutWidget* ATMPlayerController::OpenHangoutMenu(ATMCharacter* Companion)

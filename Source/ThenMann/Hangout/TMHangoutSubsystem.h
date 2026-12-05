@@ -50,6 +50,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Hangout") bool IsHangoutActive() const { return bActive; }
 	UFUNCTION(BlueprintPure, Category = "Hangout") FName GetActiveDestinationId() const { return ActiveId; }
 
+	/** What ASVI says when AJAY phones her to hang out. */
+	UFUNCTION(BlueprintPure, Category = "Hangout") FTMHangoutLine GetCallAnswer() const { return CallAnswer; }
+
 	/** Number of lines loaded (for tests). */
 	int32 GetLoadedRideLineCount() const;
 	bool WasDialogueLoaded() const { return bDialogueLoaded; }
@@ -67,6 +70,7 @@ private:
 
 	TArray<FTMHangoutDestination> Destinations;
 	FTMHangoutLine Boarding;
+	FTMHangoutLine CallAnswer;
 	TArray<FTMHangoutLine> RideMorning, RideAfternoon, RideEvening;
 	bool bDialogueLoaded = false;
 

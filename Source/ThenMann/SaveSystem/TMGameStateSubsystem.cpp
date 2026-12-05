@@ -60,6 +60,12 @@ void UTMGameStateSubsystem::NewGame()
 
 	// Starting friendship values.
 	ModifyRelationship(TEXT("Ajay"), TEXT("Asvi"), 60, 50, 70);
+
+	// Starter phone messages (English for now; Tamil message text still to be written and reviewed).
+	AddMessage(TEXT("Asvi"), NSLOCTEXT("TMPhone", "MsgAsvi", "Tea at the Tea Shop later? Ask me when you're ready!"));
+	AddMessage(TEXT("Afi"), NSLOCTEXT("TMPhone", "MsgAfi", "Come by the shop when you can. I have something to show you."));
+	AddMessage(TEXT("SheruBhai"), NSLOCTEXT("TMPhone", "MsgSheru", "The car's fuelled and parked in your garage. Drive safe!"));
+	bHasWaypoint = false;
 }
 
 bool UTMGameStateSubsystem::SaveToSlot(int32 SlotIndex)
@@ -213,6 +219,40 @@ bool UTMGameStateSubsystem::SleepUntilMorning(int32 SaveSlot)
 	CurrentSave->GameHour = 7.f;
 	return SaveToSlot(SaveSlot);
 }
+
+void UTMGameStateSubsystem::AddMessage(FName Sender, FText Text)
+{
+	FTMPhoneMessage M;
+	M.Sender = Sender;
+	M.Text = Text;
+	M.Day = CurrentSave->Day;
+	M.Hour = CurrentSave->GameHour;
+	M.bRead = false;
+	CurrentSave->Messages.Add(M);
+}
+
+int32 UTMGameStateSubsystem::GetUnreadMessageCount() const
+{
+	int32 N = 0;
+	for (const FTMPhoneMessage& M : CurrentSave->Messages) { if (!M.bRead) { ++N; } }
+	return N;
+}
+
+void UTMGameStateSubsystem::MarkAllMessagesRead()
+{
+	for (FTMPhoneMessage& M : CurrentSave->Messages) { M.bRead = true; }
+}
+
+void UTMGameStateSubsystem::AddPhoto(const FString& FullPath) { CurrentSave->PhotoFiles.Add(FullPath); }
+
+void UTMGameStateSubsystem::SetWaypoint(FText Name, FVector Location)
+{
+	bHasWaypoint = true;
+	WaypointName = Name;
+	WaypointLocation = Location;
+}
+
+void UTMGameStateSubsystem::ClearWaypoint() { bHasWaypoint = false; }
 
 void UTMGameStateSubsystem::SetStoryFlag(FName Flag) { CurrentSave->StoryFlags.Add(Flag); }
 bool UTMGameStateSubsystem::HasStoryFlag(FName Flag) const { return CurrentSave->StoryFlags.Contains(Flag); }

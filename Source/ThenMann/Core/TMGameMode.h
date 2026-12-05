@@ -35,6 +35,12 @@ private:
 	void VehicleDiagnosticsFor(class ATMVehicle* Car, const TCHAR* When);
 	FTimerHandle VehicleTimer;
 	UPROPERTY(Transient) TObjectPtr<class ATMVehicle> TestCar;
+	/** Phone apps, both phone styles, call-ASVI link; starts after the hangout test. */
+	void RunPhoneSelfTest();
+	void PhoneCheck(bool bCond, const char* What);
+	FTimerHandle PhoneTimer;
+	bool bPhoneOk = true;
+
 	/** Scripted "hang out with ASVI" run: talk, pick a destination, drive there, arrive. Starts after the vehicle test. */
 	void RunHangoutSelfTest();
 	void HangoutDriveTick();

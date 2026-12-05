@@ -67,6 +67,10 @@ bool UTMHudWidget::Initialize()
 
 	SpeedBlock = MakeText(WidgetTree, Root, TEXT("Speed"), 34, FVector2D(1, 1), FVector2D(1, 1), FVector2D(-40, -40));
 
+	WaypointBlock = MakeText(WidgetTree, Root, TEXT("Waypoint"), 18, FVector2D(0, 0), FVector2D(0, 0), FVector2D(30, 92));
+	WaypointBlock->SetColorAndOpacity(FSlateColor(FLinearColor(1.f, 0.85f, 0.3f)));
+	WaypointBlock->SetVisibility(ESlateVisibility::Collapsed);
+
 	// Subtitles sit above the interaction prompt: speaker, Tamil line, English line.
 	SubtitleSpeakerBlock = MakeText(WidgetTree, Root, TEXT("SubSpeaker"), 18, FVector2D(0.5, 1), FVector2D(0.5, 1), FVector2D(0, -300));
 	SubtitleTamilBlock = MakeText(WidgetTree, Root, TEXT("SubTamil"), 26, FVector2D(0.5, 1), FVector2D(0.5, 1), FVector2D(0, -262));
@@ -145,6 +149,19 @@ void UTMHudWidget::Refresh()
 		const int32 Minute = FMath::FloorToInt((Save->GameHour - Hour) * 60.f);
 		TimeBlock->SetText(FText::FromString(FString::Printf(TEXT("Day %d  %02d:%02d"), Save->Day, Hour, Minute)));
 		ObjectiveBlock->SetText(Save->CurrentObjective);
+
+		// Waypoint from the phone's Map app: distance from where you are; clears itself on arrival.
+		if (State->bHasWaypoint && Pawn)
+		{
+			const float Metres = FVector::Dist2D(Pawn->GetActorLocation(), State->WaypointLocation) / 100.f;
+			if (Metres < 3.5f) { const_cast<UTMGameStateSubsystem*>(State)->ClearWaypoint(); }
+			else
+			{
+				WaypointBlock->SetText(FText::FromString(FString::Printf(TEXT("Waypoint: %s - %.0f m"), *State->WaypointName.ToString(), Metres)));
+				WaypointBlock->SetVisibility(ESlateVisibility::HitTestInvisible);
+			}
+		}
+		if (!State->bHasWaypoint) { WaypointBlock->SetVisibility(ESlateVisibility::Collapsed); }
 	}
 }
 
@@ -157,6 +174,16 @@ void UTMHudWidget::ShowNotification(FText Message, float Seconds)
 
 void UTMHudWidget::ShowSubtitle(FText Speaker, FText Tamil, FText English, float Seconds)
 {
+	// The phone's Settings app can switch either line off.
+	if (const UGameInstance* GI = GetGameInstance())
+	{
+		if (const UTMGameStateSubsystem* State = GI->GetSubsystem<UTMGameStateSubsystem>())
+		{
+			if (!State->bShowTamilSubtitles) { Tamil = FText::GetEmpty(); }
+			if (!State->bShowEnglishSubtitles) { English = FText::GetEmpty(); }
+			if (Tamil.IsEmpty() && English.IsEmpty()) { return; }   // both off: show no subtitle at all
+		}
+	}
 	SubtitleSpeakerBlock->SetText(Speaker);
 	SubtitleTamilBlock->SetText(Tamil);
 	SubtitleEnglishBlock->SetText(English);
@@ -178,5 +205,7 @@ FText UTMHudWidget::GetTimeText() const { return TimeBlock ? TimeBlock->GetText(
 FText UTMHudWidget::GetObjectiveText() const { return ObjectiveBlock ? ObjectiveBlock->GetText() : FText::GetEmpty(); }
 FText UTMHudWidget::GetNotificationText() const { return NotifyBlock ? NotifyBlock->GetText() : FText::GetEmpty(); }
 bool UTMHudWidget::IsNotificationVisible() const { return NotifyBlock && NotifyBlock->GetVisibility() != ESlateVisibility::Collapsed; }
+FText UTMHudWidget::GetWaypointText() const { return WaypointBlock ? WaypointBlock->GetText() : FText::GetEmpty(); }
+bool UTMHudWidget::IsWaypointVisible() const { return WaypointBlock && WaypointBlock->GetVisibility() != ESlateVisibility::Collapsed; }
 FText UTMHudWidget::GetSpeedText() const { return SpeedBlock ? SpeedBlock->GetText() : FText::GetEmpty(); }
 bool UTMHudWidget::IsSpeedVisible() const { return SpeedBlock && SpeedBlock->GetVisibility() != ESlateVisibility::Collapsed; }

@@ -10,6 +10,7 @@
 #include "Hangout/TMHangoutSubsystem.h"
 #include "UI/TMHangoutWidget.h"
 #include "UI/TMHudWidget.h"
+#include "UI/TMPhoneWidget.h"
 #include "UI/TMWardrobeWidget.h"
 #include "Characters/TMCharacter.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -74,6 +75,15 @@ namespace
 		{ FVector(680, 250, 92),   90.f, -6.f,  TEXT("14_hangout_menu"), 2.0f },             // talks to ASVI: destination menu
 		{ FVector(680, 250, 92),   90.f, -6.f,  TEXT("15_hangout_ride"), 0.5f },             // picks Tea Shop: ASVI boards, boarding subtitle, driving
 		{ FVector(-120, -300, 92), 163.f, -6.f, TEXT("16_hangout_arrival"), 0.8f },          // arrived: ASVI out, arrival subtitle + friendship notice
+		// Phones (the player stands at the gate; the phone is drawn over the scene)
+		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("17_phone_ajay_home"), 1.0f },
+		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("18_phone_ajay_messages"), 1.0f },
+		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("19_phone_ajay_camera"), 1.5f },        // takes a real photo
+		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("20_phone_ajay_gallery"), 1.0f },
+		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("21_phone_ajay_map"), 1.0f },           // sets a waypoint; HUD shows distance
+		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("22_phone_asvi_home"), 1.0f },
+		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("23_phone_asvi_contacts"), 1.0f },
+		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("24_phone_asvi_messages"), 1.0f },
 	};
 }
 
@@ -112,6 +122,20 @@ void ATMGameMode::TourStep()
 	Player->SetActorLocationAndRotation(Stop.Loc, FRotator(0.f, Stop.Yaw, 0.f), /*bSweep*/ false, nullptr, ETeleportType::ResetPhysics);
 	PC->SetControlRotation(FRotator(Stop.Pitch, Stop.Yaw, 0.f));
 
+	// Phone stops: close the previous phone, open the right one on the right app.
+	if (UTMPhoneWidget* Old = PC->GetPhone()) { if (Old->IsInViewport()) { Old->ClosePhone(); } }
+	if (FCString::Strstr(Stop.Name, TEXT("_phone_")))
+	{
+		const bool bAsvi = FCString::Strstr(Stop.Name, TEXT("_asvi_")) != nullptr;
+		if (UTMPhoneWidget* Phone = PC->OpenPhone(bAsvi ? ETMCharacterId::Asvi : ETMCharacterId::Ajay))
+		{
+			if (FCString::Strstr(Stop.Name, TEXT("messages"))) { Phone->OpenScreen(ETMPhoneScreen::Messages); }
+			else if (FCString::Strstr(Stop.Name, TEXT("contacts"))) { Phone->OpenScreen(ETMPhoneScreen::Contacts); }
+			else if (FCString::Strstr(Stop.Name, TEXT("camera"))) { Phone->OpenScreen(ETMPhoneScreen::Camera); Phone->TakePhoto(); }
+			else if (FCString::Strstr(Stop.Name, TEXT("gallery"))) { Phone->OpenScreen(ETMPhoneScreen::Gallery); }
+			else if (FCString::Strstr(Stop.Name, TEXT("map"))) { Phone->OpenScreen(ETMPhoneScreen::Map); Phone->SetWaypointTo(0); }
+		}
+	}
 	if (FCString::Strstr(Stop.Name, TEXT("wardrobe")))
 	{
 		for (TActorIterator<ATMWardrobe> It(GetWorld()); It; ++It)
@@ -707,4 +731,125 @@ void ATMGameMode::HangoutFinish()
 	HangoutCar->DoThrottle(0.f); HangoutCar->DoBrake(0.f); HangoutCar->DoSteering(0.f);
 	HangoutCar->ExitVehicle();
 	UE_LOG(LogTemp, Display, TEXT("TM HANGOUT RESULT: %s"), bHangoutOk ? TEXT("PASS") : TEXT("FAIL"));
+	GetWorldTimerManager().SetTimer(PhoneTimer, this, &ATMGameMode::RunPhoneSelfTest, 1.5f, false);
+}
+
+// ======================================================================== phone test
+void ATMGameMode::PhoneCheck(bool bCond, const char* What)
+{
+	UE_LOG(LogTemp, Display, TEXT("TM PHONE %s: %s"), bCond ? TEXT("ok  ") : TEXT("FAIL"), UTF8_TO_TCHAR(What));
+	bPhoneOk &= bCond;
+}
+
+void ATMGameMode::RunPhoneSelfTest()
+{
+	UWorld* World = GetWorld();
+	ATMCharacter* Player = Cast<ATMCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
+	ATMPlayerController* PC = Cast<ATMPlayerController>(UGameplayStatics::GetPlayerController(this, 0));
+	UTMGameStateSubsystem* State = GetGameInstance()->GetSubsystem<UTMGameStateSubsystem>();
+	PhoneCheck(Player && PC && State, "player, controller and game state exist");
+	if (!Player || !PC || !State) { UE_LOG(LogTemp, Display, TEXT("TM PHONE RESULT: FAIL")); return; }
+	State->NewGame();
+	UTMHudWidget* Hud = PC->GetHudWidget();
+
+	// ---------- AJAY's phone (Pixel-style)
+	UTMPhoneWidget* P = PC->OpenPhone(ETMCharacterId::Ajay);
+	PhoneCheck(P && P->IsInViewport() && PC->bShowMouseCursor, "AJAY's phone opens on screen in UI mode");
+	if (!P) { UE_LOG(LogTemp, Display, TEXT("TM PHONE RESULT: FAIL")); return; }
+	PhoneCheck(P->GetPhoneOwner() == ETMCharacterId::Ajay && P->GetStyleName().ToString() == TEXT("Pixel-style"), "AJAY has the Pixel-style phone");
+	P->RefreshClock();
+	PhoneCheck(P->GetCurrentScreen() == ETMPhoneScreen::Home && P->GetStatusBarTime().ToString() == TEXT("08:00"), "home screen shows the game clock (08:00)");
+	PhoneCheck(P->GetHomeMessagesLabel().ToString() == TEXT("Messages (3)"), "Messages icon shows 3 unread");
+
+	// Contacts: exact names (naming rule) and calls
+	PhoneCheck(P->GetContactCount() == 4, "AJAY has 4 contacts");
+	PhoneCheck(P->GetContactName(0).ToString() == TEXT("ASVI") && P->GetContactName(1).ToString() == TEXT("AFI")
+		&& P->GetContactName(2).ToString() == TEXT("Sheru Bhai") && P->GetContactName(3).ToString() == TEXT("Thaluk Pulak Thallaki Mama"), "contact names are exactly ASVI, AFI, Sheru Bhai, Thaluk Pulak Thallaki Mama");
+	P->OpenScreen(ETMPhoneScreen::Contacts);
+	PhoneCheck(!P->CallContact(TEXT("Afi")) && P->GetCallStatus().ToString().Contains(TEXT("no answer")), "calling AFI: no answer (her storyline is not built yet)");
+
+	// Messages
+	P->OpenScreen(ETMPhoneScreen::Messages);
+	PhoneCheck(P->GetMessageRowCount() == 3 && State->GetUnreadMessageCount() == 0, "Messages lists 3 messages and marks them read");
+	PhoneCheck(P->GetHomeMessagesLabel().ToString() == TEXT("Messages"), "unread badge clears after reading");
+
+	// Notifications
+	State->AddMessage(TEXT("Asvi"), FText::FromString(TEXT("Test message")));
+	P->OpenScreen(ETMPhoneScreen::Notifications);
+	PhoneCheck(P->GetNotificationsSummary().ToString() == TEXT("1 unread message"), "Notifications counts the new unread message");
+	P->OpenScreen(ETMPhoneScreen::Messages);   // read it again
+
+	// Calendar
+	P->OpenScreen(ETMPhoneScreen::Calendar);
+	PhoneCheck(P->GetCalendarSummary().ToString() == TEXT("Day 1, 08:00"), "Calendar shows Day 1, 08:00");
+
+	// Camera + Gallery
+	P->OpenScreen(ETMPhoneScreen::Camera);
+	const FString Photo = P->TakePhoto();
+	PhoneCheck(Photo.EndsWith(TEXT("Photo_001.png")) && State->CurrentSave->PhotoFiles.Num() == 1, "Camera records a photo (Photo_001.png)");
+	PhoneCheck(P->GetCameraStatus().ToString().Contains(TEXT("Photo saved (1 total)")), "Camera shows 'Photo saved (1 total)'");
+	P->OpenScreen(ETMPhoneScreen::Gallery);
+	PhoneCheck(P->GetGalleryCountText().ToString() == TEXT("1 photo"), "Gallery counts 1 photo");
+
+	// Map + waypoint on the HUD
+	Player->SetActorLocation(FVector(0.f, 0.f, 120.f));   // the hangout test leaves the player on a destination
+	P->OpenScreen(ETMPhoneScreen::Map);
+	PhoneCheck(P->GetMapEntryCount() >= 4, "Map lists the destinations, home and the garage");
+	PhoneCheck(P->SetWaypointTo(0) && State->bHasWaypoint, "tapping a map entry sets a waypoint");
+	if (Hud)
+	{
+		Hud->Refresh();
+		PhoneCheck(Hud->IsWaypointVisible() && Hud->GetWaypointText().ToString().StartsWith(TEXT("Waypoint:")) && Hud->GetWaypointText().ToString().EndsWith(TEXT(" m")), "HUD shows the waypoint and its distance");
+	}
+	P->ClearWaypoint();
+	if (Hud) { Hud->Refresh(); PhoneCheck(!Hud->IsWaypointVisible(), "clearing the waypoint hides it on the HUD"); }
+
+	// Music (placeholder) and Settings
+	P->OpenScreen(ETMPhoneScreen::Music);
+	PhoneCheck(P->GetMusicText().ToString().Contains(TEXT("No music")), "Music honestly says there is no music yet");
+	P->OpenScreen(ETMPhoneScreen::Settings);
+	P->ToggleTamilSubtitles();
+	PhoneCheck(!State->bShowTamilSubtitles && P->GetSettingsTamilLabel().ToString() == TEXT("Tamil subtitles: OFF"), "Settings can switch Tamil subtitles off");
+	if (Hud)
+	{
+		Hud->ShowSubtitle(FText::FromString(TEXT("ASVI")), FText::FromString(TEXT("tamil-line")), FText::FromString(TEXT("english-line")), 2.f);
+		PhoneCheck(Hud->GetSubtitleTamil().IsEmpty() && Hud->GetSubtitleEnglish().ToString() == TEXT("english-line"), "with Tamil off the HUD shows only the English subtitle");
+	}
+	P->ToggleTamilSubtitles();
+	PhoneCheck(State->bShowTamilSubtitles, "Tamil subtitles switched back on");
+
+	// Navigation
+	P->GoHome();
+	PhoneCheck(P->GetCurrentScreen() == ETMPhoneScreen::Home, "Home button returns to the home screen");
+	P->OpenScreen(ETMPhoneScreen::Map);
+	P->GoBackOrClose();
+	PhoneCheck(P->GetCurrentScreen() == ETMPhoneScreen::Home && P->IsInViewport(), "Back from an app goes home and keeps the phone open");
+	P->GoBackOrClose();
+	PhoneCheck(!P->IsInViewport() && !PC->bShowMouseCursor, "Back from home closes the phone and returns to gameplay");
+	PC->TogglePhone(ETMCharacterId::Ajay);
+	PhoneCheck(PC->GetPhone() && PC->GetPhone()->IsInViewport(), "the phone key opens it again");
+	PC->TogglePhone(ETMCharacterId::Ajay);
+	PhoneCheck(!PC->GetPhone()->IsInViewport(), "and closes it");
+
+	// ---------- Calling ASVI opens the hangout menu
+	P = PC->OpenPhone(ETMCharacterId::Ajay);
+	P->OpenScreen(ETMPhoneScreen::Contacts);
+	PhoneCheck(P->CallContact(TEXT("Asvi")), "calling ASVI connects");
+	PhoneCheck(!P->IsInViewport() && PC->GetHangoutMenu() && PC->GetHangoutMenu()->IsInViewport() && PC->GetHangoutMenu()->GetShownDestinationCount() == 3, "the phone closes and the hangout destination menu opens");
+	if (Hud) { PhoneCheck(Hud->IsSubtitleVisible() && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Hello Ajay")) && !Hud->GetSubtitleTamil().IsEmpty(), "ASVI answers with a Tamil line and English subtitle"); }
+	PC->GetHangoutMenu()->CloseMenu();
+
+	// ---------- ASVI's phone (Realme-style) looks and behaves differently
+	UTMPhoneWidget* PA = PC->OpenPhone(ETMCharacterId::Asvi);
+	PhoneCheck(PA && PA->GetPhoneOwner() == ETMCharacterId::Asvi && PA->GetStyleName().ToString() == TEXT("Realme-style"), "ASVI has the Realme-style phone");
+	if (PA)
+	{
+		const FLinearColor AjayScreen = FLinearColor(0.96f, 0.97f, 0.99f), AsviScreen = PA->GetScreenColor();
+		PhoneCheck(AsviScreen.GetLuminance() < 0.2f && AjayScreen.GetLuminance() > 0.8f, "AJAY's phone is light, ASVI's is dark");
+		PhoneCheck(PA->GetContactCount() == 2 && PA->GetContactName(0).ToString() == TEXT("AJAY") && PA->GetContactName(1).ToString() == TEXT("AFI"), "ASVI's contacts are AJAY and AFI");
+		PhoneCheck(!PA->CallContact(TEXT("Ajay")), "ASVI calling AJAY: no answer (not built)");
+		PA->ClosePhone();
+	}
+	State->NewGame();
+	UE_LOG(LogTemp, Display, TEXT("TM PHONE RESULT: %s"), bPhoneOk ? TEXT("PASS") : TEXT("FAIL"));
 }

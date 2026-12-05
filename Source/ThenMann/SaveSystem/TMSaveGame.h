@@ -5,6 +5,19 @@
 #include "Core/TMNames.h"
 #include "TMSaveGame.generated.h"
 
+/** A text message on a phone (shown in the Messages app; unread ones count as notifications). */
+USTRUCT(BlueprintType)
+struct FTMPhoneMessage
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Sender;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FText Text;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Day = 1;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Hour = 8.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bRead = false;
+};
+
 UENUM(BlueprintType)
 enum class ETMMissionState : uint8
 {
@@ -78,6 +91,10 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite) TMap<ETMCharacterId, FTMOutfit> DefaultOutfits;
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite) TMap<ETMCharacterId, FTMNamedOutfits> SavedOutfits;
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite) TSet<FName> OwnedClothing;
+
+	// Phone
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite) TArray<FTMPhoneMessage> Messages;
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite) TArray<FString> PhotoFiles;   // full paths of photos taken with the phone camera
 
 	// World
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite) TArray<FName> OwnedVehicles;

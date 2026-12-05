@@ -37,6 +37,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "HUD") FText GetSubtitleEnglish() const;
 	UFUNCTION(BlueprintPure, Category = "HUD") FText GetSubtitleTamil() const;
 	UFUNCTION(BlueprintPure, Category = "HUD") FText GetSubtitleSpeaker() const;
+	/** Waypoint line set from the phone's Map app, e.g. "Waypoint: Tea Shop - 215 m". Hidden when none. */
+	UFUNCTION(BlueprintPure, Category = "HUD") FText GetWaypointText() const;
+	UFUNCTION(BlueprintPure, Category = "HUD") bool IsWaypointVisible() const;
 	UFUNCTION(BlueprintPure, Category = "HUD") FText GetSpeedText() const;
 	UFUNCTION(BlueprintPure, Category = "HUD") bool IsSpeedVisible() const;
 
@@ -47,6 +50,7 @@ protected:
 	UPROPERTY() TObjectPtr<UTextBlock> ObjectiveBlock;
 	UPROPERTY() TObjectPtr<UTextBlock> NotifyBlock;
 	UPROPERTY() TObjectPtr<UTextBlock> SpeedBlock;
+	UPROPERTY() TObjectPtr<UTextBlock> WaypointBlock;
 	UPROPERTY() TObjectPtr<UTextBlock> SubtitleSpeakerBlock;
 	UPROPERTY() TObjectPtr<UTextBlock> SubtitleTamilBlock;
 	UPROPERTY() TObjectPtr<UTextBlock> SubtitleEnglishBlock;

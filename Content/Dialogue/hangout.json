@@ -26,6 +26,10 @@
       "arrivalEnglish": ""
     }
   ],
+  "callAnswer": {
+    "tamil": "ஹலோ அஜய்! சொல்லு, எங்க போகலாம்?",
+    "english": "Hello Ajay! Tell me, where shall we go?"
+  },
   "boarding": {
     "tamil": "சரி, கிளம்பலாம்! நான் ரெடி.",
     "english": "Okay, let's go! I'm ready."

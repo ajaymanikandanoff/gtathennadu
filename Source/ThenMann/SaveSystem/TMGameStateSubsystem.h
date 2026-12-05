@@ -59,6 +59,23 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "TM|Story") void AddStoryScore(FName Score, int32 Delta);
 	UFUNCTION(BlueprintCallable, Category = "TM|Story") void SetMissionState(FName MissionId, ETMMissionState State);
 
+	// --- Phone ---
+	UFUNCTION(BlueprintCallable, Category = "TM|Phone") void AddMessage(FName Sender, FText Text);
+	UFUNCTION(BlueprintPure, Category = "TM|Phone") int32 GetUnreadMessageCount() const;
+	UFUNCTION(BlueprintCallable, Category = "TM|Phone") void MarkAllMessagesRead();
+	UFUNCTION(BlueprintCallable, Category = "TM|Phone") void AddPhoto(const FString& FullPath);
+
+	/** Map app waypoint (not saved). HUD shows its name and distance. */
+	UFUNCTION(BlueprintCallable, Category = "TM|Phone") void SetWaypoint(FText Name, FVector Location);
+	UFUNCTION(BlueprintCallable, Category = "TM|Phone") void ClearWaypoint();
+	UPROPERTY(BlueprintReadOnly, Category = "TM|Phone") bool bHasWaypoint = false;
+	UPROPERTY(BlueprintReadOnly, Category = "TM|Phone") FText WaypointName;
+	UPROPERTY(BlueprintReadOnly, Category = "TM|Phone") FVector WaypointLocation = FVector::ZeroVector;
+
+	/** Settings app: which subtitle lines the HUD shows (not saved yet). */
+	UPROPERTY(BlueprintReadWrite, Category = "TM|Settings") bool bShowTamilSubtitles = true;
+	UPROPERTY(BlueprintReadWrite, Category = "TM|Settings") bool bShowEnglishSubtitles = true;
+
 	/** Saves, resets, reloads and checks results. Returns true when everything persisted. */
 	bool RunSelfTest();
 

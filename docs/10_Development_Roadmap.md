@@ -1,17 +1,17 @@
 # 10 – Development Roadmap & Progress Tracker
-Honest status: **only documents exist. No game code, no Unreal project, nothing playable yet.**
+Honest status: **an early vertical slice exists and runs (greybox safehouse, placeholder characters, one drivable car, hangout ride, phones). It is not a game yet: no town, no missions, no audio, no real character models.**
 
 | Phase | Name | Status |
 |---|---|---|
-| 1 | PC audit & software verification | **Audit done; installs awaiting approval** |
-| 2 | Architecture & project setup | Docs done (01–10); project not created |
-| 3 | AJAY & ASVI models | Photos received; blocked on UE/MetaHuman install |
-| 4 | Tenkasi safehouse | Not started |
+| 1 | PC audit & software verification | Done; tools installed |
+| 2 | Architecture & project setup | Done; UE 5.8.4 C++ project, Git + LFS |
+| 3 | AJAY & ASVI models | Placeholder mannequins only; MetaHuman route prepared, capture pending the owner |
+| 4 | Tenkasi safehouse | Greybox done and tested |
 | 5 | Tenkasi environment | Not started |
 | 6 | Kalasalingam + Swapn Point | Blocked: Swapn Point location ❓ |
-| 7 | Interactions & phones | Not started |
-| 8 | Wardrobe & vehicles | Not started |
-| 9 | Hangout system | Not started |
+| 7 | Interactions & phones | Interactions done; phones done (see log), tested headless + screenshots |
+| 8 | Wardrobe & vehicles | Wardrobe UI + one car done; no clothing meshes, no bike |
+| 9 | Hangout system | First slice done (3 placeholder destinations) |
 | 10 | Other regions | Not started |
 | 11 | Story & missions | Outline only |
 | 12 | Cutscenes & audio | C01 scripted only |
@@ -43,6 +43,9 @@ Honest status: **only documents exist. No game code, no Unreal project, nothing 
 - Bugs found and fixed: my test autopilot oscillated (braking from standstill reverses by design); exit-spot search treated a character standing exactly on the floor as overlapping it, so ASVI was dropped from above the car; marker colour did not apply (wrong base material); `Slot` parameter clash again.
 - HANGOUT LIMITS: the Tamil lines are AI-written DRAFTS and need review by a fluent speaker; no voice acting; Tamil text now renders with Noto Sans Tamil (free, SIL OFL, `Content/Fonts/NotoSansTamil-Regular.ttf`, downloaded with the owner's OK; verified on screen) - Windows' Nirmala is only a non-shipping fallback if that file is missing; only the Regular weight is installed (no bold/italic Tamil); destinations are placeholders in the yard (Tenkasi town, Courtallam, Tirunelveli etc. do not exist yet); no phone call (phone UI not built: you ask ASVI in person); no motorcycle ride; ASVI is invisible in the car and has no seated or in-car animation; no weather-based lines (only time of day); no activities at the destination (tea shop interaction etc.); ASVI does not walk to the car herself; the hangout dialogue file is not yet set up to be packaged into a shipping build (needs `DirectoriesToAlwaysStageAsNonUFS`).
 - METAHUMAN PREP (2026-12-04): plugins `MetaHumanCharacter` and `MetaHuman` (both ship with UE 5.8) enabled for the Editor target; project compiles, 77 self-test checks still PASS, plugins load. DirectX 12 set explicitly (MetaHuman requirement). Researched Epic's docs: NO photo-only path is documented; official likeness routes are Identity-from-video or Mesh to MetaHuman from a head mesh (FaceBuilder add-on = third-party, unverified). Guide written: `docs/MetaHuman_Likeness_Guide.md`. NOTHING CREATED YET: needs the owner's Epic sign-in, Core Data download, a capture path (video / photos+FaceBuilder / manual sliders) and ASVI's agreement. Face data goes to Epic's cloud.
+- PHONES (2026-12-05): two original in-game smartphones (`UTMPhoneWidget`, UMG in C++), opened with P / D-pad Up, Back/Home buttons. AJAY: "Pixel-style" (light, rounded, blue, camera bar). ASVI/AFI: "Realme-style" (dark, yellow, squarer, punch-hole). Look-alike styling only; no Google or Realme artwork, logos or software. Apps that work: Contacts + Call/Text (AJAY: ASVI, AFI, Sheru Bhai, Thaluk Pulak Thallaki Mama; ASVI: AJAY, AFI), Messages (3 starter messages, unread badge, ASVI texts after a hangout), Alerts, Calendar (day/time), Camera (saves a real screenshot without UI to `Saved/TMPhotos`), Gallery (shows it), Map (set/clear a waypoint, HUD shows live distance, clears itself within 3.5 m), Settings (Tamil/English subtitle toggles that the HUD honours), Music. Calling ASVI from AJAY's phone closes it, plays her Tamil answer with English subtitle and opens the hangout destination menu. Tested headless: ~40 phone checks PASS (see run below), earlier suites still PASS. Tour shots 17-24 show both phones; the Gallery thumbnail is a real photo taken in-game.
+- Bugs found and fixed: my phone test left the player standing on the hangout destination, so the waypoint (correctly) auto-cleared; shots showed wrapped map labels and uneven home icons (fixed with fixed-size tiles and two-line map labels).
+- PHONE LIMITS: Music is a placeholder (there is NO audio in the game yet); calls to AFI, Sheru Bhai, Thaluk Pulak Thallaki Mama and from ASVI's phone just say "no answer" (their storylines are not built); no real contacts photos; Messages are one-way (no replies/choices); Map is a list with distances, not a drawn map; Camera has no viewfinder or filters; Gallery shows the latest 4 photos only; ASVI's phone cannot be used in play because ASVI is not playable; only keyboard/mouse flows verified by code, no hand play-test; the Tamil text is still a draft.
 - Visual state is still greybox: default grid material everywhere, no characters visible (no models), no furniture detail, auto-exposure not tuned, performance/FPS not measured, no packaged build yet.
 - Still missing: no sit/sleep/door animations or sounds; wardrobe has no 3D preview (characters have no clothing meshes), only the starter clothing list, and ASVI's wardrobe can't be used because ASVI isn't playable yet; no controller navigation of the wardrobe screen; HUD has no minimap, vehicle speed or phone icon; Tamil font not set up; garage/vehicle interaction not built; nothing hand-tested with keyboard/controller or seen rendered.
 - Safehouse is blockout only: no real art; lighting not visually verified.

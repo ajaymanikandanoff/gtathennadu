@@ -86,6 +86,7 @@ protected:
 	void Move(const FInputActionValue& Value);
 	void Look(const FInputActionValue& Value);
 	void InteractPressed();
+	void PhonePressed();
 	void SprintStarted();
 	void SprintStopped();
 
@@ -114,6 +115,8 @@ private:
 	TObjectPtr<UInputAction> SprintAction;
 	UPROPERTY(Transient)
 	TObjectPtr<UInputAction> InteractAction;
+	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> PhoneAction;
 	UPROPERTY(Transient)
 	TObjectPtr<UInputMappingContext> DefaultMapping;
 };

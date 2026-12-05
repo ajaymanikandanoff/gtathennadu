@@ -90,6 +90,8 @@ void UTMHangoutSubsystem::LoadDialogue()
 	}
 	const TSharedPtr<FJsonObject>* BoardingObj = nullptr;
 	if (Root->TryGetObjectField(TEXT("boarding"), BoardingObj)) { Boarding = ParseLine(*BoardingObj, TEXT("tamil"), TEXT("english")); }
+	const TSharedPtr<FJsonObject>* CallObj = nullptr;
+	if (Root->TryGetObjectField(TEXT("callAnswer"), CallObj)) { CallAnswer = ParseLine(*CallObj, TEXT("tamil"), TEXT("english")); }
 	ParseLineArray(Root, TEXT("morning"), RideMorning);
 	ParseLineArray(Root, TEXT("afternoon"), RideAfternoon);
 	ParseLineArray(Root, TEXT("evening"), RideEvening);
@@ -234,6 +236,7 @@ void UTMHangoutSubsystem::CompleteHangout()
 		State->RecordSharedMission(TEXT("Ajay"), TEXT("Asvi"), Tag);
 		State->SetStoryFlag(Tag);
 		State->SetObjective(NSLOCTEXT("TMHangout", "Enjoy", "Enjoy your time with ASVI"));
+		State->AddMessage(TEXT("Asvi"), FText::Format(NSLOCTEXT("TMHangout", "AfterMsg", "That was fun! Thanks for the ride to {0}."), ActiveName));
 	}
 	if (Dest) { ShowLine(Dest->Arrival.Tamil, Dest->Arrival.English, 6.f); }
 	if (const ATMPlayerController* PC = Cast<ATMPlayerController>(UGameplayStatics::GetPlayerController(GetWorld(), 0)))

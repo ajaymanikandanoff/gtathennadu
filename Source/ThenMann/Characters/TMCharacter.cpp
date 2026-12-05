@@ -280,6 +280,8 @@ void ATMCharacter::BuildInputAssets()
 	SprintAction->ValueType = EInputActionValueType::Boolean;
 	InteractAction = NewObject<UInputAction>(this, TEXT("IA_Interact"));
 	InteractAction->ValueType = EInputActionValueType::Boolean;
+	PhoneAction = NewObject<UInputAction>(this, TEXT("IA_Phone"));
+	PhoneAction->ValueType = EInputActionValueType::Boolean;
 
 	DefaultMapping = NewObject<UInputMappingContext>(this, TEXT("IMC_Default"));
 
@@ -314,6 +316,8 @@ void ATMCharacter::BuildInputAssets()
 	DefaultMapping->MapKey(SprintAction, EKeys::Gamepad_LeftThumbstick);
 	DefaultMapping->MapKey(InteractAction, EKeys::E);
 	DefaultMapping->MapKey(InteractAction, EKeys::Gamepad_FaceButton_Left);
+	DefaultMapping->MapKey(PhoneAction, EKeys::P);
+	DefaultMapping->MapKey(PhoneAction, EKeys::Gamepad_DPad_Up);
 }
 
 void ATMCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -342,6 +346,7 @@ void ATMCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 		EIC->BindAction(SprintAction, ETriggerEvent::Started, this, &ATMCharacter::SprintStarted);
 		EIC->BindAction(SprintAction, ETriggerEvent::Completed, this, &ATMCharacter::SprintStopped);
 		EIC->BindAction(InteractAction, ETriggerEvent::Started, this, &ATMCharacter::InteractPressed);
+		EIC->BindAction(PhoneAction, ETriggerEvent::Started, this, &ATMCharacter::PhonePressed);
 	}
 }
 
@@ -365,6 +370,11 @@ void ATMCharacter::Look(const FInputActionValue& Value)
 }
 
 void ATMCharacter::InteractPressed() { TryInteract(); }
+
+void ATMCharacter::PhonePressed()
+{
+	if (ATMPlayerController* PC = Cast<ATMPlayerController>(GetController())) { PC->TogglePhone(CharacterId); }
+}
 
 void ATMCharacter::SprintStarted() { GetCharacterMovement()->MaxWalkSpeed = SprintSpeed; }
 void ATMCharacter::SprintStopped() { GetCharacterMovement()->MaxWalkSpeed = WalkSpeed; }
