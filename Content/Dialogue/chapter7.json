@@ -1,0 +1,802 @@
+{
+  "_note": "DRAFT Tamil lines for Chapter 7 (Kadalpuram). Written by an AI assistant: MUST be reviewed and corrected by a fluent Tamil speaker before release. English is the subtitle. Kadalpuram is FICTIONAL (the Story Bible names it as a coastal harbour); here it is built beside real Kanyakumari roads. The Sunrise Point, Sunset viewpoint, lighthouse and bus stand are real-position landmark stand-ins; all people and conversations are fictional (Sister Mary Clara and Joseph Anthony come from the Character Bible).",
+  "scenes": {
+    "Rahmath_Coast_Forgive": {
+      "setFlag": "Talked_Rahmath_Ch7",
+      "lines": [
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "பாலன் குடும்பம் பாதுகாப்பா இருக்கான்னு கேட்டியா? நீ செய்தது சரியான பாதை.",
+          "english": "Is Balan's family safe? What you did was the right path."
+        },
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "கன்னியாகுமரி பக்கம் கடற்புரம்னு ஒரு துறைமுகத்தை வர்மன் வாங்கறதா பேச்சு. மீனவர்கள் பயந்து போயிருக்காங்க. சிஸ்டர் மேரி கிளாரா அங்க பள்ளிக்கூடம் நடத்தறாங்க, அவங்களை பாரு.",
+          "english": "There is talk that Varman is buying a harbour called Kadalpuram near Kanyakumari. The fishermen are frightened. Sister Mary Clara runs a school there, go and see her."
+        }
+      ]
+    },
+    "Rahmath_Coast": {
+      "setFlag": "Talked_Rahmath_Ch7",
+      "lines": [
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "கன்னியாகுமரி பக்கம் கடற்புரம்னு ஒரு துறைமுகத்தை வர்மன் வாங்கறதா பேச்சு. மீனவர்கள் பயந்து போயிருக்காங்க. சிஸ்டர் மேரி கிளாரா அங்க பள்ளிக்கூடம் நடத்தறாங்க, அவங்களை பாரு.",
+          "english": "There is talk that Varman is buying a harbour called Kadalpuram near Kanyakumari. The fishermen are frightened. Sister Mary Clara runs a school there, go and see her."
+        }
+      ]
+    },
+    "Rahmath_Ch7_Idle": {
+      "lines": [
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "பஸ்ல ஏறு. கடல் காத்து உனக்கு நல்லது செய்யும்.",
+          "english": "Take the bus. The sea air will do you good."
+        }
+      ]
+    },
+    "Bus_To_Kanyakumari": {
+      "notice": "Kanyakumari. The bus is a short cut across the region.",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "அதிகாலை பஸ் தெற்கே நீண்டு போனது. காற்றுல உப்பு வாசம் வீசுச்சு.",
+          "english": "The early bus runs far to the south. The wind carries the smell of salt."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "கன்னியாகுமரி பேருந்து நிலையம் அருகே இறங்கினீங்க. கடல் பக்கத்துல கேட்கும் சத்தம்.",
+          "english": "You step off near the Kanniyakumari bus stand. The sea is loud nearby."
+        }
+      ]
+    },
+    "SisterClara_Meet": {
+      "setFlag": "Talked_Clara",
+      "lines": [
+        {
+          "speaker": "Sister Mary Clara",
+          "tamil": "நீங்க அஜயா? ஆஸ்வி ஒரு முறை உங்களை பத்தி சொல்லியிருக்கா. வாங்க, குழந்தைகள் படிக்கற இடம் இது.",
+          "english": "You are Ajay? Asvi once told me about you. Come, this is where the children study."
+        },
+        {
+          "speaker": "Sister Mary Clara",
+          "tamil": "கடற்புரம் துறைமுகத்தை வர்மன் குத்தகைக்கு எடுக்கப்போறாரு. மீனவர்கள் படகை நிறுத்த இடம் இருக்காது. எனக்கு அவங்க குழந்தைகளோட எதிர்காலம் பயம்.",
+          "english": "Varman will lease the Kadalpuram harbour. The fishermen will have nowhere to moor their boats. I fear for their children's future."
+        },
+        {
+          "speaker": "Sister Mary Clara",
+          "tamil": "யேசுதாஸ் தான் மீனவர் தலைவர். துறைமுகத்துல அவரை பாருங்க.",
+          "english": "Yesudas is the fishermen's leader. See him at the harbour."
+        }
+      ]
+    },
+    "SisterClara_Idle": {
+      "lines": [
+        {
+          "speaker": "Sister Mary Clara",
+          "tamil": "கடவுள் துணை இருக்கட்டும். துறைமுகத்துக்கு போங்க.",
+          "english": "God be with you. Go to the harbour."
+        }
+      ]
+    },
+    "Yesudas_Meet": {
+      "setFlag": "Talked_Yesudas",
+      "lines": [
+        {
+          "speaker": "Fisher leader Yesudas",
+          "tamil": "நீங்க தான் சிஸ்டர் சொன்ன பையனா? நாங்க மூணு தலைமுறையா இந்த துறைமுகத்துல இருக்கோம்.",
+          "english": "You are the boy Sister mentioned? We have been in this harbour for three generations."
+        },
+        {
+          "speaker": "Fisher leader Yesudas",
+          "tamil": "வர்மன் நிறுவனம் \"பாதுகாப்பு வேலி\"ன்னு சொல்லி கடற்கரையை வேலி போடப்போகுது. அப்புறம் எங்க படகு எங்க நிக்கும்?",
+          "english": "Varman's company says \"safety fence\" and plans to fence the shore. Then where will our boats stand?"
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "என்ன செய்யலாம்னு சொல்லுங்க. நான் உங்களோட இருக்கேன்.",
+          "english": "Tell me what we can do. I am with you."
+        }
+      ]
+    },
+    "Yesudas_Idle": {
+      "lines": [
+        {
+          "speaker": "Fisher leader Yesudas",
+          "tamil": "கடல் காத்திருக்காது தம்பி. சீக்கிரம் முடிவு பண்ணு.",
+          "english": "The sea does not wait, thambi. Decide soon."
+        }
+      ]
+    },
+    "Harbour_Rally": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "எல்லா படகு உரிமையாளர்களையும் இன்னைக்கு சாயந்தரம் கடற்கரையில கூட்டுங்க. ஒண்ணா நிப்போம்.",
+          "english": "Gather all the boat owners on the shore this evening. We stand together."
+        },
+        {
+          "speaker": "Fisher leader Yesudas",
+          "tamil": "நல்ல யோசனை. நூறு பேர் கூடிடுவாங்க!",
+          "english": "Good idea. A hundred people will come!"
+        }
+      ]
+    },
+    "Harbour_Quiet": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "வர்மனோட ஏஜென்ட் கிட்ட ரகசியமா பேசுறேன். நிபந்தனைகளை தெரிஞ்சுக்கலாம்.",
+          "english": "I will talk to Varman's agent quietly. Let us learn the terms."
+        },
+        {
+          "speaker": "Fisher leader Yesudas",
+          "tamil": "எனக்கு சந்தேகமா இருக்கு தம்பி. ஆனா நீ கவனமா பாரு.",
+          "english": "I have my doubts, thambi. But you handle it carefully."
+        }
+      ]
+    },
+    "Harbour_Press": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "பிரியா கிட்ட சொல்லி பத்திரிகையில இதை கொண்டு வரலாம்.",
+          "english": "We can take this to Priya and get it into the newspaper."
+        },
+        {
+          "speaker": "Fisher leader Yesudas",
+          "tamil": "பத்திரிகை உதவும். ஆனா கடல்ல குரல் வலிமையா இருக்கணும்.",
+          "english": "The paper will help. But on the sea, the voice must be strong."
+        }
+      ]
+    },
+    "LeaseExamine": {
+      "setFlag": "Lease_Read",
+      "notice": "Clue: the harbour lease was signed by Subbiah the day after the forged Nellai notice.",
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "குத்தகை ஒப்பந்தம்: துறைமுக நிலம் 99 வருஷம், \"ராஜேந்திர வர்மன்\" பெயர்ல. கையெழுத்து: துணை ஆட்சியர் சுப்பையா!",
+          "english": "Lease agreement: harbour land for 99 years in the name of \"Rajendra Varman\". Signed by Deputy Collector Subbiah!"
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "கையெழுத்து தேதி நெல்லை போலி நோட்டீஸ் தேதிக்கு அடுத்த நாள். இது எல்லாம் ஒரே சதி!",
+          "english": "The signing date is the day after the forged Nellai notice. It is all one scheme!"
+        },
+        {
+          "speaker": "ASVI (phone)",
+          "tamil": "போட்டோ எடு அஜய். இது அவங்க தப்பான ஆட்டத்தோட கடைசி ஆதாரம்.",
+          "english": "Take a photo, Ajay. This is the last proof of their game."
+        }
+      ]
+    },
+    "Varman_Meet_Publish": {
+      "setFlag": "Talked_Varman",
+      "lines": [
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "உங்க நண்பியோட பத்திரிகை செய்தி எனக்கு சிரமம் தான் கொடுத்தது. ஆனா நான் தோற்கலை.",
+          "english": "Your friend's newspaper story gave me trouble. But I am not defeated."
+        },
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "கடல் காலை ரொம்ப அழகு, இல்லையா அஜய்? நான் இந்த கடற்கரையை நவீனமா மாத்தப்போறேன். மீனவர்களுக்கும் வேலை கிடைக்கும்.",
+          "english": "The sea at dawn is beautiful, is it not, Ajay? I will modernise this coast. The fishermen will get jobs too."
+        },
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "ஒரு முடிவு எடுங்க. கடல் ஏலத்துக்கு காத்திருக்காது.",
+          "english": "Make a decision. The sea does not wait for an auction."
+        }
+      ]
+    },
+    "Varman_Meet_Protect": {
+      "setFlag": "Talked_Varman",
+      "lines": [
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "பாலன் குடும்பத்தை பாதுகாக்க ஆதாரத்தை நிறுத்தினீங்களாமே. கருணை. அந்த கருணை எனக்கு உதவியது.",
+          "english": "I hear you held the evidence to protect Balan's family. Mercy. That mercy helped me."
+        },
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "கடல் காலை ரொம்ப அழகு, இல்லையா அஜய்? நான் இந்த கடற்கரையை நவீனமா மாத்தப்போறேன். மீனவர்களுக்கும் வேலை கிடைக்கும்.",
+          "english": "The sea at dawn is beautiful, is it not, Ajay? I will modernise this coast. The fishermen will get jobs too."
+        },
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "ஒரு முடிவு எடுங்க. கடல் ஏலத்துக்கு காத்திருக்காது.",
+          "english": "Make a decision. The sea does not wait for an auction."
+        }
+      ]
+    },
+    "Varman_Meet_Lawyer": {
+      "setFlag": "Talked_Varman",
+      "lines": [
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "வக்கீல்களா? சட்டம் மெதுவா போகும். அதுக்குள்ள நான் முடிச்சுடுவேன்.",
+          "english": "Lawyers? The law moves slowly. I will be done before it does."
+        },
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "கடல் காலை ரொம்ப அழகு, இல்லையா அஜய்? நான் இந்த கடற்கரையை நவீனமா மாத்தப்போறேன். மீனவர்களுக்கும் வேலை கிடைக்கும்.",
+          "english": "The sea at dawn is beautiful, is it not, Ajay? I will modernise this coast. The fishermen will get jobs too."
+        },
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "ஒரு முடிவு எடுங்க. கடல் ஏலத்துக்கு காத்திருக்காது.",
+          "english": "Make a decision. The sea does not wait for an auction."
+        }
+      ]
+    },
+    "Varman_Meet": {
+      "setFlag": "Talked_Varman",
+      "lines": [
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "கடல் காலை ரொம்ப அழகு, இல்லையா அஜய்? நான் இந்த கடற்கரையை நவீனமா மாத்தப்போறேன். மீனவர்களுக்கும் வேலை கிடைக்கும்.",
+          "english": "The sea at dawn is beautiful, is it not, Ajay? I will modernise this coast. The fishermen will get jobs too."
+        },
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "ஒரு முடிவு எடுங்க. கடல் ஏலத்துக்கு காத்திருக்காது.",
+          "english": "Make a decision. The sea does not wait for an auction."
+        }
+      ]
+    },
+    "Varman_Idle": {
+      "lines": [
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "கடல் எனக்கு தெரியும் அஜய். நீ தான் இன்னும் கற்றுக்கணும்.",
+          "english": "I know the sea, Ajay. It is you who still has to learn."
+        }
+      ]
+    },
+    "Varman_Reject": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "வேண்டாம் வர்மன். இந்த துறைமுகம் மீனவர்களோடது. அவங்க கிட்டயே இருக்கட்டும்.",
+          "english": "No, Varman. This harbour belongs to the fishermen. Let it stay with them."
+        },
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "அப்படியா? அப்போ நாம இரண்டு பேரும் எதிரிகள். சூரியன் மேல ஏறும் முன்னே யோசிச்சுக்கோ.",
+          "english": "Is that so? Then we are enemies. Think before the sun climbs."
+        }
+      ]
+    },
+    "Varman_Deal": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "என்ன தர்றீங்க?",
+          "english": "What are you offering?"
+        },
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "புத்திசாலி பையன். இரண்டு கோடி. ஒரு கையெழுத்து. நீயும் உன் நண்பர்களும் சுகமா வாழலாம்.",
+          "english": "A clever boy. Two crore. One signature. You and your friends can live comfortably."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "அலைகள் கரையில் மோதின. உங்க கையில் பேனா கனத்தது.",
+          "english": "Waves broke on the shore. The pen felt heavy in your hand."
+        }
+      ]
+    },
+    "Varman_Counter": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "துறைமுகத்தை மீனவர் கூட்டுறவு சங்கத்துக்கு பாதி பங்கு கொடுங்க. இல்லைன்னா எல்லா ஆதாரமும் வெளியே போகும்.",
+          "english": "Give the fishermen's cooperative a half share of the harbour. Otherwise all the evidence goes public."
+        },
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "ஹா! துணிச்சல். பாதி... நான் யோசிக்கிறேன். நீ ஆபத்தான பையன்.",
+          "english": "Ha! Nerve. Half... I will think about it. You are a dangerous boy."
+        }
+      ]
+    },
+    "Joseph_Meet": {
+      "setFlag": "Talked_Joseph",
+      "notice": "Joseph Anthony drives you to the sunset viewpoint.",
+      "lines": [
+        {
+          "speaker": "Joseph Anthony",
+          "tamil": "அஜய்! தென்காசி பையன் இங்க? நான் தான் ஜோசப் ஆண்டனி, டாக்ஸி ஓட்டுறேன். சன்செட் பாயிண்ட் போகணுமா? உன் தோழி ஆஸ்வி அங்க காத்திருக்கா.",
+          "english": "Ajay! A Tenkasi boy here? I am Joseph Anthony, I drive a taxi. Going to the sunset point? Your friend Asvi is waiting there."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "டாக்ஸி கடற்கரை சாலையில் மேற்கே போனது. சூரியன் தாழ்ந்தது.",
+          "english": "The taxi runs west along the coast road. The sun sinks low."
+        }
+      ]
+    },
+    "Joseph_Idle": {
+      "lines": [
+        {
+          "speaker": "Joseph Anthony",
+          "tamil": "கடல் காத்து சூப்பர், இல்லையா? வண்டில ஏறு.",
+          "english": "Great sea breeze, is it not? Get in the car."
+        }
+      ]
+    },
+    "AsviCoast_Meet_Go": {
+      "setFlag": "Talked_AsviCoast",
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "நான் உதவித்தொகைக்கு விண்ணப்பிச்சுட்டேன் அஜய். நீ போ-ன்னு சொன்னது எனக்கு தைரியம் தந்தது.",
+          "english": "I have applied for the fellowship, Ajay. You telling me to go gave me courage."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "இந்த சூரிய அஸ்தமனம் நம்ம கல்லூரி நாட்கள நினைவுபடுத்துது. உன் கூட இங்க இருக்கறது சந்தோஷம்.",
+          "english": "This sunset reminds me of our college days. I am glad to be here with you."
+        }
+      ]
+    },
+    "AsviCoast_Meet_Stay": {
+      "setFlag": "Talked_AsviCoast",
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "நீ இருன்னு சொன்னதை நான் இன்னும் யோசிச்சுகிட்டு இருக்கேன். அது கோபம் இல்ல, ஆனா ஒரு வலி.",
+          "english": "I am still thinking about you asking me to stay. It is not anger, but an ache."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "இந்த சூரிய அஸ்தமனம் நம்ம கல்லூரி நாட்கள நினைவுபடுத்துது. உன் கூட இங்க இருக்கறது சந்தோஷம்.",
+          "english": "This sunset reminds me of our college days. I am glad to be here with you."
+        }
+      ]
+    },
+    "AsviCoast_Meet_Choose": {
+      "setFlag": "Talked_AsviCoast",
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "நீ முடிவை என்கிட்டயே விட்டது எனக்கு நிம்மதி. நான் இன்னும் முடிவு பண்ணலை, ஆனா பயமில்லை.",
+          "english": "You leaving the decision to me gave me peace. I have not decided yet, but I am not afraid."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "இந்த சூரிய அஸ்தமனம் நம்ம கல்லூரி நாட்கள நினைவுபடுத்துது. உன் கூட இங்க இருக்கறது சந்தோஷம்.",
+          "english": "This sunset reminds me of our college days. I am glad to be here with you."
+        }
+      ]
+    },
+    "AsviCoast_Meet": {
+      "setFlag": "Talked_AsviCoast",
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "இந்த சூரிய அஸ்தமனம் நம்ம கல்லூரி நாட்கள நினைவுபடுத்துது. உன் கூட இங்க இருக்கறது சந்தோஷம்.",
+          "english": "This sunset reminds me of our college days. I am glad to be here with you."
+        }
+      ]
+    },
+    "AsviCoast_Idle": {
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "சூரியன் இறங்கட்டும் அஜய்.",
+          "english": "Let the sun go down, Ajay."
+        }
+      ]
+    },
+    "Sunset_Wait": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "நீ எங்க போனாலும் நான் காத்திருப்பேன் ஆஸ்வி.",
+          "english": "Wherever you go, I will wait for you, Asvi."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "காத்திருக்காதே. நம்ம வாழ்க்கையையும் வாழு. ஆனா நன்றி.",
+          "english": "Do not just wait. Live your own life too. But thank you."
+        }
+      ]
+    },
+    "Sunset_Follow": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "நீ போ. நான் ஒரு வருஷம் கழிச்சு உன்கிட்ட வருவேன்.",
+          "english": "You go. I will come to you in a year."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "வருவன்னு சொல்றியா? சரி, பார்க்கலாம். வாக்கு கொடுத்தவன் காப்பாத்தணும்.",
+          "english": "You say you will come? Fine, we shall see. One who gives a promise must keep it."
+        }
+      ]
+    },
+    "Sunset_Laugh": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "எங்க போனாலும் தினமும் போன் பண்ணு. இல்லைன்னா உன்னை தேடி டீ கடை ஷேரு கூட்டிட்டு வருவேன்!",
+          "english": "Wherever you go, call me every day. Otherwise I will bring Sheru from the tea stall to find you!"
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "ஹா ஹா! சரி சரி! நீ மாறவே மாட்ட அஜய்.",
+          "english": "Ha ha! All right! You never change, Ajay."
+        }
+      ]
+    },
+    "JosephBack_Meet": {
+      "setFlag": "Talked_Joseph_Back",
+      "notice": "Joseph drives you back to the harbour.",
+      "lines": [
+        {
+          "speaker": "Joseph Anthony",
+          "tamil": "இருட்டுறதுக்குள்ள துறைமுகத்துக்கு போகணும். வண்டில ஏறு தம்பி.",
+          "english": "We must reach the harbour before dark. Get in, thambi."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "டாக்ஸி கடற்கரை சாலையில் திரும்பியது. துறைமுகத்துல மக்கள் கூடிக்கிட்டு இருந்தாங்க.",
+          "english": "The taxi turns back along the coast road. People were gathering at the harbour."
+        }
+      ]
+    },
+    "Yesudas_Final_Reject": {
+      "setFlag": "Talked_Yesudas_Final",
+      "lines": [
+        {
+          "speaker": "Fisher leader Yesudas",
+          "tamil": "நீ வர்மனை நிராகரிச்சதா கேள்விப்பட்டோம். நூறு படகுகள் உன் பின்னால இருக்கு!",
+          "english": "We heard you rejected Varman. A hundred boats stand behind you!"
+        }
+      ]
+    },
+    "Yesudas_Final_Deal": {
+      "setFlag": "Talked_Yesudas_Final",
+      "lines": [
+        {
+          "speaker": "Fisher leader Yesudas",
+          "tamil": "நீ கவர் வாங்கினதா சொல்றாங்க தம்பி... நான் நம்ப மறுக்கிறேன். ஆனா எங்க கண்ணு எல்லாம் கலங்குது.",
+          "english": "They say you took the envelope, thambi... I refuse to believe it. But all our eyes are wet."
+        }
+      ]
+    },
+    "Yesudas_Final_Counter": {
+      "setFlag": "Talked_Yesudas_Final",
+      "lines": [
+        {
+          "speaker": "Fisher leader Yesudas",
+          "tamil": "கூட்டுறவு சங்கத்துக்கு பாதி பங்கு கேட்டியா? துணிச்சல்! அதை நாங்க நிர்வகிக்க முடியுமா?",
+          "english": "You asked for half for the cooperative? Bold! Can we really manage it?"
+        }
+      ]
+    },
+    "Yesudas_Final": {
+      "setFlag": "Talked_Yesudas_Final",
+      "lines": [
+        {
+          "speaker": "Fisher leader Yesudas",
+          "tamil": "கடலுக்கு நன்றி, உனக்கும் நன்றி தம்பி.",
+          "english": "Thanks to the sea, and thanks to you, thambi."
+        }
+      ]
+    },
+    "Clara_Final_Reject": {
+      "setFlag": "Talked_Clara_Final",
+      "lines": [
+        {
+          "speaker": "Sister Mary Clara",
+          "tamil": "நீ வர்மனை எதிர்த்தது குழந்தைகளுக்கு நம்பிக்கை தந்திருக்கு. ஆனா ஆபத்து முடியலை.",
+          "english": "Standing up to Varman has given the children hope. But the danger is not over."
+        },
+        {
+          "speaker": "Sister Mary Clara",
+          "tamil": "கடைசி கட்டம் தென்காசியில. ஊர் திருவிழா சமயம் எல்லாம் முடியும்.",
+          "english": "The last stage is in Tenkasi. It all ends at the town festival."
+        }
+      ]
+    },
+    "Clara_Final_Deal": {
+      "setFlag": "Talked_Clara_Final",
+      "lines": [
+        {
+          "speaker": "Sister Mary Clara",
+          "tamil": "கவர் வாங்கினியா அஜய்? நான் உன்னை நியாயம் தீர்க்கப்போறவன் இல்ல. ஆனா என் குழந்தைகள் கேட்டா என்ன சொல்வேன்?",
+          "english": "Did you take the envelope, Ajay? I am not here to judge. But what will I tell my children if they ask?"
+        },
+        {
+          "speaker": "Sister Mary Clara",
+          "tamil": "கடைசி கட்டம் தென்காசியில. அங்க உன்னை நீயே சரிசெய்யலாம்.",
+          "english": "The last stage is in Tenkasi. There you can set yourself right."
+        }
+      ]
+    },
+    "Clara_Final_Counter": {
+      "setFlag": "Talked_Clara_Final",
+      "lines": [
+        {
+          "speaker": "Sister Mary Clara",
+          "tamil": "பாதி பங்கு! கடவுள் உன் துணிவை ஆசீர்வதிக்கட்டும். ஆனா ஜாக்கிரதை.",
+          "english": "Half a share! May God bless your courage. But be careful."
+        },
+        {
+          "speaker": "Sister Mary Clara",
+          "tamil": "கடைசி கட்டம் தென்காசியில. ஊர் திருவிழா சமயம் எல்லாம் முடியும்.",
+          "english": "The last stage is in Tenkasi. It all ends at the town festival."
+        }
+      ]
+    },
+    "Clara_Final": {
+      "setFlag": "Talked_Clara_Final",
+      "lines": [
+        {
+          "speaker": "Sister Mary Clara",
+          "tamil": "கடைசி கட்டம் தென்காசியில். கவனமா போங்க.",
+          "english": "The last stage is in Tenkasi. Go carefully."
+        }
+      ]
+    },
+    "Bus_Home_Ch7": {
+      "notice": "Back in Tenkasi.",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "இரவு பஸ் வடக்கே தென்காசி நோக்கி. கடல் வாசம் மெல்ல மறைந்தது.",
+          "english": "The night bus heads north for Tenkasi. The smell of the sea slowly fades."
+        }
+      ]
+    },
+    "Rahmath_Ch7_Deal": {
+      "setFlag": "Talked_Rahmath_Ch7b",
+      "lines": [
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "கன்னியாகுமரியில கவர் வாங்கினதா கேள்விப்பட்டேன். நான் நம்பலை. ஆனா ஊர் முன்னாடி நீ தான் சொல்லணும்.",
+          "english": "I heard you took an envelope in Kanyakumari. I do not believe it. But you must say so before the town."
+        },
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "திருவிழா வருது அஜய். ஊரே ஒண்ணா கூடும். அங்க தான் எல்லாம் முடிவாகும்.",
+          "english": "The festival is coming, Ajay. The whole town gathers. That is where everything is decided."
+        }
+      ]
+    },
+    "Rahmath_Ch7_Counter": {
+      "setFlag": "Talked_Rahmath_Ch7b",
+      "lines": [
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "மீனவர் கூட்டுறவுக்கு பாதி பங்கு கேட்டியா? என் அம்மா சொல்வாங்க: \"பங்கு வாங்கறவன் பொறுப்பும் வாங்கணும்\".",
+          "english": "You asked for half for the fishermen's co-op? My mother used to say: \"One who takes a share takes the responsibility too\"."
+        },
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "திருவிழா வருது அஜய். ஊரே ஒண்ணா கூடும். அங்க தான் எல்லாம் முடிவாகும்.",
+          "english": "The festival is coming, Ajay. The whole town gathers. That is where everything is decided."
+        }
+      ]
+    },
+    "Rahmath_Ch7_Reject": {
+      "setFlag": "Talked_Rahmath_Ch7b",
+      "lines": [
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "வர்மனை நிராகரிச்சியா? தைரியம். ஊர் உன்னோட நிக்கும்.",
+          "english": "You rejected Varman? Courage. The town will stand with you."
+        },
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "திருவிழா வருது அஜய். ஊரே ஒண்ணா கூடும். அங்க தான் எல்லாம் முடிவாகும்.",
+          "english": "The festival is coming, Ajay. The whole town gathers. That is where everything is decided."
+        }
+      ]
+    }
+  },
+  "npcs": {
+    "Rahmath": {
+      "name": "Rahmath Begum",
+      "talks": [
+        {
+          "requiresMission": "M7_01",
+          "requiresFlag": "Betrayal_Forgive",
+          "unlessFlag": "Talked_Rahmath_Ch7",
+          "scene": "Rahmath_Coast_Forgive"
+        },
+        {
+          "requiresMission": "M7_01",
+          "unlessFlag": "Talked_Rahmath_Ch7",
+          "scene": "Rahmath_Coast"
+        },
+        {
+          "requiresMission": "M7_01",
+          "scene": "Rahmath_Ch7_Idle"
+        },
+        {
+          "requiresMission": "M7_05",
+          "requiresFlag": "Varman_Deal",
+          "unlessFlag": "Talked_Rahmath_Ch7b",
+          "scene": "Rahmath_Ch7_Deal"
+        },
+        {
+          "requiresMission": "M7_05",
+          "requiresFlag": "Varman_Counter",
+          "unlessFlag": "Talked_Rahmath_Ch7b",
+          "scene": "Rahmath_Ch7_Counter"
+        },
+        {
+          "requiresMission": "M7_05",
+          "unlessFlag": "Talked_Rahmath_Ch7b",
+          "scene": "Rahmath_Ch7_Reject"
+        }
+      ]
+    },
+    "SisterClara": {
+      "name": "Sister Mary Clara",
+      "talks": [
+        {
+          "requiresMission": "M7_01",
+          "unlessFlag": "Talked_Clara",
+          "scene": "SisterClara_Meet"
+        },
+        {
+          "requiresMission": "M7_05",
+          "requiresFlag": "Varman_Deal",
+          "unlessFlag": "Talked_Clara_Final",
+          "scene": "Clara_Final_Deal"
+        },
+        {
+          "requiresMission": "M7_05",
+          "requiresFlag": "Varman_Counter",
+          "unlessFlag": "Talked_Clara_Final",
+          "scene": "Clara_Final_Counter"
+        },
+        {
+          "requiresMission": "M7_05",
+          "requiresFlag": "Varman_Reject",
+          "unlessFlag": "Talked_Clara_Final",
+          "scene": "Clara_Final_Reject"
+        },
+        {
+          "requiresMission": "M7_05",
+          "unlessFlag": "Talked_Clara_Final",
+          "scene": "Clara_Final"
+        },
+        {
+          "scene": "SisterClara_Idle"
+        }
+      ]
+    },
+    "Yesudas": {
+      "name": "Fisher leader Yesudas",
+      "talks": [
+        {
+          "requiresMission": "M7_02",
+          "unlessFlag": "Talked_Yesudas",
+          "scene": "Yesudas_Meet"
+        },
+        {
+          "requiresMission": "M7_05",
+          "requiresFlag": "Varman_Deal",
+          "unlessFlag": "Talked_Yesudas_Final",
+          "scene": "Yesudas_Final_Deal"
+        },
+        {
+          "requiresMission": "M7_05",
+          "requiresFlag": "Varman_Counter",
+          "unlessFlag": "Talked_Yesudas_Final",
+          "scene": "Yesudas_Final_Counter"
+        },
+        {
+          "requiresMission": "M7_05",
+          "requiresFlag": "Varman_Reject",
+          "unlessFlag": "Talked_Yesudas_Final",
+          "scene": "Yesudas_Final_Reject"
+        },
+        {
+          "requiresMission": "M7_05",
+          "unlessFlag": "Talked_Yesudas_Final",
+          "scene": "Yesudas_Final"
+        },
+        {
+          "scene": "Yesudas_Idle"
+        }
+      ]
+    },
+    "Varman": {
+      "name": "Rajendra Varman",
+      "talks": [
+        {
+          "requiresMission": "M7_03",
+          "requiresFlag": "Evidence_Publish",
+          "unlessFlag": "Talked_Varman",
+          "scene": "Varman_Meet_Publish"
+        },
+        {
+          "requiresMission": "M7_03",
+          "requiresFlag": "Evidence_Protect",
+          "unlessFlag": "Talked_Varman",
+          "scene": "Varman_Meet_Protect"
+        },
+        {
+          "requiresMission": "M7_03",
+          "requiresFlag": "Evidence_Lawyer",
+          "unlessFlag": "Talked_Varman",
+          "scene": "Varman_Meet_Lawyer"
+        },
+        {
+          "requiresMission": "M7_03",
+          "unlessFlag": "Talked_Varman",
+          "scene": "Varman_Meet"
+        },
+        {
+          "scene": "Varman_Idle"
+        }
+      ]
+    },
+    "Joseph": {
+      "name": "Joseph Anthony",
+      "talks": [
+        {
+          "requiresMission": "M7_04",
+          "unlessFlag": "Talked_Joseph",
+          "scene": "Joseph_Meet"
+        },
+        {
+          "scene": "Joseph_Idle"
+        }
+      ]
+    },
+    "JosephSunset": {
+      "name": "Joseph Anthony",
+      "talks": [
+        {
+          "requiresMission": "M7_05",
+          "unlessFlag": "Talked_Joseph_Back",
+          "scene": "JosephBack_Meet"
+        },
+        {
+          "scene": "Joseph_Idle"
+        }
+      ]
+    },
+    "AsviCoast": {
+      "name": "ASVI",
+      "talks": [
+        {
+          "requiresMission": "M7_04",
+          "requiresFlag": "Asvi_Go",
+          "unlessFlag": "Talked_AsviCoast",
+          "scene": "AsviCoast_Meet_Go"
+        },
+        {
+          "requiresMission": "M7_04",
+          "requiresFlag": "Asvi_Stay",
+          "unlessFlag": "Talked_AsviCoast",
+          "scene": "AsviCoast_Meet_Stay"
+        },
+        {
+          "requiresMission": "M7_04",
+          "requiresFlag": "Asvi_Choose",
+          "unlessFlag": "Talked_AsviCoast",
+          "scene": "AsviCoast_Meet_Choose"
+        },
+        {
+          "requiresMission": "M7_04",
+          "unlessFlag": "Talked_AsviCoast",
+          "scene": "AsviCoast_Meet"
+        },
+        {
+          "scene": "AsviCoast_Idle"
+        }
+      ]
+    }
+  }
+}

@@ -454,6 +454,34 @@ madurai_site('LitHouse', *V_SAFE[:2], V_SAFE[2], V_SAFE[3], 800, 500, 300, 'temp
 madurai_board('LitHouse_Sign', V_SAFE[0], V_SAFE[1], V_SAFE[2], V_SAFE[3], 0, 380, 'Lit house (fictional)')
 madurai_npc('NPC_BalanSafe', 'BalanSafe', 'Clerk Balan', 'ajay', V_SAFE[0], V_SAFE[1], V_SAFE[2], V_SAFE[3], 0)
 
+# ---------------------------------------------------------------- Chapter 7 places (Kadalpuram, Kanyakumari)
+# Kadalpuram is FICTIONAL (the Story Bible's coastal harbour). It is built beside REAL road points of Content/World/kanyakumari_world.json,
+# each checked against the building footprints (0 blocked). The arrival is at the real Kanniyakumari bus stand road, Sunrise Point and the
+# sunset viewpoint are real-position landmarks. The school, net shed, boats and every person are fictional stand-ins. There is no sea or
+# terrain yet, so the "coast" is only suggested by the layout.
+KN_ARR = (-3332266.0, 2255226.0, 72.5, 350.0)
+madurai_board('Kan_Stand_Sign', KN_ARR[0], KN_ARR[1], KN_ARR[2], KN_ARR[3], 0, 300, 'Kanyakumari Bus Stand (stand-in)')
+KN_SCH = (-3330097.0, 2271917.0, -101.7, 350.0)
+madurai_site('HarbourSchool', *KN_SCH[:2], KN_SCH[2], KN_SCH[3], 1800, 1000, 450, 'shop4', 'teared')
+madurai_board('HarbourSchool_Sign', KN_SCH[0], KN_SCH[1], KN_SCH[2], KN_SCH[3], 0, 520, 'Harbour School (fictional)')
+madurai_npc('NPC_SisterClara', 'SisterClara', 'Sister Mary Clara', 'asvi', KN_SCH[0], KN_SCH[1], KN_SCH[2], KN_SCH[3], -500)
+KN_HAR = (-3325882.0, 2318768.0, -112.2, 350.0)
+madurai_site('NetShed', *KN_HAR[:2], KN_HAR[2], KN_HAR[3], 2000, 800, 450, 'shop4', 'teared')
+madurai_board('Harbour_Sign', KN_HAR[0], KN_HAR[1], KN_HAR[2], KN_HAR[3], 0, 520, 'Kadalpuram Harbour (fictional)')
+madurai_npc('NPC_Yesudas', 'Yesudas', 'Fisher leader Yesudas', 'ajay', KN_HAR[0], KN_HAR[1], KN_HAR[2], KN_HAR[3], -700)
+nellai_stake('HarbourLease', 'HarbourLease', 'LeaseExamine', 'Photo_Lease', 'Read the harbour lease', KN_HAR[0], KN_HAR[1], KN_HAR[2], KN_HAR[3], 700)
+for k_ in range(3):
+    bx = -1400 + k_ * 1400
+    rbox('Harbour_Boat_%d' % k_, KN_HAR[0], KN_HAR[1], KN_HAR[2], bx, bx + 900, -KN_HAR[3] / 2.0 - 450, -KN_HAR[3] / 2.0 - 250, 0, 120, 'wood')
+KN_SUNR = (-3318662.0, 2348474.0, 78.2, 350.0)
+madurai_board('Sunrise_Sign', KN_SUNR[0], KN_SUNR[1], KN_SUNR[2], KN_SUNR[3], 0, 300, 'Sunrise Point (real position)')
+madurai_npc('NPC_Varman', 'Varman', 'Rajendra Varman', 'ajay', KN_SUNR[0], KN_SUNR[1], KN_SUNR[2], KN_SUNR[3], 0)
+madurai_npc('NPC_Joseph', 'Joseph', 'Joseph Anthony', 'ajay', KN_SUNR[0], KN_SUNR[1], KN_SUNR[2], KN_SUNR[3], 900)
+KN_SUNS = (-3416814.0, 2152515.0, -105.0, 800.0)
+madurai_board('Sunset_Sign', KN_SUNS[0], KN_SUNS[1], KN_SUNS[2], KN_SUNS[3], 0, 300, 'Sunset Viewpoint (real position)')
+madurai_npc('NPC_AsviCoast', 'AsviCoast', 'ASVI', 'asvi', KN_SUNS[0], KN_SUNS[1], KN_SUNS[2], KN_SUNS[3], 0)
+madurai_npc('NPC_JosephSunset', 'JosephSunset', 'Joseph Anthony', 'ajay', KN_SUNS[0], KN_SUNS[1], KN_SUNS[2], KN_SUNS[3], 900)
+
 # ---------------------------------------------------------------- destination and mission pads
 # Ids starting "M_" are mission-only pads shown only while a mission step uses them.
 for dest_id, x, y, radius in (('TeaShop', A['teaRoad'][0], A['teaRoad'][1], 500.0),
@@ -473,7 +501,10 @@ for dest_id, x, y, radius in (('TeaShop', A['teaRoad'][0], A['teaRoad'][1], 500.
                               ('M_KalAud', K_AUD[0], K_AUD[1], 800.0), ('M_KalLawn', K_LAWN[0], K_LAWN[1], 800.0),
                               ('M_VeerArrival', V_ARR[0], V_ARR[1], 600.0), ('M_VeerWare', V_WARE[0], V_WARE[1], 800.0),
                               ('M_VeerYard', V_YARD[0], V_YARD[1], 800.0), ('M_VeerRoad', V_ROAD[0], V_ROAD[1], 400.0),
-                              ('M_VeerChaseSpawn', V_CHASE_SPAWN[0], V_CHASE_SPAWN[1], 300.0), ('M_VeerSafe', V_SAFE[0], V_SAFE[1], 700.0)):
+                              ('M_VeerChaseSpawn', V_CHASE_SPAWN[0], V_CHASE_SPAWN[1], 300.0), ('M_VeerSafe', V_SAFE[0], V_SAFE[1], 700.0),
+                              ('M_KanArrival', KN_ARR[0], KN_ARR[1], 600.0), ('M_KanSchool', KN_SCH[0], KN_SCH[1], 800.0),
+                              ('M_KanHarbour', KN_HAR[0], KN_HAR[1], 800.0), ('M_KanSunrise', KN_SUNR[0], KN_SUNR[1], 800.0),
+                              ('M_KanSunset', KN_SUNS[0], KN_SUNS[1], 800.0)):
     marker = eas.spawn_actor_from_class(unreal.TMDestinationMarker, unreal.Vector(x, y, 1))
     marker.set_actor_label('Destination_' + dest_id)
     marker.set_editor_property('destination_id', dest_id)

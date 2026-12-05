@@ -62,11 +62,10 @@
     {
       "id": "M6_05",
       "title": "The Betrayal",
-      "next": "",
+      "next": "M7_01",
       "reward": 300,
       "saveSlot": 0,
       "completeFlag": "Chapter6_Complete",
-      "endObjective": "Chapter 6 is complete. Chapter 7 (Kadalpuram, Kanyakumari) is not built yet - explore the cities or hang out with ASVI.",
       "steps": [
         { "text": "Talk to Clerk Balan in the lit house (E)", "flag": "Talked_BalanSafe", "target": "BalanSafe", "targetName": "Clerk Balan" },
         { "text": "Decide what to do about Balan", "flag": "Choice_Betrayal", "choice": {
