@@ -24,6 +24,18 @@ The owner wants Madurai, Sivaganga, Tirunelveli, Tenkasi, Virudhunagar, Kalasali
 - Google Open Buildings: all eight places lie in one tile (`3b1`, 1.59 GB). One more streaming pass cuts all seven windows into `D:/projects/ThenMann/data/google_buildings/3b1_cities` (outside the repo).
 - Coordinates used (OpenStreetMap geocoder / landmarks): Madurai 9.9195 N 78.1188 E (Meenakshi temple), Sivaganga 9.8487 78.4870, Tirunelveli 8.7312 77.7083 (junction), Virudhunagar 9.5822 77.9537, Krishnankoil 9.5668 77.6896 (the university campus is searched by name in the map data), Thoothukudi 8.7642 78.1348, Kanyakumari 8.0793 77.5499.
 
+### Downloaded results (satellite-detected outlines per window, before any filtering)
+| City | outlines | raw JSON |
+|---|---|---|
+| Madurai | 354,524 | 52.9 MB |
+| Tirunelveli | 168,304 | 25.0 MB |
+| Thoothukudi | 99,095 | 14.6 MB |
+| Virudhunagar | 57,647 | 8.4 MB |
+| Sivaganga | 29,366 | 4.3 MB |
+| Kanyakumari | 28,713 | 4.1 MB |
+| Kalasalingam | 24,539 | 3.5 MB |
+Total about 762,000 outlines (Tenkasi has 36,000). **Consequence:** the JSON format used for Tenkasi (2.7 MB) cannot carry Madurai or Tirunelveli (tens of MB to parse at start-up). Each city needs a compact binary file (integer coordinates, outlines grouped per 300 m square, loaded square by square from disk while playing) instead of one JSON read at start. 35 malformed rows in the 16.3 million were skipped.
+
 ## Work to do (in this order; none of it is built yet)
 1. **Per-city data files**: generalise `tools/process_osm.py` so each city produces its own world file (roads, water, land, filtered building outlines) in its own local frame. Tenkasi keeps its rotated frame.
 2. **World composer**: place each city's local frame at a scaled position, with real bearings. Generate the shortened highways between them (smooth route curves, 8-12 m wide, lane markings, road signs with city names).
