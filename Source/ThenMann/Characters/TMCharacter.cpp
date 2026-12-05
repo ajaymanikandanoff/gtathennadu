@@ -10,6 +10,7 @@
 #include "EngineUtils.h"
 #include "Vehicles/TMVehicle.h"
 #include "Interaction/TMInteractable.h"
+#include "Missions/TMMissionSubsystem.h"
 #include "Components/CapsuleComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
@@ -191,22 +192,39 @@ ATMCharacter* ATMCharacter::FindCompanion() const
 	return Best;
 }
 
+ATMCharacter* ATMCharacter::FindTalker() const
+{
+	const UWorld* World = GetWorld();
+	if (!World) { return nullptr; }
+	ATMCharacter* Best = nullptr;
+	float BestDist = 220.f;   // cm, centre to centre
+	for (TActorIterator<ATMCharacter> It(World); It; ++It)
+	{
+		if (*It == this || !It->IsTalkNpc()) { continue; }
+		const float D = (It->GetActorLocation() - GetActorLocation()).Size2D();
+		if (D < BestDist) { BestDist = D; Best = *It; }
+	}
+	return Best;
+}
+
 namespace
 {
-	enum class EUseTarget : uint8 { None, Interactable, Vehicle, Companion };
+	enum class EUseTarget : uint8 { None, Interactable, Vehicle, Companion, Talker };
 
-	/** Picks the nearest of: something to use, a car to get in, a companion to talk to. */
-	EUseTarget ChooseTarget(const ATMCharacter* Me, ATMInteractable*& OutI, ATMVehicle*& OutV, ATMCharacter*& OutC)
+	/** Picks the nearest of: something to use, a car to get in, a companion to talk to, a story NPC to talk to. */
+	EUseTarget ChooseTarget(const ATMCharacter* Me, ATMInteractable*& OutI, ATMVehicle*& OutV, ATMCharacter*& OutC, ATMCharacter*& OutT)
 	{
 		OutI = Me->FindInteractable();
 		OutV = Me->FindVehicle();
 		OutC = Me->FindCompanion();
+		OutT = Me->FindTalker();
 		const FVector P = Me->GetActorLocation();
 		float BestDist = TNumericLimits<float>::Max();
 		EUseTarget Best = EUseTarget::None;
 		if (OutI) { const float D = (OutI->GetActorLocation() - P).Size2D(); if (D < BestDist) { BestDist = D; Best = EUseTarget::Interactable; } }
 		if (OutV) { const float D = DistanceToVehicle(OutV, P); if (D < BestDist) { BestDist = D; Best = EUseTarget::Vehicle; } }
 		if (OutC) { const float D = (OutC->GetActorLocation() - P).Size2D(); if (D < BestDist) { BestDist = D; Best = EUseTarget::Companion; } }
+		if (OutT) { const float D = (OutT->GetActorLocation() - P).Size2D(); if (D < BestDist) { BestDist = D; Best = EUseTarget::Talker; } }
 		return Best;
 	}
 }
@@ -214,12 +232,13 @@ namespace
 FText ATMCharacter::GetInteractionPrompt() const
 {
 	if (LockedInteractable) { return LockedInteractable->GetPrompt(); }
-	ATMInteractable* I; ATMVehicle* V; ATMCharacter* C;
-	switch (ChooseTarget(this, I, V, C))
+	ATMInteractable* I; ATMVehicle* V; ATMCharacter* C; ATMCharacter* T;
+	switch (ChooseTarget(this, I, V, C, T))
 	{
 	case EUseTarget::Interactable: return I->GetPrompt();
 	case EUseTarget::Vehicle: return V->GetPrompt();
 	case EUseTarget::Companion: return FText::Format(NSLOCTEXT("TMHangout", "HangOut", "Hang out with {0}"), C->GetCharacterDisplayName());
+	case EUseTarget::Talker: return FText::Format(NSLOCTEXT("TMMission", "TalkTo", "Talk to {0}"), T->NpcName);
 	default: return FText::GetEmpty();
 	}
 }
@@ -230,11 +249,14 @@ bool ATMCharacter::TryInteract()
 	{
 		return LockedInteractable->Interact(this);
 	}
-	ATMInteractable* I; ATMVehicle* V; ATMCharacter* C;
-	switch (ChooseTarget(this, I, V, C))
+	ATMInteractable* I; ATMVehicle* V; ATMCharacter* C; ATMCharacter* T;
+	switch (ChooseTarget(this, I, V, C, T))
 	{
 	case EUseTarget::Interactable: return I->Interact(this);
 	case EUseTarget::Vehicle: return V->EnterVehicle(this);
+	case EUseTarget::Talker:
+		if (UWorld* W = GetWorld()) { if (UTMMissionSubsystem* M = W->GetSubsystem<UTMMissionSubsystem>()) { return M->TalkTo(T->NpcId); } }
+		return false;
 	case EUseTarget::Companion:
 		if (ATMPlayerController* PC = Cast<ATMPlayerController>(GetController())) { return PC->OpenHangoutMenu(C) != nullptr; }
 		return false;

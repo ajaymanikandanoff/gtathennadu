@@ -28,6 +28,7 @@ COLORS = {
     'shop0': (0.80, 0.70, 0.45), 'shop1': (0.55, 0.75, 0.80), 'shop2': (0.85, 0.55, 0.55),
     'shop3': (0.60, 0.80, 0.50), 'shop4': (0.85, 0.80, 0.55), 'shop5': (0.75, 0.60, 0.80),
     'awn0': (0.8, 0.1, 0.1), 'awn1': (0.1, 0.4, 0.8), 'awn2': (0.9, 0.7, 0.1), 'awn3': (0.1, 0.6, 0.3),
+    'field': (0.22, 0.17, 0.08), 'crop': (0.18, 0.48, 0.10), 'dirt': (0.35, 0.25, 0.12),
     'house0': (0.85, 0.80, 0.70), 'house1': (0.75, 0.85, 0.80), 'house2': (0.90, 0.75, 0.70),
 }
 
@@ -192,8 +193,18 @@ cb('Falls_Rocks', -548, -540, -62, -30, 0, 8.0, 'rock')
 cb('Ridge_North', -700, 400, 300, 340, 0, 55.0, 'rock')
 cb('Ridge_North2', -700, 400, 340, 380, 0, 90.0, 'rock')
 
+# ------------------------------------------------------------------ Thaluk Mama's field (south of the east end of Main Road; Chapter 1)
+cb('Field_Soil', 280, 380, -150, -56, 0.01, 0.03, 'field')
+for i in range(15):          # crop rows run north-south, leaving a 12 m corridor (x 324..336) down the middle
+    cb('Crop_W_%02d' % i, 283 + i * 2.8, 283.8 + i * 2.8, -148, -60, 0, 0.6, 'crop')
+    cb('Crop_E_%02d' % i, 338 + i * 2.8, 338.8 + i * 2.8, -148, -60, 0, 0.6, 'crop')
+cb('Field_Track', 328, 332, -56, -150, 0.03, 0.045, 'dirt')
+cb('Field_Sign', 334, 336, -55, -54.6, 0, 2.5, 'wood')   # beside the track, not on it
+cb('MamaHut_Walls', 340, 352, -142, -132, 0, 2.8, 'shop4')
+cb('MamaHut_Roof', 339, 353, -143, -131, 2.8, 3.1, 'teared')
+
 # ------------------------------------------------------------------ palms (deterministic scatter, away from roads and buildings)
-EXCLUDE = [(-540, 410, -56, -24), (-66, 46, -40, 14), (-62, 22, -95, -50), (36, 105, -155, -50), (105, 235, -66, -26),
+EXCLUDE = [(276, 384, -152, -52),(-540, 410, -56, -24), (-66, 46, -40, 14), (-62, 22, -95, -50), (36, 105, -155, -50), (105, 235, -66, -26),
            (-270, -170, -40, -12), (-135, -75, -40, -12), (-12, 45, -38, 14), (-10, 20, -12, 14)]
 prng = random.Random(5)
 placed = 0
@@ -243,6 +254,9 @@ town_walk('market street east (north pavement, 190 m)', [(4000, -4150, F0), (230
 town_walk('market street east (road centre to the east end)', [(600, -4600, F0), (39000, -4600, F0)])
 town_walk('main road west to Courtallam waterfall pool (520 m)', [(600, -4600, F0), (-30000, -4600, F0), (-52000, -4600, F0)])
 town_walk('Courtallam pool shore', [(-52000, -4600, F0), (-52500, -4600, F0)])
+town_walk('road -> field track -> survey stake spot', [(33000, -4600, F0), (33000, -6200, F0), (33000, -9500, F0), (33000, -9700, F0)])
+town_walk('field corridor -> where Mama stands', [(33000, -9500, F0), (33500, -9500, F0), (33500, -9650, F0)])
+town_blocked('crop rows block (west block)', (32000, -8000, F0), (30000, -8000, F0))
 town_blocked('tea shop back wall blocks', (2950, -3000, F0), (2950, -2600, F0))
 town_blocked('temple south wall blocks', (7000, -14000, F0), (7000, -15500, F0))
 town_blocked('waterfall rocks block', (-53500, -4600, F0), (-55500, -4600, F0))

@@ -12,6 +12,9 @@ class THENMANN_API ATMGameMode : public AGameModeBase
 public:
 	ATMGameMode();
 
+	/** Normal play starts in AJAY's room (PlayerStart tagged "ChapterStart"); test and tour runs keep the gate start. */
+	virtual AActor* ChoosePlayerStart_Implementation(AController* Player) override;
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -35,6 +38,13 @@ private:
 	void VehicleDiagnosticsFor(class ATMVehicle* Car, const TCHAR* When);
 	FTimerHandle VehicleTimer;
 	UPROPERTY(Transient) TObjectPtr<class ATMVehicle> TestCar;
+	/** Plays Chapter 1 (M1_01..M1_05) through the real systems; starts after the phone test. Phase B runs after the ride. */
+	void RunMissionSelfTest();
+	void RunMissionPhaseB();
+	void MissionCheck(bool bCond, const char* What);
+	FTimerHandle MissionTimer;
+	bool bMissionOk = true;
+
 	/** Phone apps, both phone styles, call-ASVI link; starts after the hangout test. */
 	void RunPhoneSelfTest();
 	void PhoneCheck(bool bCond, const char* What);

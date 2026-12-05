@@ -1,0 +1,128 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Subsystems/WorldSubsystem.h"
+#include "TMMissionSubsystem.generated.h"
+
+/** One spoken line (speaker label, Tamil text, English subtitle). */
+struct FTMMissionLine
+{
+	FString Speaker;
+	FText Tamil;
+	FText English;
+};
+
+/** A short scripted exchange. Plays its lines as subtitles, then sets a flag and/or shows a notice. */
+struct FTMScene
+{
+	TArray<FTMMissionLine> Lines;
+	FName SetFlag;
+	FString Notice;
+};
+
+/** One objective. It completes when its story flag is set or when the player reaches its marker. */
+struct FTMMissionStep
+{
+	FText Text;               // objective shown on the HUD
+	FText TargetName;         // waypoint label
+	FName Flag;               // complete when this story flag is set...
+	FName ReachMarker;        // ...or when the player reaches this destination marker (ids starting "M_" are only shown while active)
+	float Radius = 0.f;       // 0 = use the marker's own radius
+	bool bVehicle = false;    // the player must arrive in a car (and be slow)
+	FName Target;             // where the waypoint points: marker id, NPC id, actor tag or "Asvi" (defaults to ReachMarker)
+	FName SceneId;            // scene played when the step completes
+	FName SetFlag;            // flag set when the step completes
+	FString Notice;           // short hint shown when the step begins
+};
+
+struct FTMMissionDef
+{
+	FName Id;
+	FText Title;
+	FName Next;               // mission started when this one completes
+	int32 Reward = 0;         // money
+	bool bSharedWithAsvi = false;
+	int32 SaveSlot = -1;      // autosave slot used on completion (-1 = none)
+	FName CompleteFlag;
+	FString StartMessageText; // phone message from ASVI when the mission starts (optional)
+	FString EndObjective;     // objective text if no mission follows
+	TArray<FTMMissionStep> Steps;
+};
+
+struct FTMTalkOption
+{
+	FName RequiresMission;    // only while this mission is Active
+	FName UnlessFlag;         // skipped once this flag is set
+	FName SceneId;
+};
+
+struct FTMNpcDef
+{
+	FText Name;
+	TArray<FTMTalkOption> Talks;
+};
+
+/**
+ * Chapter 1 missions. Data lives in Content/Missions/chapter1.json (missions and steps) and
+ * Content/Dialogue/chapter1.json (scenes and NPC conversations). Progress is saved in the game state
+ * (mission states, story flags, and a "Step_<id>" score for the current step).
+ * The subsystem checks the active mission every 0.25 s, sets the HUD objective and waypoint, plays scenes and rewards.
+ */
+UCLASS()
+class THENMANN_API UTMMissionSubsystem : public UWorldSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
+
+	UFUNCTION(BlueprintCallable, Category = "Missions") bool StartMission(FName MissionId);
+	UFUNCTION(BlueprintPure, Category = "Missions") FName GetActiveMissionId() const;
+	UFUNCTION(BlueprintPure, Category = "Missions") int32 GetStepIndex(FName MissionId) const;
+	UFUNCTION(BlueprintPure, Category = "Missions") FText GetMissionTitle(FName MissionId) const;
+	UFUNCTION(BlueprintPure, Category = "Missions") FText GetCurrentStepText() const;
+	UFUNCTION(BlueprintPure, Category = "Missions") bool IsMissionCompleted(FName MissionId) const;
+	UFUNCTION(BlueprintPure, Category = "Missions") int32 GetMissionCount() const { return Missions.Num(); }
+	UFUNCTION(BlueprintPure, Category = "Missions") int32 GetStepCount(FName MissionId) const;
+	UFUNCTION(BlueprintPure, Category = "Missions") bool WasLoaded() const { return bLoaded; }
+
+	/** Talks to a story NPC: plays the first conversation whose conditions hold. False if nothing to say. */
+	UFUNCTION(BlueprintCallable, Category = "Missions") bool TalkTo(FName NpcId);
+	/** Plays a named scene (subtitles line by line). False if unknown or one is already playing. */
+	UFUNCTION(BlueprintCallable, Category = "Missions") bool PlayScene(FName SceneId);
+	UFUNCTION(BlueprintPure, Category = "Missions") bool IsScenePlaying() const { return bScenePlaying; }
+	/** Finishes the current scene at once (sets its flag). Used by tests and to skip dialogue. */
+	UFUNCTION(BlueprintCallable, Category = "Missions") void SkipScene();
+
+	/** One evaluation pass (also runs on a 0.25 s timer). */
+	UFUNCTION(BlueprintCallable, Category = "Missions") void Evaluate();
+
+	/** Resolves a waypoint target id to a world location. */
+	bool ResolveTarget(FName TargetId, FVector& OutLocation) const;
+
+private:
+	void LoadData();
+	const FTMMissionDef* FindMission(FName Id) const;
+	const FTMMissionDef* ActiveDef() const;
+	void BeginStep(const FTMMissionDef& M, const FTMMissionStep& S);
+	void FinishStep(const FTMMissionDef& M, const FTMMissionStep& S, int32 Index);
+	void CompleteMission(const FTMMissionDef& M);
+	bool ReachedMarker(const FTMMissionStep& S) const;
+	void UpdateMissionMarkers(FName ActiveMarker) const;
+	void ShowNotice(const FString& Text, float Seconds = 4.f) const;
+	void ShowSceneLine();
+	void EndScene();
+
+	TArray<FTMMissionDef> Missions;
+	TMap<FName, FTMScene> Scenes;
+	TMap<FName, FTMNpcDef> Npcs;
+	bool bLoaded = false;
+
+	FTimerHandle EvalTimer;
+	FString BegunKey;
+
+	FName PlayingScene;
+	int32 SceneLine = 0;
+	bool bScenePlaying = false;
+	FTimerHandle SceneTimer;
+};

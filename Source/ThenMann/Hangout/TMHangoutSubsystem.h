@@ -24,6 +24,8 @@ struct FTMHangoutDestination
 	UPROPERTY(BlueprintReadWrite) FText Name;
 	UPROPERTY(BlueprintReadWrite) bool bLocked = false;
 	UPROPERTY(BlueprintReadWrite) FText LockedReason;
+	/** If set, the destination is listed and usable only while this mission (e.g. "M1_03") is Active. */
+	UPROPERTY(BlueprintReadWrite) FName RequiresMission;
 	FTMHangoutLine Arrival;   // spoken on arrival
 };
 

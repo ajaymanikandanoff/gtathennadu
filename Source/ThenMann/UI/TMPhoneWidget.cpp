@@ -26,6 +26,7 @@
 #include "Hangout/TMDestinationMarker.h"
 #include "Hangout/TMHangoutSubsystem.h"
 #include "ImageUtils.h"
+#include "Interaction/TMInteractables.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/Paths.h"
 #include "SaveSystem/TMGameStateSubsystem.h"
@@ -452,7 +453,10 @@ void UTMPhoneWidget::RefreshScreen(ETMPhoneScreen S)
 	RefreshHomeBadges();
 	switch (S)
 	{
-	case ETMPhoneScreen::Messages: RebuildMessages(); break;
+	case ETMPhoneScreen::Messages:
+		RebuildMessages();
+		if (UTMGameStateSubsystem* S = PhoneStateOf(this)) { if (PhoneOwner == ETMCharacterId::Ajay) { S->SetStoryFlag(TEXT("Phone_MessagesRead")); } }   // Chapter 1 tutorial step
+		break;
 	case ETMPhoneScreen::Notifications: RebuildNotifications(); break;
 	case ETMPhoneScreen::Calendar: RebuildCalendar(); break;
 	case ETMPhoneScreen::Gallery: RebuildGallery(); break;
@@ -642,6 +646,14 @@ FString UTMPhoneWidget::TakePhoto()
 	const FString Path = Dir / FString::Printf(TEXT("Photo_%03d.png"), State->CurrentSave->PhotoFiles.Num() + 1);
 	FScreenshotRequest::RequestScreenshot(Path, /*bShowUI*/ false, /*bAddFilenameSuffix*/ false);
 	State->AddPhoto(Path);
+	// A photo taken near the survey stake counts as a photo of it (Chapter 1, "The Stake").
+	if (const APawn* Pawn = GetOwningPlayerPawn())
+	{
+		for (TActorIterator<ATMSurveyStake> It(GetWorld()); It; ++It)
+		{
+			if (FVector::Dist(It->GetActorLocation(), Pawn->GetActorLocation()) <= It->PhotoRange) { State->SetStoryFlag(TEXT("Photo_Stake")); break; }
+		}
+	}
 	if (CameraStatusBlock) { CameraStatusBlock->SetText(FText::FromString(FString::Printf(TEXT("Photo saved (%d total)."), State->CurrentSave->PhotoFiles.Num()))); }
 	return Path;
 }

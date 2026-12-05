@@ -18,6 +18,15 @@
       "arrivalEnglish": "I really like this place."
     },
     {
+      "id": "MamaField",
+      "name": "Thaluk Mama's field",
+      "locked": false,
+      "lockedReason": "",
+      "requiresMission": "M1_03",
+      "arrivalTamil": "இங்க என்ன நடக்குது? மாமா பதட்டமா இருக்காரு.",
+      "arrivalEnglish": "What's going on here? Mama looks worried."
+    },
+    {
       "id": "SwapnPoint",
       "name": "Swapn Point",
       "locked": true,

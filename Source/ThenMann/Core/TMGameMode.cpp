@@ -6,6 +6,8 @@
 #include "UnrealClient.h"
 #include "Interaction/TMInteractables.h"
 #include "Core/TMPlayerController.h"
+#include "GameFramework/PlayerStart.h"
+#include "Missions/TMMissionSubsystem.h"
 #include "Hangout/TMDestinationMarker.h"
 #include "Hangout/TMHangoutSubsystem.h"
 #include "UI/TMHangoutWidget.h"
@@ -31,6 +33,17 @@ ATMGameMode::ATMGameMode()
 	PlayerControllerClass = ATMPlayerController::StaticClass();
 }
 
+AActor* ATMGameMode::ChoosePlayerStart_Implementation(AController* Player)
+{
+	const bool bAutomation = FParse::Param(FCommandLine::Get(), TEXT("TMSelfTest")) || FParse::Param(FCommandLine::Get(), TEXT("TMTour"));
+	// Normal play: the tagged start in AJAY's room. Tests and tours: the other start (the gate), never the room.
+	for (TActorIterator<APlayerStart> It(GetWorld()); It; ++It)
+	{
+		if (It->ActorHasTag(TEXT("ChapterStart")) != bAutomation) { return *It; }
+	}
+	return Super::ChoosePlayerStart_Implementation(Player);
+}
+
 void ATMGameMode::BeginPlay()
 {
 	Super::BeginPlay();
@@ -44,6 +57,18 @@ void ATMGameMode::BeginPlay()
 		}
 		FTimerHandle Handle;
 		GetWorldTimerManager().SetTimer(Handle, this, &ATMGameMode::RunInteractionSelfTest, 1.0f, false);
+	}
+
+	// `-TMStartShot`: a normal start (AJAY's room, Chapter 1 begins), one screenshot with the HUD, then exit.
+	if (FParse::Param(FCommandLine::Get(), TEXT("TMStartShot")))
+	{
+		IFileManager::Get().MakeDirectory(*(FPaths::ProjectSavedDir() / TEXT("Tour")), true);
+		FTimerHandle Shot, Quit;
+		GetWorldTimerManager().SetTimer(Shot, FTimerDelegate::CreateLambda([]()
+		{
+			FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir() / TEXT("Tour") / TEXT("00_chapter1_start.png"), /*bShowUI*/ true, false);
+		}), 12.f, false);
+		GetWorldTimerManager().SetTimer(Quit, FTimerDelegate::CreateLambda([]() { FPlatformMisc::RequestExit(false); }), 15.f, false);
 	}
 
 	if (FParse::Param(FCommandLine::Get(), TEXT("TMTour")))
@@ -93,6 +118,12 @@ namespace
 		{ FVector(-2550, -5300, 92), -90.f, -4.f, TEXT("30_town_bus_stand"), 1.0f },
 		{ FVector(9000, -4600, 92),  0.f, -3.f, TEXT("31_town_market_street"), 1.0f },
 		{ FVector(-48000, -4600, 92), 180.f, 12.f, TEXT("32_town_courtallam_falls"), 1.0f },
+		// Chapter 1 people and clue (these stops start missions so the objective and waypoint show)
+		{ FVector(2960, -3990, 92),  125.f, -4.f, TEXT("33_ch1_talk_rahmath"), 2.0f },
+		{ FVector(3290, -4000, 92),  -55.f, -4.f, TEXT("34_ch1_talk_sheru"), 2.0f },
+		{ FVector(33000, -5900, 92), -90.f, -4.f, TEXT("35_ch1_field_track"), 2.0f },
+		{ FVector(33440, -9640, 92),  80.f, -4.f, TEXT("36_ch1_talk_mama"), 2.0f },
+		{ FVector(33000, -9850, 92), -90.f, -4.f, TEXT("37_ch1_survey_stake"), 2.0f },
 	};
 }
 
@@ -143,6 +174,19 @@ void ATMGameMode::TourStep()
 			else if (FCString::Strstr(Stop.Name, TEXT("camera"))) { Phone->OpenScreen(ETMPhoneScreen::Camera); Phone->TakePhoto(); }
 			else if (FCString::Strstr(Stop.Name, TEXT("gallery"))) { Phone->OpenScreen(ETMPhoneScreen::Gallery); }
 			else if (FCString::Strstr(Stop.Name, TEXT("map"))) { Phone->OpenScreen(ETMPhoneScreen::Map); Phone->SetWaypointTo(0); }
+		}
+	}
+	// Chapter 1 stops: start the right mission (and set the earlier flags) so the HUD objective and waypoint are real.
+	if (FCString::Strstr(Stop.Name, TEXT("_ch1_")))
+	{
+		UTMGameStateSubsystem* St = GetGameInstance()->GetSubsystem<UTMGameStateSubsystem>();
+		UTMMissionSubsystem* Mis = GetWorld()->GetSubsystem<UTMMissionSubsystem>();
+		if (St && Mis)
+		{
+			if (FCString::Strstr(Stop.Name, TEXT("talk_rahmath"))) { St->NewGame(); Mis->StartMission(TEXT("M1_02")); }
+			else if (FCString::Strstr(Stop.Name, TEXT("talk_sheru"))) { St->SetStoryFlag(TEXT("Talked_Rahmath")); }
+			else if (FCString::Strstr(Stop.Name, TEXT("field_track"))) { St->NewGame(); Mis->StartMission(TEXT("M1_04")); }
+			else if (FCString::Strstr(Stop.Name, TEXT("survey_stake"))) { St->SetStoryFlag(TEXT("Talked_Mama")); }
 		}
 	}
 	if (FCString::Strstr(Stop.Name, TEXT("wardrobe")))
@@ -880,4 +924,182 @@ void ATMGameMode::RunPhoneSelfTest()
 	}
 	State->NewGame();
 	UE_LOG(LogTemp, Display, TEXT("TM PHONE RESULT: %s"), bPhoneOk ? TEXT("PASS") : TEXT("FAIL"));
+	GetWorldTimerManager().SetTimer(MissionTimer, this, &ATMGameMode::RunMissionSelfTest, 1.5f, false);
+}
+
+// ======================================================================== mission test (Chapter 1)
+void ATMGameMode::MissionCheck(bool bCond, const char* What)
+{
+	UE_LOG(LogTemp, Display, TEXT("TM MISSION %s: %s"), bCond ? TEXT("ok  ") : TEXT("FAIL"), UTF8_TO_TCHAR(What));
+	bMissionOk &= bCond;
+}
+
+namespace
+{
+	void PlacePlayer(ATMCharacter* P, const FVector& L, float Yaw)
+	{
+		P->SetActorLocationAndRotation(L, FRotator(0.f, Yaw, 0.f), false, nullptr, ETeleportType::ResetPhysics);
+		if (AController* C = P->GetController()) { C->SetControlRotation(FRotator(0.f, Yaw, 0.f)); }
+	}
+}
+
+void ATMGameMode::RunMissionSelfTest()
+{
+	UWorld* World = GetWorld();
+	ATMCharacter* Player = Cast<ATMCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
+	ATMPlayerController* PC = Cast<ATMPlayerController>(UGameplayStatics::GetPlayerController(this, 0));
+	UTMGameStateSubsystem* State = GetGameInstance()->GetSubsystem<UTMGameStateSubsystem>();
+	UTMMissionSubsystem* Mis = World->GetSubsystem<UTMMissionSubsystem>();
+	UTMHangoutSubsystem* Hang = World->GetSubsystem<UTMHangoutSubsystem>();
+	MissionCheck(Player && PC && State && Mis && Hang, "player, controller, game state, mission and hangout systems exist");
+	if (!Player || !PC || !State || !Mis || !Hang) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
+	UTMHudWidget* Hud = PC->GetHudWidget();
+	auto Pump = [Mis]() { Mis->Evaluate(); Mis->Evaluate(); };   // first pass begins a step, second completes it
+
+	MissionCheck(Mis->WasLoaded() && Mis->GetMissionCount() == 5, "chapter 1 data loaded: 5 missions");
+	MissionCheck(Mis->GetStepCount(TEXT("M1_01")) == 3 && Mis->GetStepCount(TEXT("M1_02")) == 3 && Mis->GetStepCount(TEXT("M1_03")) == 2
+		&& Mis->GetStepCount(TEXT("M1_04")) == 3 && Mis->GetStepCount(TEXT("M1_05")) == 1, "step counts 3,3,2,3,1");
+	MissionCheck(Mis->GetMissionTitle(TEXT("M1_01")).ToString() == TEXT("Oru Nalla Kaalai") && Mis->GetMissionTitle(TEXT("M1_05")).ToString() == TEXT("Garage Day"), "mission titles");
+
+	State->NewGame();
+	MissionCheck(Mis->GetActiveMissionId().IsNone(), "no mission is active on a fresh game");
+	MissionCheck(Mis->TalkTo(TEXT("Rahmath")), "without a mission an NPC still has her idle line");
+	Mis->SkipScene();
+	MissionCheck(!State->HasStoryFlag(TEXT("Talked_Rahmath")), "the idle line does not set the mission flag");
+	MissionCheck(!Mis->TalkTo(TEXT("Nobody")), "an unknown NPC has nothing to say");
+
+	// ---------- M1_01 Oru Nalla Kaalai
+	MissionCheck(Mis->StartMission(TEXT("M1_01")) && Mis->GetActiveMissionId() == TEXT("M1_01"), "M1_01 starts and is the active mission");
+	Pump();
+	MissionCheck(Mis->GetCurrentStepText().ToString().StartsWith(TEXT("Open your phone")) && State->CurrentSave->CurrentObjective.EqualTo(Mis->GetCurrentStepText()), "step 1 sets the HUD objective: open your phone");
+	if (Hud) { Hud->Refresh(); MissionCheck(Hud->IsNotificationVisible() && Hud->GetNotificationText().ToString().Contains(TEXT("Press P")), "a hint is shown for the first step"); }
+	MissionCheck(Mis->GetStepIndex(TEXT("M1_01")) == 0, "the step does not complete by itself");
+	UTMPhoneWidget* P = PC->OpenPhone(ETMCharacterId::Ajay);
+	P->OpenScreen(ETMPhoneScreen::Messages);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M1_01")) == 1, "reading messages on the phone completes step 1");
+	P->ClosePhone();
+	MissionCheck(State->bHasWaypoint && State->WaypointName.ToString() == TEXT("Your wardrobe"), "step 2 puts a waypoint on AJAY's wardrobe");
+	State->StepClothing(ETMCharacterId::Ajay, TEXT("Top"), 1);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M1_01")) == 2 && State->bHasWaypoint && State->WaypointName.ToString() == TEXT("ASVI"), "changing clothes completes step 2; waypoint moves to ASVI");
+	bool bPadShown = false, bPadHiddenElsewhere = true;
+	for (TActorIterator<ATMDestinationMarker> It(World); It; ++It) { if (It->DestinationId == TEXT("M_AsviMeet")) { bPadShown = !It->IsHidden(); } if (It->DestinationId == TEXT("M_GarageParking")) { bPadHiddenElsewhere = It->IsHidden(); } }
+	MissionCheck(bPadShown && bPadHiddenElsewhere, "only the pad for the current step is visible (ASVI's pad yes, garage pad no)");
+	PlacePlayer(Player, FVector(600.f, 330.f, 95.f), 90.f);
+	Pump();
+	MissionCheck(Mis->IsScenePlaying() && Hud && Hud->IsSubtitleVisible() && Hud->GetSubtitleSpeaker().ToString() == TEXT("ASVI") && !Hud->GetSubtitleTamil().IsEmpty(), "meeting ASVI plays her morning scene (Tamil + English)");
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M1_01")) && State->CurrentSave->Money == 550 && Mis->GetActiveMissionId() == TEXT("M1_02"), "M1_01 complete: Rs. 50 reward, M1_02 starts");
+	Mis->SkipScene();
+
+	// ---------- M1_02 Tea Time
+	Pump();
+	MissionCheck(Mis->GetCurrentStepText().ToString().StartsWith(TEXT("Walk to the Tea Shop")) && State->WaypointName.ToString() == TEXT("Tea Shop"), "M1_02 sends you to the Tea Shop with a waypoint");
+	// The hangout test left the car at the Tea Shop; in the story it is in the garage, so put it back (a car next to an NPC wins the "nearest target" choice).
+	if (HangoutCar) { HangoutCar->SetActorTransform(FTransform(FRotator(0.f, -90.f, 0.f), FVector(-250.f, 260.f, 40.f)), false, nullptr, ETeleportType::TeleportPhysics); }
+	PlacePlayer(Player, FVector(2600.f, -4300.f, 95.f), 90.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M1_02")) == 1, "reaching the Tea Shop completes step 1");
+	PlacePlayer(Player, FVector(2880.f, -3990.f, 95.f), 90.f);
+	ATMCharacter* Talker = Player->FindTalker();
+	MissionCheck(Talker && Talker->NpcId == TEXT("Rahmath") && Player->GetInteractionPrompt().ToString() == TEXT("Talk to Rahmath Begum"), "Rahmath Begum is found and the prompt reads 'Talk to Rahmath Begum'");
+	MissionCheck(Player->TryInteract() && Mis->IsScenePlaying() && Hud && Hud->GetSubtitleSpeaker().ToString() == TEXT("Rahmath Begum"), "talking to her plays the tea scene");
+	Mis->SkipScene();
+	MissionCheck(State->HasStoryFlag(TEXT("Talked_Rahmath")), "the scene sets Talked_Rahmath");
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M1_02")) == 2, "step 2 (talk to Rahmath) complete");
+	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Is the tea good")), "talking again gives her idle line, not the scene again");
+	Mis->SkipScene();
+	PlacePlayer(Player, FVector(3350.f, -4000.f, 95.f), 90.f);
+	UE_LOG(LogTemp, Display, TEXT("TM MISSION debug: at Sheru, prompt='%s' talker=%s interactable=%s vehicle=%s companion=%s"), *Player->GetInteractionPrompt().ToString(),
+		Player->FindTalker() ? *Player->FindTalker()->NpcId.ToString() : TEXT("none"), Player->FindInteractable() ? *Player->FindInteractable()->GetName() : TEXT("none"),
+		Player->FindVehicle() ? *Player->FindVehicle()->GetName() : TEXT("none"), Player->FindCompanion() ? *Player->FindCompanion()->GetName() : TEXT("none"));
+	MissionCheck(Player->FindTalker() && Player->FindTalker()->NpcId == TEXT("Sheru") && Player->TryInteract(), "Sheru Bhai can be talked to");
+	Mis->SkipScene();
+	Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M1_02")) && State->CurrentSave->Money == 650 && Mis->GetActiveMissionId() == TEXT("M1_03"), "M1_02 complete: Rs. 100 reward, M1_03 starts");
+	MissionCheck(State->CurrentSave->Messages.Last().Text.ToString().Contains(TEXT("Mama needs us")), "M1_03 sends ASVI's text message");
+
+	// ---------- M1_03 Oru Ride (start the ride; the car is teleported onto the field pad, phase B checks the arrival)
+	MissionCheck(Hang->GetDestinations().Num() == 4, "the hangout menu now lists Thaluk Mama's field (4 destinations)");
+	Pump();
+	MissionCheck(State->WaypointName.ToString() == TEXT("ASVI"), "step 1 points at ASVI");
+	for (TActorIterator<ATMCharacter> It(World); It; ++It) { if (*It != Player && It->CharacterId == ETMCharacterId::Asvi) { HangoutAsvi = *It; } }
+	MissionCheck(HangoutAsvi && HangoutCar, "ASVI and the car are available for the ride");
+	if (!HangoutAsvi || !HangoutCar) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
+	HangoutAsvi->SetActorLocationAndRotation(FVector(680.f, 350.f, 92.f), FRotator(0.f, -90.f, 0.f), false, nullptr, ETeleportType::ResetPhysics);
+	HangoutAsvi->SetActorHiddenInGame(false);
+	HangoutCar->SetActorTransform(FTransform(FRotator(0.f, -90.f, 0.f), FVector(-250.f, 260.f, 40.f)), false, nullptr, ETeleportType::TeleportPhysics);
+	PlacePlayer(Player, FVector(540.f, 170.f, 95.f), 90.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M1_03")) == 1, "standing next to ASVI completes step 1");
+	FText Err;
+	MissionCheck(Hang->BeginHangout(TEXT("MamaField"), Player, HangoutAsvi, Err), "the ride to Thaluk Mama's field can be started");
+	HangoutCar->SetActorTransform(FTransform(FRotator(0.f, 0.f, 0.f), FVector(33000.f, -6200.f, 40.f)), false, nullptr, ETeleportType::TeleportPhysics);
+	HangoutCar->GetMesh()->WakeAllRigidBodies();
+	GetWorldTimerManager().SetTimer(MissionTimer, this, &ATMGameMode::RunMissionPhaseB, 2.5f, false);
+}
+
+void ATMGameMode::RunMissionPhaseB()
+{
+	UWorld* World = GetWorld();
+	ATMPlayerController* PC = Cast<ATMPlayerController>(UGameplayStatics::GetPlayerController(this, 0));
+	UTMGameStateSubsystem* State = GetGameInstance()->GetSubsystem<UTMGameStateSubsystem>();
+	UTMMissionSubsystem* Mis = World->GetSubsystem<UTMMissionSubsystem>();
+	UTMHangoutSubsystem* Hang = World->GetSubsystem<UTMHangoutSubsystem>();
+	UTMHudWidget* Hud = PC ? PC->GetHudWidget() : nullptr;
+	auto Pump = [Mis]() { Mis->Evaluate(); Mis->Evaluate(); };
+
+	MissionCheck(!Hang->IsHangoutActive() && State->HasStoryFlag(TEXT("Hangout_MamaField")), "the car reached the field pad and the hangout completed");
+	Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M1_03")) && State->CurrentSave->Money == 800 && Mis->GetActiveMissionId() == TEXT("M1_04"), "M1_03 complete: Rs. 150 reward, M1_04 starts");
+	MissionCheck(State->GetRelationship(TEXT("Ajay"), TEXT("Asvi")).SharedMissions.Contains(TEXT("M1_03")), "M1_03 is recorded as a shared mission with ASVI");
+
+	HangoutCar->ExitVehicle();
+	ATMCharacter* Player = Cast<ATMCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
+	MissionCheck(Player != nullptr, "AJAY is on foot at the field");
+	if (!Player) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
+
+	// ---------- M1_04 The Stake
+	Pump();
+	PlacePlayer(Player, FVector(33500.f, -9650.f, 95.f), 90.f);
+	MissionCheck(Player->FindTalker() && Player->FindTalker()->NpcId == TEXT("Mama") && Player->TryInteract() && Hud && Hud->GetSubtitleSpeaker().ToString() == TEXT("Thaluk Pulak Thallaki Mama"), "Thaluk Pulak Thallaki Mama talks about the stake");
+	Mis->SkipScene();
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M1_04")) == 1, "talking to Mama completes step 1");
+	PlacePlayer(Player, FVector(33000.f, -9850.f, 95.f), -90.f);
+	MissionCheck(Player->GetInteractionPrompt().ToString() == TEXT("Examine survey stake"), "the stake shows 'Examine survey stake'");
+	MissionCheck(Player->TryInteract() && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Sri Vengai Developers")), "examining it reads 'Sri Vengai Developers' (Tamil + English)");
+	Mis->SkipScene();
+	MissionCheck(State->HasStoryFlag(TEXT("Stake_Examined")) && Hud && Hud->IsNotificationVisible() && Hud->GetNotificationText().ToString().Contains(TEXT("Clue")), "the clue is announced and Stake_Examined is set");
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M1_04")) == 2, "examining the stake completes step 2");
+	UTMPhoneWidget* P = PC->OpenPhone(ETMCharacterId::Ajay);
+	PlacePlayer(Player, FVector(600.f, -700.f, 95.f), 90.f);
+	P->TakePhoto();
+	MissionCheck(!State->HasStoryFlag(TEXT("Photo_Stake")), "a photo taken far from the stake does not count");
+	PlacePlayer(Player, FVector(33000.f, -9850.f, 95.f), -90.f);
+	P->TakePhoto();
+	MissionCheck(State->HasStoryFlag(TEXT("Photo_Stake")), "a photo taken next to the stake counts");
+	P->ClosePhone();
+	Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M1_04")) && State->HasStoryFlag(TEXT("Clue_SriVengai")) && State->CurrentSave->Money == 1000 && Mis->GetActiveMissionId() == TEXT("M1_05"), "M1_04 complete: Rs. 200, clue flag, M1_05 starts");
+
+	// ---------- M1_05 Garage Day
+	PlacePlayer(Player, FVector(-250.f, 300.f, 95.f), -90.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M1_05")) == 0, "walking into the garage does not finish the mission (the car must be parked there)");
+	HangoutCar->SetActorTransform(FTransform(FRotator(0.f, -90.f, 0.f), FVector(-250.f, 300.f, 40.f)), false, nullptr, ETeleportType::TeleportPhysics);
+	MissionCheck(HangoutCar->EnterVehicle(Player), "AJAY gets in the car in the garage");
+	Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M1_05")) && State->HasStoryFlag(TEXT("Chapter1_Complete")) && State->CurrentSave->Money == 1250, "M1_05 complete: Rs. 250, Chapter1_Complete set");
+	MissionCheck(State->CurrentSave->CurrentObjective.ToString().Contains(TEXT("Chapter 1 is complete")), "objective says Chapter 1 is complete (Chapter 2 not built)");
+	MissionCheck(State->DoesSlotExist(0), "completing the chapter autosaved to slot 0");
+	Mis->SkipScene();
+	State->NewGame();
+	MissionCheck(State->LoadFromSlot(0) && Mis->IsMissionCompleted(TEXT("M1_05")) && State->HasStoryFlag(TEXT("Clue_SriVengai")) && State->CurrentSave->Money == 1250, "after reloading the save, missions, clue flag and money are back");
+	State->DeleteSlot(0);
+	HangoutCar->ExitVehicle();
+	State->NewGame();
+	UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: %s"), bMissionOk ? TEXT("PASS") : TEXT("FAIL"));
 }

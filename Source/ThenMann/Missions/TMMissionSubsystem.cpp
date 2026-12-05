@@ -1,0 +1,426 @@
+#include "Missions/TMMissionSubsystem.h"
+
+#include "Characters/TMCharacter.h"
+#include "Core/TMPlayerController.h"
+#include "Dom/JsonObject.h"
+#include "EngineUtils.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
+#include "Hangout/TMDestinationMarker.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/CommandLine.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "SaveSystem/TMGameStateSubsystem.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+#include "TimerManager.h"
+#include "UI/TMHudWidget.h"
+#include "Vehicles/TMVehicle.h"
+
+namespace
+{
+	UTMGameStateSubsystem* MissionStateOf(const UWorld* W)
+	{
+		UGameInstance* GI = W ? W->GetGameInstance() : nullptr;
+		return GI ? GI->GetSubsystem<UTMGameStateSubsystem>() : nullptr;
+	}
+
+	TSharedPtr<FJsonObject> LoadJsonFile(const FString& RelativeToContent)
+	{
+		const FString Path = FPaths::ProjectContentDir() / RelativeToContent;
+		FString Text;
+		if (!FFileHelper::LoadFileToString(Text, *Path)) { UE_LOG(LogTemp, Warning, TEXT("TM: missing data file %s"), *Path); return nullptr; }
+		TSharedPtr<FJsonObject> Root;
+		if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root) || !Root.IsValid())
+		{
+			UE_LOG(LogTemp, Warning, TEXT("TM: data file is not valid JSON: %s"), *Path);
+			return nullptr;
+		}
+		return Root;
+	}
+
+	FString Str(const TSharedPtr<FJsonObject>& O, const TCHAR* Key)
+	{
+		FString V;
+		if (O.IsValid()) { O->TryGetStringField(Key, V); }
+		return V;
+	}
+}
+
+void UTMMissionSubsystem::OnWorldBeginPlay(UWorld& InWorld)
+{
+	Super::OnWorldBeginPlay(InWorld);
+	LoadData();
+	InWorld.GetTimerManager().SetTimer(EvalTimer, this, &UTMMissionSubsystem::Evaluate, 0.25f, true);
+
+	// Normal play begins Chapter 1. Test and tour runs drive missions themselves.
+	const bool bAutomation = FParse::Param(FCommandLine::Get(), TEXT("TMSelfTest")) || FParse::Param(FCommandLine::Get(), TEXT("TMTour"));
+	if (bLoaded && !bAutomation)
+	{
+		if (const UTMGameStateSubsystem* State = MissionStateOf(&InWorld))
+		{
+			if (State->CurrentSave && State->CurrentSave->Missions.IsEmpty()) { StartMission(Missions[0].Id); }
+		}
+	}
+}
+
+void UTMMissionSubsystem::LoadData()
+{
+	Missions.Reset(); Scenes.Reset(); Npcs.Reset(); bLoaded = false;
+
+	if (TSharedPtr<FJsonObject> Root = LoadJsonFile(TEXT("Missions/chapter1.json")))
+	{
+		const TArray<TSharedPtr<FJsonValue>>* Arr = nullptr;
+		if (Root->TryGetArrayField(TEXT("missions"), Arr))
+		{
+			for (const TSharedPtr<FJsonValue>& V : *Arr)
+			{
+				const TSharedPtr<FJsonObject> O = V->AsObject();
+				if (!O.IsValid()) { continue; }
+				FTMMissionDef M;
+				M.Id = FName(*Str(O, TEXT("id")));
+				M.Title = FText::FromString(Str(O, TEXT("title")));
+				M.Next = FName(*Str(O, TEXT("next")));
+				O->TryGetNumberField(TEXT("reward"), M.Reward);
+				O->TryGetBoolField(TEXT("sharedWithAsvi"), M.bSharedWithAsvi);
+				if (O->HasField(TEXT("saveSlot"))) { M.SaveSlot = (int32)O->GetNumberField(TEXT("saveSlot")); }
+				M.CompleteFlag = FName(*Str(O, TEXT("completeFlag")));
+				M.StartMessageText = Str(O, TEXT("startMessage"));
+				M.EndObjective = Str(O, TEXT("endObjective"));
+				const TArray<TSharedPtr<FJsonValue>>* Steps = nullptr;
+				if (O->TryGetArrayField(TEXT("steps"), Steps))
+				{
+					for (const TSharedPtr<FJsonValue>& SV : *Steps)
+					{
+						const TSharedPtr<FJsonObject> SO = SV->AsObject();
+						if (!SO.IsValid()) { continue; }
+						FTMMissionStep S;
+						S.Text = FText::FromString(Str(SO, TEXT("text")));
+						S.TargetName = FText::FromString(Str(SO, TEXT("targetName")));
+						S.Flag = FName(*Str(SO, TEXT("flag")));
+						S.ReachMarker = FName(*Str(SO, TEXT("reach")));
+						double R = 0; SO->TryGetNumberField(TEXT("radius"), R); S.Radius = (float)R;
+						SO->TryGetBoolField(TEXT("vehicle"), S.bVehicle);
+						S.Target = FName(*Str(SO, TEXT("target")));
+						if (S.Target.IsNone()) { S.Target = S.ReachMarker; }
+						S.SceneId = FName(*Str(SO, TEXT("scene")));
+						S.SetFlag = FName(*Str(SO, TEXT("setFlag")));
+						S.Notice = Str(SO, TEXT("notice"));
+						M.Steps.Add(S);
+					}
+				}
+				Missions.Add(M);
+			}
+		}
+	}
+
+	if (TSharedPtr<FJsonObject> Root = LoadJsonFile(TEXT("Dialogue/chapter1.json")))
+	{
+		const TSharedPtr<FJsonObject>* SceneObj = nullptr;
+		if (Root->TryGetObjectField(TEXT("scenes"), SceneObj))
+		{
+			for (const auto& Pair : (*SceneObj)->Values)
+			{
+				const TSharedPtr<FJsonObject> O = Pair.Value->AsObject();
+				if (!O.IsValid()) { continue; }
+				FTMScene Sc;
+				Sc.SetFlag = FName(*Str(O, TEXT("setFlag")));
+				Sc.Notice = Str(O, TEXT("notice"));
+				const TArray<TSharedPtr<FJsonValue>>* Lines = nullptr;
+				if (O->TryGetArrayField(TEXT("lines"), Lines))
+				{
+					for (const TSharedPtr<FJsonValue>& LV : *Lines)
+					{
+						const TSharedPtr<FJsonObject> LO = LV->AsObject();
+						if (!LO.IsValid()) { continue; }
+						FTMMissionLine L;
+						L.Speaker = Str(LO, TEXT("speaker"));
+						L.Tamil = FText::FromString(Str(LO, TEXT("tamil")));
+						L.English = FText::FromString(Str(LO, TEXT("english")));
+						Sc.Lines.Add(L);
+					}
+				}
+				Scenes.Add(FName(*Pair.Key), Sc);
+			}
+		}
+		const TSharedPtr<FJsonObject>* NpcObj = nullptr;
+		if (Root->TryGetObjectField(TEXT("npcs"), NpcObj))
+		{
+			for (const auto& Pair : (*NpcObj)->Values)
+			{
+				const TSharedPtr<FJsonObject> O = Pair.Value->AsObject();
+				if (!O.IsValid()) { continue; }
+				FTMNpcDef N;
+				N.Name = FText::FromString(Str(O, TEXT("name")));
+				const TArray<TSharedPtr<FJsonValue>>* Talks = nullptr;
+				if (O->TryGetArrayField(TEXT("talks"), Talks))
+				{
+					for (const TSharedPtr<FJsonValue>& TV : *Talks)
+					{
+						const TSharedPtr<FJsonObject> TO = TV->AsObject();
+						if (!TO.IsValid()) { continue; }
+						FTMTalkOption T;
+						T.RequiresMission = FName(*Str(TO, TEXT("requiresMission")));
+						T.UnlessFlag = FName(*Str(TO, TEXT("unlessFlag")));
+						T.SceneId = FName(*Str(TO, TEXT("scene")));
+						N.Talks.Add(T);
+					}
+				}
+				Npcs.Add(FName(*Pair.Key), N);
+			}
+		}
+	}
+
+	bLoaded = Missions.Num() > 0 && Scenes.Num() > 0;
+	UE_LOG(LogTemp, Display, TEXT("TM: missions loaded: %d missions, %d scenes, %d NPCs"), Missions.Num(), Scenes.Num(), Npcs.Num());
+}
+
+const FTMMissionDef* UTMMissionSubsystem::FindMission(FName Id) const
+{
+	return Missions.FindByPredicate([Id](const FTMMissionDef& M) { return M.Id == Id; });
+}
+
+const FTMMissionDef* UTMMissionSubsystem::ActiveDef() const
+{
+	const UTMGameStateSubsystem* State = MissionStateOf(GetWorld());
+	if (!State || !State->CurrentSave) { return nullptr; }
+	for (const FTMMissionDef& M : Missions)
+	{
+		const ETMMissionState* S = State->CurrentSave->Missions.Find(M.Id);
+		if (S && *S == ETMMissionState::Active) { return &M; }
+	}
+	return nullptr;
+}
+
+FName UTMMissionSubsystem::GetActiveMissionId() const
+{
+	const FTMMissionDef* M = ActiveDef();
+	return M ? M->Id : NAME_None;
+}
+
+int32 UTMMissionSubsystem::GetStepIndex(FName MissionId) const
+{
+	const UTMGameStateSubsystem* State = MissionStateOf(GetWorld());
+	if (!State || !State->CurrentSave) { return 0; }
+	const int32* V = State->CurrentSave->StoryScores.Find(FName(*FString::Printf(TEXT("Step_%s"), *MissionId.ToString())));
+	return V ? *V : 0;
+}
+
+FText UTMMissionSubsystem::GetMissionTitle(FName MissionId) const
+{
+	const FTMMissionDef* M = FindMission(MissionId);
+	return M ? M->Title : FText::GetEmpty();
+}
+
+int32 UTMMissionSubsystem::GetStepCount(FName MissionId) const
+{
+	const FTMMissionDef* M = FindMission(MissionId);
+	return M ? M->Steps.Num() : 0;
+}
+
+FText UTMMissionSubsystem::GetCurrentStepText() const
+{
+	const FTMMissionDef* M = ActiveDef();
+	if (!M) { return FText::GetEmpty(); }
+	const int32 I = GetStepIndex(M->Id);
+	return M->Steps.IsValidIndex(I) ? M->Steps[I].Text : FText::GetEmpty();
+}
+
+bool UTMMissionSubsystem::IsMissionCompleted(FName MissionId) const
+{
+	const UTMGameStateSubsystem* State = MissionStateOf(GetWorld());
+	if (!State || !State->CurrentSave) { return false; }
+	const ETMMissionState* S = State->CurrentSave->Missions.Find(MissionId);
+	return S && *S == ETMMissionState::Completed;
+}
+
+void UTMMissionSubsystem::ShowNotice(const FString& Text, float Seconds) const
+{
+	if (Text.IsEmpty()) { return; }
+	if (const ATMPlayerController* PC = Cast<ATMPlayerController>(UGameplayStatics::GetPlayerController(GetWorld(), 0)))
+	{
+		if (UTMHudWidget* Hud = PC->GetHudWidget()) { Hud->ShowNotification(FText::FromString(Text), Seconds); }
+	}
+}
+
+bool UTMMissionSubsystem::StartMission(FName MissionId)
+{
+	UTMGameStateSubsystem* State = MissionStateOf(GetWorld());
+	const FTMMissionDef* M = FindMission(MissionId);
+	if (!State || !State->CurrentSave || !M) { return false; }
+	State->SetMissionState(M->Id, ETMMissionState::Active);
+	State->AddStoryScore(FName(*FString::Printf(TEXT("Step_%s"), *M->Id.ToString())), -GetStepIndex(M->Id));   // reset to 0
+	BegunKey.Reset();
+	if (!M->StartMessageText.IsEmpty()) { State->AddMessage(TEXT("Asvi"), FText::FromString(M->StartMessageText)); }
+	ShowNotice(FString::Printf(TEXT("New mission: %s"), *M->Title.ToString()), 4.f);
+	UE_LOG(LogTemp, Display, TEXT("TM: mission started: %s (%s)"), *M->Id.ToString(), *M->Title.ToString());
+	return true;
+}
+
+void UTMMissionSubsystem::UpdateMissionMarkers(FName ActiveMarker) const
+{
+	for (TActorIterator<ATMDestinationMarker> It(GetWorld()); It; ++It)
+	{
+		if (It->DestinationId.ToString().StartsWith(TEXT("M_"))) { It->SetActorHiddenInGame(It->DestinationId != ActiveMarker); }
+	}
+}
+
+bool UTMMissionSubsystem::ResolveTarget(FName TargetId, FVector& OutLocation) const
+{
+	if (TargetId.IsNone()) { return false; }
+	const UWorld* W = GetWorld();
+	for (TActorIterator<ATMDestinationMarker> It(W); It; ++It) { if (It->DestinationId == TargetId) { OutLocation = It->GetActorLocation(); return true; } }
+	for (TActorIterator<ATMCharacter> It(W); It; ++It)
+	{
+		if (It->IsPlayerControlled()) { continue; }
+		if (It->NpcId == TargetId || (TargetId == TEXT("Asvi") && It->CharacterId == ETMCharacterId::Asvi && !It->IsHidden()))
+		{
+			OutLocation = It->GetActorLocation(); return true;
+		}
+	}
+	for (TActorIterator<AActor> It(W); It; ++It) { if (It->ActorHasTag(TargetId)) { OutLocation = It->GetActorLocation(); return true; } }
+	return false;
+}
+
+void UTMMissionSubsystem::BeginStep(const FTMMissionDef& M, const FTMMissionStep& S)
+{
+	UTMGameStateSubsystem* State = MissionStateOf(GetWorld());
+	if (!State) { return; }
+	State->SetObjective(S.Text);
+	UpdateMissionMarkers(S.ReachMarker);
+	FVector Where;
+	if (ResolveTarget(S.Target, Where)) { State->SetWaypoint(S.TargetName.IsEmpty() ? S.Text : S.TargetName, Where); }
+	else { State->ClearWaypoint(); }
+	ShowNotice(S.Notice, 5.f);
+}
+
+bool UTMMissionSubsystem::ReachedMarker(const FTMMissionStep& S) const
+{
+	const APawn* Pawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
+	if (!Pawn) { return false; }
+	for (TActorIterator<ATMDestinationMarker> It(GetWorld()); It; ++It)
+	{
+		if (It->DestinationId != S.ReachMarker) { continue; }
+		const FVector D = Pawn->GetActorLocation() - It->GetActorLocation();
+		const float Radius = S.Radius > 0.f ? S.Radius : It->Radius;
+		if (D.Size2D() > Radius || FMath::Abs(D.Z) > 250.f) { return false; }
+		if (const ATMVehicle* Car = Cast<ATMVehicle>(Pawn)) { return Car->GetSpeedKmh() < 8.f; }   // park, do not fly past
+		return !S.bVehicle;
+	}
+	return false;
+}
+
+void UTMMissionSubsystem::Evaluate()
+{
+	UTMGameStateSubsystem* State = MissionStateOf(GetWorld());
+	if (!State || !State->CurrentSave) { return; }
+	const FTMMissionDef* M = ActiveDef();
+	if (!M) { return; }
+	const int32 Index = GetStepIndex(M->Id);
+	if (!M->Steps.IsValidIndex(Index)) { CompleteMission(*M); return; }
+	const FTMMissionStep& S = M->Steps[Index];
+
+	const FString Key = FString::Printf(TEXT("%s#%d"), *M->Id.ToString(), Index);
+	if (BegunKey != Key) { BegunKey = Key; BeginStep(*M, S); }
+
+	bool bDone = false;
+	if (!S.Flag.IsNone()) { bDone = State->HasStoryFlag(S.Flag); }
+	else if (!S.ReachMarker.IsNone()) { bDone = ReachedMarker(S); }
+	if (bDone) { FinishStep(*M, S, Index); }
+}
+
+void UTMMissionSubsystem::FinishStep(const FTMMissionDef& M, const FTMMissionStep& S, int32 Index)
+{
+	UTMGameStateSubsystem* State = MissionStateOf(GetWorld());
+	if (!State) { return; }
+	if (!S.SetFlag.IsNone()) { State->SetStoryFlag(S.SetFlag); }
+	State->AddStoryScore(FName(*FString::Printf(TEXT("Step_%s"), *M.Id.ToString())), 1);
+	State->ClearWaypoint();
+	UE_LOG(LogTemp, Display, TEXT("TM: mission %s step %d done: %s"), *M.Id.ToString(), Index + 1, *S.Text.ToString());
+	if (!S.SceneId.IsNone()) { PlayScene(S.SceneId); }
+	if (Index + 1 >= M.Steps.Num()) { CompleteMission(M); }
+}
+
+void UTMMissionSubsystem::CompleteMission(const FTMMissionDef& M)
+{
+	UTMGameStateSubsystem* State = MissionStateOf(GetWorld());
+	if (!State || IsMissionCompleted(M.Id)) { return; }
+	State->SetMissionState(M.Id, ETMMissionState::Completed);
+	State->CurrentSave->Money += M.Reward;
+	if (M.bSharedWithAsvi) { State->RecordSharedMission(TEXT("Ajay"), TEXT("Asvi"), M.Id); }
+	if (!M.CompleteFlag.IsNone()) { State->SetStoryFlag(M.CompleteFlag); }
+	UpdateMissionMarkers(NAME_None);
+	FString Notice = FString::Printf(TEXT("Mission complete: %s  (+Rs. %d)"), *M.Title.ToString(), M.Reward);
+	if (M.SaveSlot >= 0 && State->SaveToSlot(M.SaveSlot)) { Notice += TEXT("  Game saved."); }
+	ShowNotice(Notice, 5.f);
+	UE_LOG(LogTemp, Display, TEXT("TM: mission complete: %s (%s)"), *M.Id.ToString(), *M.Title.ToString());
+	BegunKey.Reset();
+	if (!M.Next.IsNone() && FindMission(M.Next)) { StartMission(M.Next); }
+	else
+	{
+		State->SetObjective(FText::FromString(M.EndObjective.IsEmpty() ? TEXT("No more missions yet.") : M.EndObjective));
+		State->ClearWaypoint();
+	}
+}
+
+bool UTMMissionSubsystem::TalkTo(FName NpcId)
+{
+	const FTMNpcDef* N = Npcs.Find(NpcId);
+	const UTMGameStateSubsystem* State = MissionStateOf(GetWorld());
+	if (!N || !State || !State->CurrentSave || bScenePlaying) { return false; }
+	for (const FTMTalkOption& T : N->Talks)
+	{
+		if (!T.RequiresMission.IsNone())
+		{
+			const ETMMissionState* S = State->CurrentSave->Missions.Find(T.RequiresMission);
+			if (!S || *S != ETMMissionState::Active) { continue; }
+		}
+		if (!T.UnlessFlag.IsNone() && State->HasStoryFlag(T.UnlessFlag)) { continue; }
+		return PlayScene(T.SceneId);
+	}
+	return false;
+}
+
+bool UTMMissionSubsystem::PlayScene(FName SceneId)
+{
+	const FTMScene* Sc = Scenes.Find(SceneId);
+	if (!Sc || bScenePlaying || Sc->Lines.IsEmpty()) { return false; }
+	bScenePlaying = true;
+	PlayingScene = SceneId;
+	UE_LOG(LogTemp, Display, TEXT("TM: scene started: %s"), *SceneId.ToString());
+	SceneLine = 0;
+	ShowSceneLine();
+	return true;
+}
+
+void UTMMissionSubsystem::ShowSceneLine()
+{
+	const FTMScene* Sc = Scenes.Find(PlayingScene);
+	if (!Sc || !Sc->Lines.IsValidIndex(SceneLine)) { EndScene(); return; }
+	const FTMMissionLine& L = Sc->Lines[SceneLine];
+	if (const ATMPlayerController* PC = Cast<ATMPlayerController>(UGameplayStatics::GetPlayerController(GetWorld(), 0)))
+	{
+		if (UTMHudWidget* Hud = PC->GetHudWidget()) { Hud->ShowSubtitle(FText::FromString(L.Speaker), L.Tamil, L.English, 5.f); }
+	}
+	++SceneLine;
+	GetWorld()->GetTimerManager().SetTimer(SceneTimer, this, &UTMMissionSubsystem::ShowSceneLine, 5.2f, false);
+}
+
+void UTMMissionSubsystem::EndScene()
+{
+	GetWorld()->GetTimerManager().ClearTimer(SceneTimer);
+	const FTMScene* Sc = Scenes.Find(PlayingScene);
+	bScenePlaying = false;
+	if (!Sc) { return; }
+	UTMGameStateSubsystem* State = MissionStateOf(GetWorld());
+	UE_LOG(LogTemp, Display, TEXT("TM: scene ended: %s (sets flag '%s')"), *PlayingScene.ToString(), *Sc->SetFlag.ToString());
+	if (State && !Sc->SetFlag.IsNone()) { State->SetStoryFlag(Sc->SetFlag); }
+	ShowNotice(Sc->Notice, 5.f);
+	PlayingScene = NAME_None;
+}
+
+void UTMMissionSubsystem::SkipScene()
+{
+	if (bScenePlaying) { EndScene(); }
+}

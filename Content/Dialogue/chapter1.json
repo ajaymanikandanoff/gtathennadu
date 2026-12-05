@@ -1,0 +1,86 @@
+{
+  "_note": "DRAFT Tamil lines for Chapter 1. They were written by an AI assistant and MUST be reviewed and corrected by a fluent Tamil speaker before release. English is the subtitle.",
+  "scenes": {
+    "AsviMorning": {
+      "lines": [
+        { "speaker": "ASVI", "tamil": "ஓ, ராஜா எழுந்துட்டாரா? மணி என்னன்னு தெரியுமா?", "english": "Oh, the king has woken up? Do you even know what time it is?" },
+        { "speaker": "AJAY", "tamil": "சும்மா இரு அஸ்வி. முதல்ல ஒரு டீ வேணும்.", "english": "Be quiet, ASVI. First I need a tea." },
+        { "speaker": "ASVI", "tamil": "சரி சரி. ரஹ்மத் அக்கா கடைக்கு போ. நான் அப்புறம் வரேன்.", "english": "Fine, fine. Go to Rahmath akka's shop. I'll come later." }
+      ]
+    },
+    "Rahmath_Tea": {
+      "setFlag": "Talked_Rahmath",
+      "lines": [
+        { "speaker": "Rahmath Begum", "tamil": "வாப்பா அஜய்! காலைல டீ இல்லாம எங்க கிளம்பிட்ட?", "english": "Come, Ajay! Where are you off to without your morning tea?" },
+        { "speaker": "AJAY", "tamil": "ஒரு ஸ்ட்ராங் டீ அக்கா, சர்க்கரை கம்மியா.", "english": "One strong tea, akka, less sugar." },
+        { "speaker": "Rahmath Begum", "tamil": "இந்தா, சூடா இருக்கு. ஊருக்குள்ள புது ஆளுங்க சுத்துறாங்க, கவனமா இரு.", "english": "Here, it's hot. Some new people have been wandering around town. Be careful." }
+      ]
+    },
+    "Rahmath_Idle": {
+      "lines": [
+        { "speaker": "Rahmath Begum", "tamil": "டீ நல்லா இருக்கா? இன்னொண்ணு வேணுமா?", "english": "Is the tea good? Want another?" }
+      ]
+    },
+    "Sheru_Garage": {
+      "setFlag": "Talked_Sheru",
+      "lines": [
+        { "speaker": "Sheru Bhai", "tamil": "அஜய்! உன் காரை ஃபுல் டேங்க் பண்ணி கேரேஜ்ல நிறுத்திட்டேன்.", "english": "Ajay! I filled up your car and parked it in your garage." },
+        { "speaker": "Sheru Bhai", "tamil": "தளுக் மாமா போன் பண்ணாரு. அவர் வயல்ல யாரோ கல்லு நட்டிருக்காங்களாம். அஸ்வியை கூட்டிட்டு போய் பாரு.", "english": "Mama phoned. Someone has planted a post in his field. Take ASVI along and have a look." },
+        { "speaker": "AJAY", "tamil": "சரி பாய், உடனே கிளம்புறோம்.", "english": "Okay, bhai, we'll leave right away." }
+      ]
+    },
+    "Sheru_Idle": {
+      "lines": [
+        { "speaker": "Sheru Bhai", "tamil": "கார் நல்லா ஓடுது. பாத்து ஓட்டு.", "english": "The car runs well. Drive carefully." }
+      ]
+    },
+    "Mama_Stake": {
+      "setFlag": "Talked_Mama",
+      "lines": [
+        { "speaker": "Thaluk Pulak Thallaki Mama", "tamil": "வாடா மருமகனே! இங்க பாரு, நேத்து ராத்திரி யாரோ இந்த கல்லை நட்டுட்டு போயிருக்காங்க.", "english": "Come, nephew! Look, someone planted this post here last night." },
+        { "speaker": "AJAY", "tamil": "யாரு மாமா? எதுக்கு?", "english": "Who, Mama? Why?" },
+        { "speaker": "Thaluk Pulak Thallaki Mama", "tamil": "தெரியலடா. ஆனா இது நம்ம நிலம். போய் நல்லா பாரு, ஒரு போட்டோவும் எடுத்துக்கோ.", "english": "I don't know. But this is our land. Go and look carefully, and take a photo too." }
+      ]
+    },
+    "Mama_Idle": {
+      "lines": [
+        { "speaker": "Thaluk Pulak Thallaki Mama", "tamil": "கவனமா இரு. ஏதோ சரியில்ல.", "english": "Be careful. Something isn't right." }
+      ]
+    },
+    "StakeExamine": {
+      "setFlag": "Stake_Examined",
+      "notice": "Clue: Sri Vengai Developers, Survey No. 214/B",
+      "lines": [
+        { "speaker": "AJAY", "tamil": "ஸ்ரீ வேங்கை டெவலப்பர்ஸ்... சர்வே எண் 214/பி. யார் இவங்க?", "english": "Sri Vengai Developers... Survey No. 214/B. Who are these people?" }
+      ]
+    },
+    "GarageDone": {
+      "lines": [
+        { "speaker": "AJAY", "tamil": "இன்னைக்கு போதும். நாளைக்கு இதை பத்தி விசாரிக்கலாம்.", "english": "That's enough for today. We'll look into this tomorrow." }
+      ]
+    }
+  },
+  "npcs": {
+    "Rahmath": {
+      "name": "Rahmath Begum",
+      "talks": [
+        { "requiresMission": "M1_02", "unlessFlag": "Talked_Rahmath", "scene": "Rahmath_Tea" },
+        { "scene": "Rahmath_Idle" }
+      ]
+    },
+    "Sheru": {
+      "name": "Sheru Bhai",
+      "talks": [
+        { "requiresMission": "M1_02", "unlessFlag": "Talked_Sheru", "scene": "Sheru_Garage" },
+        { "scene": "Sheru_Idle" }
+      ]
+    },
+    "Mama": {
+      "name": "Thaluk Pulak Thallaki Mama",
+      "talks": [
+        { "requiresMission": "M1_04", "unlessFlag": "Talked_Mama", "scene": "Mama_Stake" },
+        { "scene": "Mama_Idle" }
+      ]
+    }
+  }
+}

@@ -4,6 +4,7 @@
 #include "Engine/GameInstance.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Core/TMPlayerController.h"
+#include "Missions/TMMissionSubsystem.h"
 #include "SaveSystem/TMGameStateSubsystem.h"
 #include "UI/TMWardrobeWidget.h"
 
@@ -142,4 +143,17 @@ FText ATMTelevision::GetPrompt() const
 void ATMTelevision::OnInteract(ATMCharacter* Who)
 {
 	bOn = !bOn;
+}
+
+FText ATMSurveyStake::GetPrompt() const
+{
+	return NSLOCTEXT("TMInteraction", "ExamineStake", "Examine survey stake");
+}
+
+void ATMSurveyStake::OnInteract(ATMCharacter* Who)
+{
+	if (UWorld* W = GetWorld())
+	{
+		if (UTMMissionSubsystem* M = W->GetSubsystem<UTMMissionSubsystem>()) { M->PlayScene(SceneId); }
+	}
 }

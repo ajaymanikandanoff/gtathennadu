@@ -44,6 +44,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Interaction")
 	ATMCharacter* FindCompanion() const;
 
+	/** Set for story NPCs you can talk to (Rahmath, Sheru, Mama...). Dialogue comes from Content/Dialogue/chapter1.json. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Character") FName NpcId;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Character") FText NpcName;
+	UFUNCTION(BlueprintPure, Category = "Interaction") bool IsTalkNpc() const { return !NpcId.IsNone() && !IsPlayerControlled() && !IsHidden(); }
+	/** Nearest story NPC within talking distance, or null. */
+	UFUNCTION(BlueprintCallable, Category = "Interaction") ATMCharacter* FindTalker() const;
+
 	/** Text for whatever Interact would do right now (door, sofa, car...), or empty. */
 	UFUNCTION(BlueprintCallable, Category = "Interaction")
 	FText GetInteractionPrompt() const;

@@ -84,6 +84,8 @@ void UTMHangoutSubsystem::LoadDialogue()
 			D.Name = FText::FromString(O->GetStringField(TEXT("name")));
 			D.bLocked = O->GetBoolField(TEXT("locked"));
 			D.LockedReason = FText::FromString(O->GetStringField(TEXT("lockedReason")));
+			FString Req;
+			if (O->TryGetStringField(TEXT("requiresMission"), Req)) { D.RequiresMission = FName(*Req); }
 			D.Arrival = ParseLine(O, TEXT("arrivalTamil"), TEXT("arrivalEnglish"));
 			Destinations.Add(D);
 		}
@@ -121,6 +123,14 @@ const FTMHangoutDestination* UTMHangoutSubsystem::FindDestination(FName Id) cons
 TArray<FTMHangoutDestination> UTMHangoutSubsystem::GetDestinations() const
 {
 	TArray<FTMHangoutDestination> Out = Destinations;
+	// Mission-only destinations are hidden unless their mission is active.
+	const UTMGameStateSubsystem* State = StateOf(GetWorld());
+	Out.RemoveAll([State](const FTMHangoutDestination& D)
+	{
+		if (D.RequiresMission.IsNone()) { return false; }
+		const ETMMissionState* S = (State && State->CurrentSave) ? State->CurrentSave->Missions.Find(D.RequiresMission) : nullptr;
+		return !S || *S != ETMMissionState::Active;
+	});
 	for (FTMHangoutDestination& D : Out)
 	{
 		if (!D.bLocked && !FindMarker(D.Id))
@@ -164,6 +174,12 @@ bool UTMHangoutSubsystem::BeginHangout(FName DestinationId, ATMCharacter* Player
 	const FTMHangoutDestination* Dest = FindDestination(DestinationId);
 	if (!Dest) { OutError = NSLOCTEXT("TMHangout", "Unknown", "Unknown destination."); return false; }
 	if (Dest->bLocked) { OutError = Dest->LockedReason; return false; }
+	if (!Dest->RequiresMission.IsNone())
+	{
+		const UTMGameStateSubsystem* State = StateOf(GetWorld());
+		const ETMMissionState* S = (State && State->CurrentSave) ? State->CurrentSave->Missions.Find(Dest->RequiresMission) : nullptr;
+		if (!S || *S != ETMMissionState::Active) { OutError = NSLOCTEXT("TMHangout", "NotNow", "Not now."); return false; }
+	}
 	ATMDestinationMarker* Marker = FindMarker(DestinationId);
 	if (!Marker) { OutError = NSLOCTEXT("TMHangout", "NoMarker2", "That place is not in this area yet."); return false; }
 

@@ -167,6 +167,7 @@ box('Shoe_Rack', 670, 800, 10, 50, 0, 60)            # beside the front door, no
 inter(unreal.TMBed, 'Ajay_Bed', 30, 180, 550, 750, U, U + 50)
 w_ajay = inter(unreal.TMWardrobe, 'Wardrobe_AJAY', 300, 480, 860, 890, U, U + 200)
 w_ajay.set_editor_property('wardrobe_owner', char_id('Ajay'))
+w_ajay.set_editor_property('tags', [unreal.Name('Wardrobe_AJAY')])   # Chapter 1 waypoint target
 inter(unreal.TMBed, 'Asvi_Bed', 1020, 1170, 550, 750, U, U + 50)
 w_asvi = inter(unreal.TMWardrobe, 'Wardrobe_ASVI', 720, 900, 860, 890, U, U + 200)
 w_asvi.set_editor_property('wardrobe_owner', char_id('Asvi'))
@@ -303,11 +304,37 @@ unreal.log('SAFEHOUSE_AND_TOWN_FINAL %s' % ('PASS' if verdict else 'FAIL'))
 # Hangout destinations. Names/dialogue come from Content/Dialogue/hangout.json.
 # Tea Shop: roadside pad in front of the town's Tea Shop. Courtallam: the west end of Main Road, by the waterfall pool.
 # "SwapnPoint" is deliberately NOT placed: its real location is unverified, so it stays locked in the menu.
-for dest_id, x, y in (('TeaShop', 2600, -4600), ('Courtallam', -50000, -4600)):
-    marker = eas.spawn_actor_from_class(unreal.TMDestinationMarker, unreal.Vector(x, y, 1))
+# "MamaField" is the Chapter 1 ride destination (listed only while mission M1_03 is active). Ids starting "M_" are
+# mission-only pads (shown only while a mission step uses them): ASVI's spot in the living room, parking in the garage.
+for dest_id, x, y, z, radius in (('TeaShop', 2600, -4600, 1, 350.0), ('Courtallam', -50000, -4600, 1, 350.0),
+                                 ('MamaField', 33000, -6200, 1, 450.0), ('M_AsviMeet', 600, 330, 1, 450.0),
+                                 ('M_GarageParking', -250, 300, 1, 320.0)):
+    marker = eas.spawn_actor_from_class(unreal.TMDestinationMarker, unreal.Vector(x, y, z))
     marker.set_actor_label('Destination_' + dest_id)
     marker.set_editor_property('destination_id', dest_id)
-    marker.set_editor_property('radius', 350.0)
+    marker.set_editor_property('radius', radius)
+
+# ---------------------------------------------------------------- Chapter 1 people and clue (spawned after all route checks)
+def npc(label, npc_id, display, who, x, y, yaw):
+    c = eas.spawn_actor_from_class(unreal.TMCharacter, unreal.Vector(x, y, 92), unreal.Rotator(0, 0, yaw))
+    c.set_actor_label(label)
+    c.set_editor_property('npc_id', npc_id)
+    c.set_editor_property('npc_name', unreal.Text(display))
+    c.set_editor_property('character_id', char_id(who))
+    return c
+
+
+npc('NPC_Rahmath', 'Rahmath', 'Rahmath Begum', 'afi', 2880, -3800, -90)       # behind the Tea Shop counter (Quinn body, placeholder)
+npc('NPC_Sheru', 'Sheru', 'Sheru Bhai', 'ajay', 3350, -4120, 180)             # on the pavement beside the Tea Shop (Manny body, placeholder)
+npc('NPC_Mama', 'Mama', 'Thaluk Pulak Thallaki Mama', 'ajay', 33500, -9800, 90)  # in his field, near the stake
+stake = eas.spawn_actor_from_class(unreal.TMSurveyStake, unreal.Vector(33000, -10000, 75))
+stake.set_actor_label('SurveyStake')
+stake.set_actor_scale3d(unreal.Vector(0.12, 0.12, 1.5))
+stake.set_editor_property('tags', [unreal.Name('SurveyStake')])
+# Chapter 1 begins in AJAY's room, facing his wardrobe. Tests and tours keep using PlayerStart_Gate.
+ps = eas.spawn_actor_from_class(unreal.PlayerStart, unreal.Vector(330, 650, 412), unreal.Rotator(0, 0, 90))
+ps.set_actor_label('PlayerStart_AjayRoom')
+ps.set_editor_property('tags', [unreal.Name('ChapterStart')])
 asvi.set_editor_property('character_id', char_id('Asvi'))
 les.save_current_level()
 unreal.log('SAFEHOUSE_SAVED')

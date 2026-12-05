@@ -103,3 +103,23 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, Category = "TV") bool bOn = false;
 };
+
+/**
+ * Chapter 1 clue: a survey stake planted on Thaluk Mama's field. Examining it plays the scene named SceneId
+ * (from Content/Dialogue/chapter1.json), which sets the "Stake_Examined" story flag. Photographing it with the
+ * phone camera (within PhotoRange) sets "Photo_Stake".
+ */
+UCLASS()
+class THENMANN_API ATMSurveyStake : public ATMInteractable
+{
+	GENERATED_BODY()
+
+public:
+	virtual FText GetPrompt() const override;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mission") FName SceneId = TEXT("StakeExamine");
+	/** How close (cm) the camera must be for a photo to count as a photo of the stake. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mission") float PhotoRange = 1500.f;
+
+protected:
+	virtual void OnInteract(ATMCharacter* Who) override;
+};

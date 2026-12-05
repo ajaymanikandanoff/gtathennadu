@@ -210,6 +210,7 @@ FName UTMGameStateSubsystem::StepClothing(ETMCharacterId Character, FName Slot, 
 	const int32 Count = Candidates.Num();
 	const int32 Start = (Index == INDEX_NONE) ? (Direction >= 0 ? -1 : 0) : Index;
 	*Ref = Candidates[((Start + (Direction >= 0 ? 1 : -1)) % Count + Count) % Count];
+	if (Character == ETMCharacterId::Ajay) { SetStoryFlag(TEXT("Wardrobe_Changed")); }   // Chapter 1 tutorial step
 	return *Ref;
 }
 
