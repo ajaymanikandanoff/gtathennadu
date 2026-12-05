@@ -1,0 +1,1048 @@
+{
+  "_note": "DRAFT Tamil lines for Chapter 8 (Then Mann, the Tenkasi festival and the six endings). Written by an AI assistant: MUST be reviewed and corrected by a fluent Tamil speaker before release. English is the subtitle. All people and conversations are fictional. AFI is not used (her role is still unknown).",
+  "scenes": {
+    "Sheru_Ch8_Reject": {
+      "setFlag": "Talked_Sheru_Ch8",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "கன்னியாகுமரியில வர்மனை நிராகரிச்சியாமே! ஊரே பேசுது.",
+          "english": "I hear you turned Varman down in Kanyakumari! The whole town is talking."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "நாளைக்கு திருவிழா அஜய். எல்லாரும் ஊருக்கு வராங்க. கோவில் வாசல்ல மேடை போடறாங்க. டீ எல்லாருக்கும் இலவசம்!",
+          "english": "The festival is tomorrow, Ajay. Everyone is coming home. They are putting up a stage at the temple gate. Tea is free for all!"
+        }
+      ]
+    },
+    "Sheru_Ch8_Deal": {
+      "setFlag": "Talked_Sheru_Ch8",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "கவர் வாங்கினதா சொல்றாங்க. நான் கேட்கலை. உன் வாயால நீயே சொல்லு.",
+          "english": "They say you took an envelope. I did not ask. You tell it yourself, in your own words."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "நாளைக்கு திருவிழா அஜய். எல்லாரும் ஊருக்கு வராங்க. கோவில் வாசல்ல மேடை போடறாங்க. டீ எல்லாருக்கும் இலவசம்!",
+          "english": "The festival is tomorrow, Ajay. Everyone is coming home. They are putting up a stage at the temple gate. Tea is free for all!"
+        }
+      ]
+    },
+    "Sheru_Ch8_Counter": {
+      "setFlag": "Talked_Sheru_Ch8",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "மீனவர் கூட்டுறவுக்கு பாதி பங்கு கேட்டியா? என் டீக்கடை கூட இவ்வளவு தைரியமா கேட்டதில்லை!",
+          "english": "You asked for half for the fishermen's co-op? Even my tea stall never asked for so much!"
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "நாளைக்கு திருவிழா அஜய். எல்லாரும் ஊருக்கு வராங்க. கோவில் வாசல்ல மேடை போடறாங்க. டீ எல்லாருக்கும் இலவசம்!",
+          "english": "The festival is tomorrow, Ajay. Everyone is coming home. They are putting up a stage at the temple gate. Tea is free for all!"
+        }
+      ]
+    },
+    "Sheru_Ch8": {
+      "setFlag": "Talked_Sheru_Ch8",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "நாளைக்கு திருவிழா அஜய். எல்லாரும் ஊருக்கு வராங்க. கோவில் வாசல்ல மேடை போடறாங்க. டீ எல்லாருக்கும் இலவசம்!",
+          "english": "The festival is tomorrow, Ajay. Everyone is coming home. They are putting up a stage at the temple gate. Tea is free for all!"
+        }
+      ]
+    },
+    "Sheru_Ch8_Idle": {
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "ராஹ்மத் அக்காவையும் பாரு. அப்புறம் கோவில் வாசலுக்கு போ.",
+          "english": "See Rahmath akka too. Then go to the temple gate."
+        }
+      ]
+    },
+    "Rahmath_Ch8": {
+      "setFlag": "Talked_Rahmath_Ch8",
+      "lines": [
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "ஊரே வீடு திரும்புது அஜய். பிரியா, மீனவ தலைவர் எல்லாரும் வராங்க.",
+          "english": "The whole town is coming home, Ajay. Priya, the fisher leader, everyone is on their way."
+        },
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "வர்மனும் வருவான். திருவிழா மேடையில எல்லாருக்கும் முன்னாடி அவன் பேசப்போறான். நீயும் தயாரா இரு.",
+          "english": "Varman will come too. He will speak before everyone on the festival stage. Be ready."
+        }
+      ]
+    },
+    "Rahmath_Ch8_Idle": {
+      "lines": [
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "கோவில் வாசலுக்கு போ அஜய். எல்லாரும் காத்திருக்காங்க.",
+          "english": "Go to the temple gate, Ajay. Everyone is waiting."
+        }
+      ]
+    },
+    "Festival_Arrive": {
+      "notice": "The festival has begun. Talk to everyone at the temple gate.",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "கோவில் வாசல்ல மஞ்சள் விளக்குகள். மேடை தயாரா இருக்கு. தென்காசி முழுக்க இன்னைக்கு ஒரே இடத்துல.",
+          "english": "Yellow lamps hang at the temple gate. The stage is ready. All of Tenkasi is in one place today."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "பிரியா, யேசுதாஸ், பாலன், மாமா - நீங்க இதுவரை சந்தித்தவர்கள் எல்லாரும் வந்திருக்காங்க.",
+          "english": "Priya, Yesudas, Balan, Mama - everyone you have met on the road has come."
+        }
+      ]
+    },
+    "PriyaFest_Publish": {
+      "setFlag": "Talked_PriyaFest",
+      "lines": [
+        {
+          "speaker": "Priya Dharshini",
+          "tamil": "எங்க பத்திரிகை எல்லாத்தையும் அச்சிட்டது. வர்மனோட வக்கீல்கள் நோட்டீஸ் அனுப்பிட்டாங்க. ஆனா நான் பயப்படலை.",
+          "english": "My paper printed everything. Varman's lawyers have sent notices. But I am not afraid."
+        },
+        {
+          "speaker": "Priya Dharshini",
+          "tamil": "இன்னைக்கு மேடையில ஆதாரம் சத்தமா வாசிச்சா, தப்பிக்க முடியாது.",
+          "english": "If the evidence is read aloud on the stage today, he cannot escape."
+        }
+      ]
+    },
+    "PriyaFest_Protect": {
+      "setFlag": "Talked_PriyaFest",
+      "lines": [
+        {
+          "speaker": "Priya Dharshini",
+          "tamil": "பாலன் குடும்பத்துக்காக ஆதாரத்தை நிறுத்தினது எனக்கு புரியுது. ஆனா நேரம் இல்லை அஜய்.",
+          "english": "I understand why you held the evidence back for Balan's family. But time is short, Ajay."
+        },
+        {
+          "speaker": "Priya Dharshini",
+          "tamil": "இன்னைக்கு மேடையில நீ முடிவு பண்ணணும். நான் உன் பக்கம் தான்.",
+          "english": "Today, on the stage, you must decide. I am on your side."
+        }
+      ]
+    },
+    "PriyaFest_Lawyer": {
+      "setFlag": "Talked_PriyaFest",
+      "lines": [
+        {
+          "speaker": "Priya Dharshini",
+          "tamil": "வக்கீல் சொன்னார்: நீதிமன்றத்துல தாக்கல் செய்யலாம். ஆனா மெதுவா போகும்.",
+          "english": "The lawyer said: file it in court. But it will be slow."
+        },
+        {
+          "speaker": "Priya Dharshini",
+          "tamil": "இன்னைக்கு மேடையில எல்லாம் வெளிப்படணுமா, இல்லை சட்டப்படி போகணுமா - நீ தான் முடிவு பண்ணு.",
+          "english": "Whether everything comes out on the stage today or goes through the law - you decide."
+        }
+      ]
+    },
+    "PriyaFest": {
+      "setFlag": "Talked_PriyaFest",
+      "lines": [
+        {
+          "speaker": "Priya Dharshini",
+          "tamil": "உன் கூட நிற்கறேன் அஜய். இன்னைக்கு எல்லாம் முடிவாகும்.",
+          "english": "I stand with you, Ajay. Today everything is decided."
+        }
+      ]
+    },
+    "YesudasFest_Reject": {
+      "setFlag": "Talked_YesudasFest",
+      "lines": [
+        {
+          "speaker": "Fisher leader Yesudas",
+          "tamil": "தம்பி! நூறு மீனவர் வந்திருக்கோம். வர்மனை நிராகரிச்சவனுக்கு கடல் காவல் இருக்கும்!",
+          "english": "Thambi! A hundred of us fishermen have come. The sea will guard the one who turned Varman down!"
+        }
+      ]
+    },
+    "YesudasFest_Deal": {
+      "setFlag": "Talked_YesudasFest",
+      "lines": [
+        {
+          "speaker": "Fisher leader Yesudas",
+          "tamil": "தம்பி... கவர் வாங்கினதா சொன்னாங்க. நான் நம்பலை. ஆனா எல்லாரும் உன்னை பார்க்கறாங்க. இன்னைக்கு நீயே சொல்லு.",
+          "english": "Thambi... they said you took an envelope. I do not believe it. But everyone is watching you. Today, you say it yourself."
+        }
+      ]
+    },
+    "YesudasFest_Counter": {
+      "setFlag": "Talked_YesudasFest",
+      "lines": [
+        {
+          "speaker": "Fisher leader Yesudas",
+          "tamil": "கூட்டுறவுக்கு பாதி பங்குன்னு கேட்ட வார்த்தை இன்னும் கரையில ஒலிக்குது. நாங்க நிர்வாகம் கத்துக்கறோம்!",
+          "english": "Your demand for half a share for the co-op still echoes on the shore. We are learning to manage it!"
+        }
+      ]
+    },
+    "YesudasFest": {
+      "setFlag": "Talked_YesudasFest",
+      "lines": [
+        {
+          "speaker": "Fisher leader Yesudas",
+          "tamil": "கடல் ஊரை விட்டு வந்து உன்னை பார்க்கிறோம் தம்பி.",
+          "english": "We left the sea to come and see you, thambi."
+        }
+      ]
+    },
+    "BalanFest_Forgive": {
+      "setFlag": "Talked_BalanFest",
+      "lines": [
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "நீ என்னை மன்னிச்சதுக்கு நன்றி கூட சொல்ல முடியலை அஜய். என் குடும்பம் பாதுகாப்பா இருக்கு. இன்னைக்கு நானும் சாட்சி சொல்வேன்.",
+          "english": "I cannot even thank you enough for forgiving me, Ajay. My family is safe. Today I will testify too."
+        }
+      ]
+    },
+    "BalanFest_Expose": {
+      "setFlag": "Talked_BalanFest",
+      "lines": [
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "என் பெயரை நீயே வெளிப்படுத்தினே. நான் உன்னை குறை சொல்லலை. ஆனா என் மகள் பள்ளியில கேலி கேட்கறா.",
+          "english": "You made my name public yourself. I do not blame you. But my daughter hears taunts at school."
+        }
+      ]
+    },
+    "BalanFest_Court": {
+      "setFlag": "Talked_BalanFest",
+      "lines": [
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "வக்கீல் வழியா என் வழக்கு நடக்குது. மெதுவா. ஆனா நியாயமா. நன்றி அஜய்.",
+          "english": "My case is moving through the lawyer. Slowly, but fairly. Thank you, Ajay."
+        }
+      ]
+    },
+    "BalanFest": {
+      "setFlag": "Talked_BalanFest",
+      "lines": [
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "இன்னைக்கு நான் இங்க இருக்கேன் அஜய்.",
+          "english": "I am here today, Ajay."
+        }
+      ]
+    },
+    "Murugesan_Ch8": {
+      "setFlag": "Talked_Murugesan_Ch8",
+      "lines": [
+        {
+          "speaker": "Murugesan",
+          "tamil": "தம்பி, ஊர் முன்னாடி நான் பேசுவேன். என் தப்பை ஒத்துக்கறேன். நீ சொல்லிக்கொடுத்த பாதையில.",
+          "english": "Thambi, I will speak before the town. I admit my mistake. On the path you showed me."
+        }
+      ]
+    },
+    "MamaFest": {
+      "setFlag": "Talked_MamaFest",
+      "lines": [
+        {
+          "speaker": "Thaluk Pulak Thallaki Mama",
+          "tamil": "என் வயல் நிலப்பத்திரம் உன் கிட்ட தான் இருக்கு அஜய். இன்னைக்கு அதை எல்லாருக்கும் காட்டு.",
+          "english": "My field papers are with you, Ajay. Show them to everyone today."
+        },
+        {
+          "speaker": "Thaluk Pulak Thallaki Mama",
+          "tamil": "நிலம் போனா நான் போயிடுவேன். ஆனா ஊர் ஒண்ணா நின்னா எதுவும் போகாது.",
+          "english": "If the land goes, I go with it. But if the town stands together, nothing is lost."
+        }
+      ]
+    },
+    "Karthik_Ch8_Fair": {
+      "setFlag": "Talked_Karthik_Ch8",
+      "lines": [
+        {
+          "speaker": "Captain Karthik",
+          "tamil": "நீ நேர்மையா விளையாடின மேட்ச் இன்னும் பசங்க பேசறாங்க. இன்னைக்கு உனக்காக எல்லாரும் நிற்பாங்க.",
+          "english": "The boys still talk about the match you played fair. Today they will all stand with you."
+        }
+      ]
+    },
+    "Karthik_Ch8_Rigged": {
+      "setFlag": "Talked_Karthik_Ch8",
+      "lines": [
+        {
+          "speaker": "Captain Karthik",
+          "tamil": "அந்த மேட்ச்ல என்ன நடந்ததுன்னு பசங்களுக்கு தெரியும். இருந்தாலும் இன்னைக்கு உன் பேச்சை கேட்பாங்க.",
+          "english": "The boys know what happened in that match. Still, today they will hear you out."
+        }
+      ]
+    },
+    "Karthik_Ch8": {
+      "setFlag": "Talked_Karthik_Ch8",
+      "lines": [
+        {
+          "speaker": "Captain Karthik",
+          "tamil": "பசங்க எல்லாரும் மேடைக்கிட்ட இருக்காங்க. நீ தைரியமா பேசு.",
+          "english": "The boys are all near the stage. Speak with courage."
+        }
+      ]
+    },
+    "Selvam_Ch8_Rallied": {
+      "setFlag": "Talked_Selvam_Ch8",
+      "lines": [
+        {
+          "speaker": "Clerk Selvam",
+          "tamil": "தண்ணீர் இன்னும் வந்துகிட்டு இருக்குன்னா அது நீ அன்னைக்கு ஊரை ஒண்ணு கூட்டினதால தான்.",
+          "english": "The water is still coming only because you rallied the neighbours that day."
+        }
+      ]
+    },
+    "Selvam_Ch8_Photo": {
+      "setFlag": "Talked_Selvam_Ch8",
+      "lines": [
+        {
+          "speaker": "Clerk Selvam",
+          "tamil": "நீ எடுத்த உத்தரவு போட்டோ தான் பம்ப்பை திரும்ப ஓட வச்சது. நன்றி.",
+          "english": "It was your photo of the order that got the pump running again. Thank you."
+        }
+      ]
+    },
+    "Selvam_Ch8_Bribed": {
+      "setFlag": "Talked_Selvam_Ch8",
+      "lines": [
+        {
+          "speaker": "Clerk Selvam",
+          "tamil": "அன்னைக்கு உன் பணத்தை வாங்கினது தப்பு. இன்னைக்கு மேடையில அதை சொல்லிடறேன்.",
+          "english": "Taking your money that day was wrong. Today on the stage I will say so."
+        }
+      ]
+    },
+    "Selvam_Ch8": {
+      "setFlag": "Talked_Selvam_Ch8",
+      "lines": [
+        {
+          "speaker": "Clerk Selvam",
+          "tamil": "நானும் மேடைக்கு வரேன். கடைசி வரை உன் கூட.",
+          "english": "I am coming to the stage too. With you to the end."
+        }
+      ]
+    },
+    "Town_Remembers_Done": {
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "கிரிக்கெட் மைதானம், பம்ப் ஹவுஸ் - ஊர் உன்னை ஞாபகம் வச்சிருக்கு. இன்னும் ஒரு நாள் தான் கதை.",
+          "english": "The cricket ground, the pump house - the town remembers you. The story has one day left."
+        }
+      ]
+    },
+    "VarmanFest_Reject": {
+      "setFlag": "Talked_VarmanFest",
+      "lines": [
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "சூரிய உதயத்துல என்னை நிராகரிச்சே. இருந்தும் இங்க நாம் ரெண்டு பேரும் இருக்கோம்.",
+          "english": "You refused me at sunrise. And yet here we both are."
+        },
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "திருவிழா மேடைக்கு வந்தேன் அஜய். எல்லாருக்கும் முன்னாடி என் கடைசி வாய்ப்பை தரேன். கையெழுத்து போடு: நீயும் ஊரும் நிம்மதியா இருக்கலாம்.",
+          "english": "I came to the festival stage, Ajay. Before everyone, I give you my last offer. Sign, and you and the town can live in peace."
+        },
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "இல்லை, உன் கையில இருக்கற ஆதாரத்தை என்ன செய்யப்போற? எல்லாரும் பார்த்துட்டு இருக்காங்க.",
+          "english": "Or what will you do with the evidence in your hands? Everyone is watching."
+        }
+      ]
+    },
+    "VarmanFest_Deal": {
+      "setFlag": "Talked_VarmanFest",
+      "lines": [
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "என் இரண்டு கோடியை செலவழிச்சுட்டியா அஜய்? இன்னும் நிறைய இருக்கு.",
+          "english": "Have you spent my two crore, Ajay? There is plenty more."
+        },
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "திருவிழா மேடைக்கு வந்தேன் அஜய். எல்லாருக்கும் முன்னாடி என் கடைசி வாய்ப்பை தரேன். கையெழுத்து போடு: நீயும் ஊரும் நிம்மதியா இருக்கலாம்.",
+          "english": "I came to the festival stage, Ajay. Before everyone, I give you my last offer. Sign, and you and the town can live in peace."
+        },
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "இல்லை, உன் கையில இருக்கற ஆதாரத்தை என்ன செய்யப்போற? எல்லாரும் பார்த்துட்டு இருக்காங்க.",
+          "english": "Or what will you do with the evidence in your hands? Everyone is watching."
+        }
+      ]
+    },
+    "VarmanFest_Counter": {
+      "setFlag": "Talked_VarmanFest",
+      "lines": [
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "மீனவர் கூட்டுறவுக்கு பாதி பங்கு... உன் துணிச்சல் இன்னும் என் காதுல ஒலிக்குது.",
+          "english": "Half a share for the fishermen's co-op... Your nerve still rings in my ears."
+        },
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "திருவிழா மேடைக்கு வந்தேன் அஜய். எல்லாருக்கும் முன்னாடி என் கடைசி வாய்ப்பை தரேன். கையெழுத்து போடு: நீயும் ஊரும் நிம்மதியா இருக்கலாம்.",
+          "english": "I came to the festival stage, Ajay. Before everyone, I give you my last offer. Sign, and you and the town can live in peace."
+        },
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "இல்லை, உன் கையில இருக்கற ஆதாரத்தை என்ன செய்யப்போற? எல்லாரும் பார்த்துட்டு இருக்காங்க.",
+          "english": "Or what will you do with the evidence in your hands? Everyone is watching."
+        }
+      ]
+    },
+    "VarmanFest": {
+      "setFlag": "Talked_VarmanFest",
+      "lines": [
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "திருவிழா மேடைக்கு வந்தேன் அஜய். எல்லாருக்கும் முன்னாடி என் கடைசி வாய்ப்பை தரேன். கையெழுத்து போடு: நீயும் ஊரும் நிம்மதியா இருக்கலாம்.",
+          "english": "I came to the festival stage, Ajay. Before everyone, I give you my last offer. Sign, and you and the town can live in peace."
+        },
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "இல்லை, உன் கையில இருக்கற ஆதாரத்தை என்ன செய்யப்போற? எல்லாரும் பார்த்துட்டு இருக்காங்க.",
+          "english": "Or what will you do with the evidence in your hands? Everyone is watching."
+        }
+      ]
+    },
+    "VarmanFest_Idle": {
+      "lines": [
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "ஊர் காத்திருக்கு அஜய். முடிவு பண்ணு.",
+          "english": "The town is waiting, Ajay. Decide."
+        }
+      ]
+    },
+    "Festival_Public": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "ஊர் மக்களே! இது தான் சான்று. பதிவேடுகள், லெட்ஜர், குத்தகை - எல்லாத்தையும் நான் இப்போ வாசிக்கிறேன்.",
+          "english": "People of the town! Here is the proof. The registers, the ledger, the lease - I read it all out now."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "மேடைக்கு கீழே முதல்ல மவுனம். பிறகு ஒவ்வொருத்தரா எழுந்து நின்னாங்க.",
+          "english": "Silence below the stage at first. Then, one by one, people stood up."
+        }
+      ]
+    },
+    "Festival_Court": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "இந்த ஆதாரத்தை நான் மாவட்ட நீதிமன்ற அதிகாரிக்கிட்ட ஒப்படைக்கிறேன். சட்டம் தன் வழியில போகட்டும்.",
+          "english": "I hand this evidence to the district court officer. Let the law take its course."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "ஊர் அமைதியா பார்த்தது. சிலர் தலையசைச்சாங்க, சிலர் கோபமா.",
+          "english": "The town watched in silence. Some nodded, some were angry."
+        }
+      ]
+    },
+    "Festival_Deal": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "வர்மன், உன் கடைசி ஒப்பந்தத்தை பேசலாம்.",
+          "english": "Varman, let us talk about your final settlement."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "கூட்டம் அதிர்ந்தது. மேடையின் வெளிச்சத்துல பேனா கனத்தது.",
+          "english": "The crowd gasped. In the stage lights the pen felt heavy."
+        }
+      ]
+    },
+    "Festival_Friends": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "எனக்கு இது எல்லாத்தையும்விட என் நண்பர்கள் முக்கியம். ஆஸ்வி, ஷேரு - வாங்க. போகலாம்.",
+          "english": "My friends matter more to me than all of this. ASVI, Sheru - come. Let us go."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "அஜய் மேடையிலிருந்து இறங்கினான். ஆஸ்வி அவன் பக்கத்துல நடந்தாள்.",
+          "english": "Ajay stepped down from the stage. ASVI walked beside him."
+        }
+      ]
+    },
+    "VarmanFinal_Takeover": {
+      "setFlag": "Talked_VarmanFinal",
+      "lines": [
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "கூட்டுறவுல பாதி உன் கையில. கம்பெனி பத்திரங்கள்... இனி உன்னுது. சாவியை எடுத்துக்கோ.",
+          "english": "Half the co-op is in your hands. The company papers... are now yours. Take the keys."
+        },
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "நியாயமா நடத்து அஜய். இல்லன்னா நீயும் என்னை போலவே ஆயிடுவ.",
+          "english": "Run it fairly, Ajay. Otherwise you will become just like me."
+        }
+      ]
+    },
+    "VarmanFinal_Deal": {
+      "setFlag": "Talked_VarmanFinal",
+      "lines": [
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "புத்திசாலித்தனமான முடிவு. பணம் உன் கணக்குல இருக்கும். ஊர் மறந்துடும்.",
+          "english": "A wise decision. The money will be in your account. The town will forget."
+        }
+      ]
+    },
+    "VarmanFinal_Public": {
+      "setFlag": "Talked_VarmanFinal",
+      "lines": [
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "எல்லாத்தையும் வெளியே சொல்லிட்டே. இனி என் திட்டம் மூழ்கிடும்... ஆனா இது ஆரம்பம்தான்.",
+          "english": "You said it all out loud. My plan will sink now... but this is only the start."
+        }
+      ]
+    },
+    "VarmanFinal_Court": {
+      "setFlag": "Talked_VarmanFinal",
+      "lines": [
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "நீதிமன்றம்... வருஷங்கள் ஆகும். நான் காத்திருக்க தயார்.",
+          "english": "The court... it will take years. I am ready to wait."
+        }
+      ]
+    },
+    "VarmanFinal_Friends": {
+      "setFlag": "Talked_VarmanFinal",
+      "lines": [
+        {
+          "speaker": "Rajendra Varman",
+          "tamil": "போயிட்டியா? அப்படின்னா திட்டம் தொடரும்.",
+          "english": "You walked away? Then the project goes on."
+        }
+      ]
+    },
+    "AsviFest_Wait": {
+      "setFlag": "Talked_AsviFest",
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "நீ காத்திருப்பேன்னு சொன்னது எனக்கு ஞாபகம் இருக்கு அஜய். இன்னைக்கு நீ இங்க இருக்கே. நானும் தான்.",
+          "english": "I remember you saying you would wait, Ajay. Today you are here. So am I."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "என்ன ஆனாலும் இன்னைக்கு நாம ஒண்ணா இருக்கோம். அதுதான் முக்கியம்.",
+          "english": "Whatever happens, today we are together. That is what matters."
+        }
+      ]
+    },
+    "AsviFest_Follow": {
+      "setFlag": "Talked_AsviFest",
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "ஒரு வருஷத்துல வருவேன்னு சொன்னியே. இப்பவே இங்க இருக்கே. நான் இன்னும் போகல.",
+          "english": "You said you would come in a year. You are here already. And I have not gone yet."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "என்ன ஆனாலும் இன்னைக்கு நாம ஒண்ணா இருக்கோம். அதுதான் முக்கியம்.",
+          "english": "Whatever happens, today we are together. That is what matters."
+        }
+      ]
+    },
+    "AsviFest_Laugh": {
+      "setFlag": "Talked_AsviFest",
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "ஷேருவை அனுப்புவேன்னு சொன்னியே - அவன் இங்கயே டீ போடறான்! நீ மாறவே இல்ல.",
+          "english": "You said you would send Sheru after me - he is making tea right here! You never change."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "என்ன ஆனாலும் இன்னைக்கு நாம ஒண்ணா இருக்கோம். அதுதான் முக்கியம்.",
+          "english": "Whatever happens, today we are together. That is what matters."
+        }
+      ]
+    },
+    "AsviFest": {
+      "setFlag": "Talked_AsviFest",
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "என்ன ஆனாலும் இன்னைக்கு நாம ஒண்ணா இருக்கோம். அதுதான் முக்கியம்.",
+          "english": "Whatever happens, today we are together. That is what matters."
+        }
+      ]
+    },
+    "AsviFest_Idle": {
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "டீக்கடைக்கு போலாம் அஜய். ஷேரு காத்திருப்பான்.",
+          "english": "Let us go to the tea stall, Ajay. Sheru will be waiting."
+        }
+      ]
+    },
+    "Sheru_Final": {
+      "setFlag": "Talked_Sheru_End",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "இன்னைக்கு டீ என் கணக்கு. உட்காரு அஜய். இந்த நாள் இவ்வளவு சீக்கிரம் முடியும்னு நினைக்கலை.",
+          "english": "Tea is on me tonight. Sit down, Ajay. I did not think this day would end so soon."
+        }
+      ]
+    },
+    "Ending_PeoplesVictory": {
+      "notice": "THE END - The People's Victory",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "ஆதாரம் ஊர் முன்னாடி வெளிப்பட்டது. வர்மனோட திட்டம் ஒரு வாரத்துல நிறுத்தப்பட்டது.",
+          "english": "The evidence came out before the whole town. Within a week Varman's project was stopped."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "மாமாவோட வயல் மீண்டது. துறைமுகம் மீனவர்களுக்கே. தென்காசி முழுக்க பட்டாசு.",
+          "english": "Mama's field was saved. The harbour stayed with the fishermen. All of Tenkasi lit up with firecrackers."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "இன்னைக்கு டீ எல்லாருக்கும் இலவசம்! இதுதான் தென் மண்.",
+          "english": "Tea is free for everyone today! This is the southern soil."
+        }
+      ]
+    },
+    "Ending_TheDeal": {
+      "notice": "THE END - The Deal",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "கையெழுத்து போட்டாச்சு. பணம் வந்தது. கடற்கரைக்கு வேலி போட்டாங்க.",
+          "english": "You signed. The money came. They fenced the shore."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "சிறிது காலம் எல்லாம் நல்லா இருந்தது. பிறகு ஊரின் நீர், நிலம், கடல் - எல்லாம் மெல்ல மெல்ல போயின.",
+          "english": "For a while all was well. Then the town's water, land and sea slipped away, little by little."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "இது நாம் நினைச்சது இல்ல அஜய்.",
+          "english": "This is not what we wanted, Ajay."
+        }
+      ]
+    },
+    "Ending_TheLaw": {
+      "notice": "THE END - The Law",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "ஆதாரம் நீதிமன்றத்துக்கு போனது. வழக்கு ஆண்டுகள் நடந்தது.",
+          "english": "The evidence went to court. The case dragged on for years."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "சுப்பையாவுக்கு தண்டனை கிடைத்தது. வர்மனோட நிறுவனம் அபராதம் கட்டியது. ஆனா சில நிலங்கள் திரும்பி வரவே இல்லை.",
+          "english": "Subbiah was punished. Varman's company paid a fine. But some of the land never came back."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "சட்டம் மெதுவா தான் போகும். ஆனா போகும்.",
+          "english": "The law moves slowly. But it moves."
+        }
+      ]
+    },
+    "Ending_LostOpportunity": {
+      "notice": "THE END - The Lost Opportunity",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "ஆதாரம் பாதி வெளிப்பட்டது, பாதி மறைந்தது. நண்பர்கள் சிதறினாங்க.",
+          "english": "The evidence came out half and half. Friends drifted apart."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "வர்மனோட திட்டம் தொடர்ந்தது. தென் மண்ணுல புது வேலிகள், புது பலகைகள்.",
+          "english": "Varman's project went on. New fences and new signboards rose on the southern soil."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "நாம் இன்னும் கொஞ்சம் முயற்சி பண்ணியிருக்கலாம்.",
+          "english": "We could have tried a little harder."
+        }
+      ]
+    },
+    "Ending_NewOwner": {
+      "notice": "THE END - The New Owner",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "அஜயும் ஆஸ்வியும் ஸ்ரீ வேங்கை நிறுவனத்தை கையில எடுத்தாங்க. துறைமுகம், நிலம், கிடங்கு - எல்லாம் இப்போ அவங்க பொறுப்பு.",
+          "english": "Ajay and ASVI took over Sri Vengai Developers. The harbour, the land, the warehouse - all became their responsibility."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "நியாயமா நடத்த முயன்றாங்க. ஆனா அதிகாரம் ஒவ்வொரு நாளும் கொஞ்சம் கொஞ்சமா மாற்றியது.",
+          "english": "They tried to run it fairly. But power changed them, a little every day."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "இப்போ நீ முதலாளி. டீ நீயே போடு.",
+          "english": "Now you are the boss. Make your own tea."
+        }
+      ]
+    },
+    "Ending_TrueFriendship": {
+      "notice": "THE END - The True Meaning of Friendship",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "அஜய் மேடையை விட்டு நடந்தான். ஆஸ்வி, ஷேரு, மாமா - எல்லாரும் பின்னாடியே வந்தாங்க.",
+          "english": "Ajay walked away from the stage. ASVI, Sheru, Mama - they all followed behind."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "அந்த நாள் இரவு டீக்கடையில எல்லாரும் சிரிச்சாங்க. வெற்றி, தோல்வி, எதுவும் முக்கியமில்லை.",
+          "english": "That night everyone laughed together at the tea stall. Victory, defeat - none of it mattered."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "நீ எனக்கு கிடைச்ச பெரிய வெற்றி அஜய்.",
+          "english": "You are the greatest victory I ever won, Ajay."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "இதுதான் தென் மண். இதுதான் நட்பு.",
+          "english": "This is the southern soil. This is friendship."
+        }
+      ]
+    }
+  },
+  "npcs": {
+    "Sheru": {
+      "name": "Sheru Bhai",
+      "talks": [
+        {
+          "requiresMission": "M8_05",
+          "unlessFlag": "Talked_Sheru_End",
+          "scene": "Sheru_Final"
+        },
+        {
+          "requiresMission": "M8_01",
+          "requiresFlag": "Varman_Reject",
+          "unlessFlag": "Talked_Sheru_Ch8",
+          "scene": "Sheru_Ch8_Reject"
+        },
+        {
+          "requiresMission": "M8_01",
+          "requiresFlag": "Varman_Deal",
+          "unlessFlag": "Talked_Sheru_Ch8",
+          "scene": "Sheru_Ch8_Deal"
+        },
+        {
+          "requiresMission": "M8_01",
+          "requiresFlag": "Varman_Counter",
+          "unlessFlag": "Talked_Sheru_Ch8",
+          "scene": "Sheru_Ch8_Counter"
+        },
+        {
+          "requiresMission": "M8_01",
+          "unlessFlag": "Talked_Sheru_Ch8",
+          "scene": "Sheru_Ch8"
+        },
+        {
+          "requiresMission": "M8_01",
+          "scene": "Sheru_Ch8_Idle"
+        }
+      ]
+    },
+    "Rahmath": {
+      "name": "Rahmath Begum",
+      "talks": [
+        {
+          "requiresMission": "M8_01",
+          "unlessFlag": "Talked_Rahmath_Ch8",
+          "scene": "Rahmath_Ch8"
+        },
+        {
+          "requiresMission": "M8_01",
+          "scene": "Rahmath_Ch8_Idle"
+        }
+      ]
+    },
+    "PriyaFest": {
+      "name": "Priya Dharshini",
+      "talks": [
+        {
+          "requiresMission": "M8_02",
+          "requiresFlag": "Evidence_Publish",
+          "unlessFlag": "Talked_PriyaFest",
+          "scene": "PriyaFest_Publish"
+        },
+        {
+          "requiresMission": "M8_02",
+          "requiresFlag": "Evidence_Protect",
+          "unlessFlag": "Talked_PriyaFest",
+          "scene": "PriyaFest_Protect"
+        },
+        {
+          "requiresMission": "M8_02",
+          "requiresFlag": "Evidence_Lawyer",
+          "unlessFlag": "Talked_PriyaFest",
+          "scene": "PriyaFest_Lawyer"
+        },
+        {
+          "unlessFlag": "Talked_PriyaFest",
+          "scene": "PriyaFest"
+        },
+        {
+          "scene": "PriyaFest"
+        }
+      ]
+    },
+    "YesudasFest": {
+      "name": "Fisher leader Yesudas",
+      "talks": [
+        {
+          "requiresMission": "M8_02",
+          "requiresFlag": "Varman_Reject",
+          "unlessFlag": "Talked_YesudasFest",
+          "scene": "YesudasFest_Reject"
+        },
+        {
+          "requiresMission": "M8_02",
+          "requiresFlag": "Varman_Deal",
+          "unlessFlag": "Talked_YesudasFest",
+          "scene": "YesudasFest_Deal"
+        },
+        {
+          "requiresMission": "M8_02",
+          "requiresFlag": "Varman_Counter",
+          "unlessFlag": "Talked_YesudasFest",
+          "scene": "YesudasFest_Counter"
+        },
+        {
+          "unlessFlag": "Talked_YesudasFest",
+          "scene": "YesudasFest"
+        },
+        {
+          "scene": "YesudasFest"
+        }
+      ]
+    },
+    "BalanFest": {
+      "name": "Clerk Balan",
+      "talks": [
+        {
+          "requiresMission": "M8_02",
+          "requiresFlag": "Betrayal_Forgive",
+          "unlessFlag": "Talked_BalanFest",
+          "scene": "BalanFest_Forgive"
+        },
+        {
+          "requiresMission": "M8_02",
+          "requiresFlag": "Betrayal_Expose",
+          "unlessFlag": "Talked_BalanFest",
+          "scene": "BalanFest_Expose"
+        },
+        {
+          "requiresMission": "M8_02",
+          "requiresFlag": "Betrayal_Court",
+          "unlessFlag": "Talked_BalanFest",
+          "scene": "BalanFest_Court"
+        },
+        {
+          "unlessFlag": "Talked_BalanFest",
+          "scene": "BalanFest"
+        },
+        {
+          "scene": "BalanFest"
+        }
+      ]
+    },
+    "Murugesan": {
+      "name": "Murugesan",
+      "talks": [
+        {
+          "requiresMission": "M8_02",
+          "unlessFlag": "Talked_Murugesan_Ch8",
+          "scene": "Murugesan_Ch8"
+        }
+      ]
+    },
+    "MamaFest": {
+      "name": "Thaluk Pulak Thallaki Mama",
+      "talks": [
+        {
+          "unlessFlag": "Talked_MamaFest",
+          "scene": "MamaFest"
+        },
+        {
+          "scene": "MamaFest"
+        }
+      ]
+    },
+    "Karthik": {
+      "name": "Captain Karthik",
+      "talks": [
+        {
+          "requiresMission": "M8_03",
+          "requiresFlag": "Cricket_Fair",
+          "unlessFlag": "Talked_Karthik_Ch8",
+          "scene": "Karthik_Ch8_Fair"
+        },
+        {
+          "requiresMission": "M8_03",
+          "requiresFlag": "Cricket_Rigged",
+          "unlessFlag": "Talked_Karthik_Ch8",
+          "scene": "Karthik_Ch8_Rigged"
+        },
+        {
+          "requiresMission": "M8_03",
+          "unlessFlag": "Talked_Karthik_Ch8",
+          "scene": "Karthik_Ch8"
+        }
+      ]
+    },
+    "Selvam": {
+      "name": "Clerk Selvam",
+      "talks": [
+        {
+          "requiresMission": "M8_03",
+          "requiresFlag": "Water_Rallied",
+          "unlessFlag": "Talked_Selvam_Ch8",
+          "scene": "Selvam_Ch8_Rallied"
+        },
+        {
+          "requiresMission": "M8_03",
+          "requiresFlag": "Water_OrderPhotographed",
+          "unlessFlag": "Talked_Selvam_Ch8",
+          "scene": "Selvam_Ch8_Photo"
+        },
+        {
+          "requiresMission": "M8_03",
+          "requiresFlag": "Water_Bribed",
+          "unlessFlag": "Talked_Selvam_Ch8",
+          "scene": "Selvam_Ch8_Bribed"
+        },
+        {
+          "requiresMission": "M8_03",
+          "unlessFlag": "Talked_Selvam_Ch8",
+          "scene": "Selvam_Ch8"
+        }
+      ]
+    },
+    "VarmanFest": {
+      "name": "Rajendra Varman",
+      "talks": [
+        {
+          "requiresMission": "M8_04",
+          "requiresFlag": "TookOverCompany",
+          "unlessFlag": "Talked_VarmanFinal",
+          "scene": "VarmanFinal_Takeover"
+        },
+        {
+          "requiresMission": "M8_04",
+          "requiresFlag": "AcceptedPayoff",
+          "unlessFlag": "Talked_VarmanFinal",
+          "scene": "VarmanFinal_Deal"
+        },
+        {
+          "requiresMission": "M8_04",
+          "requiresFlag": "EvidencePublic",
+          "unlessFlag": "Talked_VarmanFinal",
+          "scene": "VarmanFinal_Public"
+        },
+        {
+          "requiresMission": "M8_04",
+          "requiresFlag": "EvidenceToCourt",
+          "unlessFlag": "Talked_VarmanFinal",
+          "scene": "VarmanFinal_Court"
+        },
+        {
+          "requiresMission": "M8_04",
+          "requiresFlag": "ChoseFriendshipOverVictory",
+          "unlessFlag": "Talked_VarmanFinal",
+          "scene": "VarmanFinal_Friends"
+        },
+        {
+          "requiresMission": "M8_04",
+          "requiresFlag": "Varman_Reject",
+          "unlessFlag": "Talked_VarmanFest",
+          "scene": "VarmanFest_Reject"
+        },
+        {
+          "requiresMission": "M8_04",
+          "requiresFlag": "Varman_Deal",
+          "unlessFlag": "Talked_VarmanFest",
+          "scene": "VarmanFest_Deal"
+        },
+        {
+          "requiresMission": "M8_04",
+          "requiresFlag": "Varman_Counter",
+          "unlessFlag": "Talked_VarmanFest",
+          "scene": "VarmanFest_Counter"
+        },
+        {
+          "requiresMission": "M8_04",
+          "unlessFlag": "Talked_VarmanFest",
+          "scene": "VarmanFest"
+        },
+        {
+          "scene": "VarmanFest_Idle"
+        }
+      ]
+    },
+    "AsviFest": {
+      "name": "ASVI",
+      "talks": [
+        {
+          "requiresMission": "M8_05",
+          "requiresFlag": "Sunset_Wait",
+          "unlessFlag": "Talked_AsviFest",
+          "scene": "AsviFest_Wait"
+        },
+        {
+          "requiresMission": "M8_05",
+          "requiresFlag": "Sunset_Follow",
+          "unlessFlag": "Talked_AsviFest",
+          "scene": "AsviFest_Follow"
+        },
+        {
+          "requiresMission": "M8_05",
+          "requiresFlag": "Sunset_Laugh",
+          "unlessFlag": "Talked_AsviFest",
+          "scene": "AsviFest_Laugh"
+        },
+        {
+          "requiresMission": "M8_05",
+          "unlessFlag": "Talked_AsviFest",
+          "scene": "AsviFest"
+        },
+        {
+          "scene": "AsviFest_Idle"
+        }
+      ]
+    }
+  }
+}

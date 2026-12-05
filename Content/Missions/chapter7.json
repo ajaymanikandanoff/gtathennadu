@@ -77,11 +77,10 @@
     {
       "id": "M7_05",
       "title": "Kadalpuram",
-      "next": "",
+      "next": "M8_01",
       "reward": 300,
       "saveSlot": 0,
       "completeFlag": "Chapter7_Complete",
-      "endObjective": "Chapter 7 is complete. Chapter 8 (Then Mann, the Tenkasi festival) is not built yet - explore the cities or hang out with ASVI.",
       "steps": [
         { "text": "Get back to the harbour in Joseph's taxi (E)", "flag": "Talked_Joseph_Back", "target": "JosephSunset", "targetName": "Joseph Anthony", "teleportTo": "M_KanHarbour", "notice": "Joseph drives you back to the harbour (a short cut; no driving)." },
         { "text": "Talk to fisher leader Yesudas (E)", "flag": "Talked_Yesudas_Final", "target": "Yesudas", "targetName": "Fisher leader Yesudas" },

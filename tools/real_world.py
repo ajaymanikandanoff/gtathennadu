@@ -285,6 +285,17 @@ except Exception as e:
 gate_x, gate_y = em[0] + ox * 1000, em[1] + oy * 1000
 npc('NPC_Murugesan', 'Murugesan', 'Murugesan', 'ajay', em[0] + ox * 1800 - oy * 500, em[1] + oy * 1800 + ox * 500, gyaw + 180)
 
+# Chapter 8 (Then Mann): the festival guests wait on the open ground outside the temple gate (local +X outwards, +Y left; every spot was
+# checked against the building footprints: 0 blocked). All of them are fictional stand-ins who "came home" for the festival; AFI is not used.
+def temple_npc(label, npc_id, display, who, lx, ly):
+    npc(label, npc_id, display, who, em[0] + ox * lx - oy * ly, em[1] + oy * lx + ox * ly, gyaw + 180)
+temple_npc('NPC_PriyaFest', 'PriyaFest', 'Priya Dharshini', 'afi', 1800, -1500)
+temple_npc('NPC_YesudasFest', 'YesudasFest', 'Fisher leader Yesudas', 'ajay', 1800, 2500)
+temple_npc('NPC_BalanFest', 'BalanFest', 'Clerk Balan', 'ajay', 3200, -500)
+temple_npc('NPC_AsviFest', 'AsviFest', 'ASVI', 'asvi', 3200, 1500)
+temple_npc('NPC_MamaFest', 'MamaFest', 'Thaluk Pulak Thallaki Mama', 'ajay', 4400, -1500)
+temple_npc('NPC_VarmanFest', 'VarmanFest', 'Rajendra Varman', 'ajay', 4400, 500)
+
 # ---------------------------------------------------------------- Chapter 3 places (Madurai Nights)
 # Every site below sits beside a REAL Madurai road point (from Content/World/madurai_world.json, checked against the building
 # footprints so the stand-ins do not overlap a satellite-detected building). The showroom, theatre and night market are FICTIONAL

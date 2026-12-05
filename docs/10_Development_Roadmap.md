@@ -16,7 +16,7 @@ Honest status: **an early vertical slice exists and runs (greybox safehouse, pla
 | 11 | Story & missions | Chapter 1 (5 missions) built and headless-tested; Chapters 2-8 outline only |
 | 12 | Cutscenes & audio | C01 scripted only |
 | 13 | Side missions & NPC world | Not started |
-| 14 | Endings | Outline only |
+| 14 | Endings | Resolver + six ending scenes wired to the Chapter 8 finale (subtitle scenes only, no cinematics) |
 | 15 | Optimization & QA | Not started |
 | 16 | Packaging | Not started |
 
@@ -104,7 +104,10 @@ Five missions at Kalasalingam University (A Good Piece of News, Campus Memories,
 Five missions (Trucks at Night, The Warehouse, The Dispatch Yard, The Night Road, The Betrayal), 30 dialogue scenes, three decisions (reaching the account book, what to do about Balan, what to do with the evidence) and Sheru/Rahmath lines that read your earlier choices. Fictional Veerankulam is built on one real Virudhunagar road (Theni is not in the map). The betrayer (Clerk Balan) is my draft choice. All 8 suites PASS (mission suite 266 checks); tour stops 86-93. Not hand-played; no forest terrain; Tamil is an AI draft. Details in docs/05_Mission_Design.md.
 
 ### Chapter 7 "Kadalpuram" vertical slice (2026-12-05)
-Five missions (The Coast, The Harbour, Sunrise Point, Sunset, Kadalpuram), 43 dialogue scenes, three decisions (how to rally the fishermen, how to answer Varman, what to tell ASVI at sunset) and Yesudas/Sister Clara/Rahmath/Varman/ASVI lines that read your earlier choices. Fictional Kadalpuram is built beside real Kanyakumari road points (the Sunrise Point and sunset viewpoint landmarks are at their real positions). Chapter 6's finale now leads into Chapter 7, and Chapter 7 ends the playable story for now. All 8 suites PASS (mission suite 305 checks); tour stops 94-102. Not hand-played; no sea or terrain; Tamil is an AI draft. Details in docs/05_Mission_Design.md.
+Five missions (The Coast, The Harbour, Sunrise Point, Sunset, Kadalpuram), 43 dialogue scenes, three decisions (how to rally the fishermen, how to answer Varman, what to tell ASVI at sunset) and Yesudas/Sister Clara/Rahmath/Varman/ASVI lines that read your earlier choices. Fictional Kadalpuram is built beside real Kanyakumari road points (the Sunrise Point and sunset viewpoint landmarks are at their real positions). Chapter 6's finale now leads into Chapter 7, which leads into Chapter 8. All 8 suites PASS (mission suite 305 checks); tour stops 94-102. Not hand-played; no sea or terrain; Tamil is an AI draft. Details in docs/05_Mission_Design.md.
 
+### Chapter 8 "Then Mann" vertical slice and the six endings (2026-12-05)
+Five missions (Festival Eve, Everyone Comes Home, The Town Remembers, The Festival Stage, Then Mann), 56 dialogue scenes, the final four-way decision and six ending scenes. The existing ending resolver now runs from the story: the festival answer becomes the flags it reads, a new mission-step field `resolveEnding` picks the ending from the whole campaign and plays it. The whole story from Chapter 1 to an ending is now playable end to end in the test (all 8 suites PASS, 345 mission checks incl. all six endings and the fall-backs); tour stops 103-106. Not hand-played; endings are subtitle scenes (no cinematic, no credits); score thresholds not balanced by play; Tamil is an AI draft. Details in docs/05_Mission_Design.md.
+
 ### Modular wardrobe, Phase 1 (2026-12-05)
 Clothes are now separate garment meshes on the body skeleton (see `docs/12_Wardrobe_Pipeline.md`): 6 garment shapes x 2 bodies built in Blender from the mannequins, an outfit component that follows the saved wardrobe, a 17-item catalogue, per-slot colour from a 16-colour palette in the wardrobe screen, mission unlocks, mix-and-match. Placeholder shells only; traditional outfits, real bodies/faces (MetaHuman) and hand-modelled garments are later phases.

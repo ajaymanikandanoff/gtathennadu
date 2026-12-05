@@ -15,6 +15,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "SaveSystem/TMGameStateSubsystem.h"
+#include "Story/TMEndingResolver.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "TimerManager.h"
@@ -73,7 +74,7 @@ void UTMMissionSubsystem::LoadData()
 {
 	Missions.Reset(); Scenes.Reset(); Npcs.Reset(); bLoaded = false;
 
-	for (const TCHAR* Chapter : { TEXT("chapter1"), TEXT("chapter2"), TEXT("chapter3"), TEXT("chapter4"), TEXT("chapter5"), TEXT("chapter6"), TEXT("chapter7") })
+	for (const TCHAR* Chapter : { TEXT("chapter1"), TEXT("chapter2"), TEXT("chapter3"), TEXT("chapter4"), TEXT("chapter5"), TEXT("chapter6"), TEXT("chapter7"), TEXT("chapter8") })
 	{
 	if (TSharedPtr<FJsonObject> Root = LoadJsonFile(FString::Printf(TEXT("Missions/%s.json"), Chapter)))
 	{
@@ -120,6 +121,7 @@ void UTMMissionSubsystem::LoadData()
 						S.Notice = Str(SO, TEXT("notice"));
 						S.Cutscene = FName(*Str(SO, TEXT("cutscene")));
 						S.TeleportTo = FName(*Str(SO, TEXT("teleportTo")));
+						SO->TryGetBoolField(TEXT("resolveEnding"), S.bResolveEnding);
 						const TSharedPtr<FJsonObject>* ChaseObj = nullptr;
 						if (SO->TryGetObjectField(TEXT("chase"), ChaseObj))
 						{
@@ -530,6 +532,7 @@ bool UTMMissionSubsystem::MakeChoice(int32 Index)
 	CloseChoice();
 	for (const TPair<FName, int32>& KV : Opt.Scores) { State->AddStoryScore(KV.Key, KV.Value); }
 	if (!Opt.SetFlag.IsNone()) { State->SetStoryFlag(Opt.SetFlag); }
+	UTMEndingResolver::DeriveCampaignFlags(State->CurrentSave);   // the Chapter 8 decision also sets the flags the ending resolver reads
 	if (!S.Flag.IsNone()) { State->SetStoryFlag(S.Flag); }   // "the decision is made"
 	UE_LOG(LogTemp, Display, TEXT("TM: choice made in %s: option %d (%s)"), *M->Id.ToString(), Index + 1, *Opt.Label.ToString());
 	if (!Opt.SceneId.IsNone()) { PlayScene(Opt.SceneId); }
@@ -551,7 +554,17 @@ void UTMMissionSubsystem::FinishStep(const FTMMissionDef& M, const FTMMissionSte
 		if (ResolveTarget(S.TeleportTo, Where)) { TeleportPlayerTo(Where); }
 		else { UE_LOG(LogTemp, Warning, TEXT("TM: teleport destination %s not found"), *S.TeleportTo.ToString()); }
 	}
-	if (!S.SceneId.IsNone()) { PlayScene(S.SceneId); }
+	if (S.bResolveEnding)
+	{
+		UTMEndingResolver::DeriveCampaignFlags(State->CurrentSave);
+		const ETMEnding Ending = UTMEndingResolver::ResolveEnding(State->CurrentSave);
+		const FString Key = UTMEndingResolver::EndingKey(Ending).ToString();
+		State->SetStoryFlag(FName(*FString::Printf(TEXT("Ending_%s"), *Key)));
+		ResolvedEndingTitle = UTMEndingResolver::EndingTitle(Ending).ToString();
+		UE_LOG(LogTemp, Display, TEXT("TM: the ending is %s"), *Key);
+		PlayScene(FName(*FString::Printf(TEXT("Ending_%s"), *Key)));
+	}
+	else if (!S.SceneId.IsNone()) { PlayScene(S.SceneId); }
 	if (!S.Cutscene.IsNone()) { if (UTMCutsceneSubsystem* Cs = GetWorld()->GetSubsystem<UTMCutsceneSubsystem>()) { Cs->Play(S.Cutscene); } }
 	if (Index + 1 >= M.Steps.Num()) { CompleteMission(M); }
 }
@@ -577,7 +590,9 @@ void UTMMissionSubsystem::CompleteMission(const FTMMissionDef& M)
 	}
 	else
 	{
-		State->SetObjective(FText::FromString(M.EndObjective.IsEmpty() ? TEXT("No more missions yet.") : M.EndObjective));
+		FString End = M.EndObjective.IsEmpty() ? FString(TEXT("No more missions yet.")) : M.EndObjective;
+		End = End.Replace(TEXT("%ENDING%"), *ResolvedEndingTitle);
+		State->SetObjective(FText::FromString(End));
 		State->ClearWaypoint();
 	}
 	// Saved after the next mission has started, so loading the slot continues where the player was.

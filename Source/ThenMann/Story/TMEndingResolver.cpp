@@ -20,3 +20,35 @@ ETMEnding UTMEndingResolver::ResolveEnding(const UTMSaveGame* Save)
 
 	return ETMEnding::LostOpportunity;
 }
+
+void UTMEndingResolver::DeriveCampaignFlags(UTMSaveGame* Save)
+{
+	if (!Save) { return; }
+	auto Has = [Save](const TCHAR* Name) { return Save->StoryFlags.Contains(FName(Name)); };
+	auto Set = [Save](const TCHAR* Name) { Save->StoryFlags.Add(FName(Name)); };
+	if (!Has(TEXT("Festival_Public")) && !Has(TEXT("Festival_Court")) && !Has(TEXT("Festival_Deal")) && !Has(TEXT("Festival_Friends"))) { return; }
+	if (Has(TEXT("Festival_Public"))) { Set(TEXT("EvidencePublic")); }
+	if (Has(TEXT("Festival_Court"))) { Set(TEXT("EvidenceToCourt")); }
+	if (Has(TEXT("Festival_Deal"))) { Set(TEXT("AcceptedPayoff")); if (Has(TEXT("Varman_Counter"))) { Set(TEXT("TookOverCompany")); } }
+	if (Has(TEXT("Festival_Friends"))) { Set(TEXT("ChoseFriendshipOverVictory")); }
+	if (!Has(TEXT("Betrayal_Expose")) && !Has(TEXT("Varman_Deal"))) { Set(TEXT("AlliesKept")); }
+}
+
+FName UTMEndingResolver::EndingKey(ETMEnding Ending)
+{
+	switch (Ending)
+	{
+	case ETMEnding::PeoplesVictory: return FName(TEXT("PeoplesVictory"));
+	case ETMEnding::TheDeal: return FName(TEXT("TheDeal"));
+	case ETMEnding::TheLaw: return FName(TEXT("TheLaw"));
+	case ETMEnding::NewOwner: return FName(TEXT("NewOwner"));
+	case ETMEnding::TrueFriendship: return FName(TEXT("TrueFriendship"));
+	default: return FName(TEXT("LostOpportunity"));
+	}
+}
+
+FText UTMEndingResolver::EndingTitle(ETMEnding Ending)
+{
+	const UEnum* E = StaticEnum<ETMEnding>();
+	return E ? E->GetDisplayNameTextByValue((int64)Ending) : FText::GetEmpty();
+}

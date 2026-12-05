@@ -58,6 +58,7 @@ struct FTMMissionStep
 	int32 PursuerCount = 0;   // > 0: this step is a chase; that many pursuers start at PursuerSpawn and run after the player
 	FName PursuerSpawn;       // marker where the pursuers start
 	float PursuerSpeed = 480.f;   // cm/s (walking 250, sprinting 550)
+	bool bResolveEnding = false;  // the finale: works out the ending from the whole campaign, sets flag Ending_<Key> and plays scene Ending_<Key> instead of "scene"
 };
 
 struct FTMMissionDef
@@ -184,6 +185,7 @@ private:
 
 	FTimerHandle EvalTimer;
 	FString BegunKey;
+	FString ResolvedEndingTitle;   // display name of the ending the finale step resolved (fills %ENDING% in endObjective)
 
 	FName PlayingScene;
 	int32 SceneLine = 0;

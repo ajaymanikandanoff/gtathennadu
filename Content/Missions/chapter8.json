@@ -1,0 +1,80 @@
+{
+  "_note": "Chapter 8 'Then Mann' (5 missions, Tenkasi festival and the six endings). The festival is held at the real temple gate of the Tenkasi map; every guest is a fictional stand-in placed beside it. The last step resolves the ending from the whole campaign (UTMEndingResolver). Scenes live in Content/Dialogue/chapter8.json.",
+  "chapter": 8,
+  "title": "Then Mann",
+  "missions": [
+    {
+      "id": "M8_01",
+      "title": "Festival Eve",
+      "next": "M8_02",
+      "reward": 100,
+      "startMessage": "The Tenkasi festival is tomorrow and everyone is coming home. Sheru Bhai and Rahmath Begum have been asking for you at the tea stall.",
+      "steps": [
+        { "text": "Talk to Sheru Bhai at the tea stall (E)", "flag": "Talked_Sheru_Ch8", "target": "Sheru", "targetName": "Sheru Bhai" },
+        { "text": "Talk to Rahmath Begum (E)", "flag": "Talked_Rahmath_Ch8", "target": "Rahmath", "targetName": "Rahmath Begum" },
+        { "text": "Walk to the temple gate where the festival stage stands", "reach": "M_TempleGate", "radius": 700, "targetName": "Temple gate", "scene": "Festival_Arrive", "notice": "Follow the yellow pad to the temple gate." }
+      ]
+    },
+    {
+      "id": "M8_02",
+      "title": "Everyone Comes Home",
+      "next": "M8_03",
+      "reward": 200,
+      "completeFlag": "Everyone_Home",
+      "steps": [
+        { "text": "Talk to Priya Dharshini (E)", "flag": "Talked_PriyaFest", "target": "PriyaFest", "targetName": "Priya Dharshini" },
+        { "text": "Talk to fisher leader Yesudas (E)", "flag": "Talked_YesudasFest", "target": "YesudasFest", "targetName": "Fisher leader Yesudas" },
+        { "text": "Talk to Clerk Balan (E)", "flag": "Talked_BalanFest", "target": "BalanFest", "targetName": "Clerk Balan" },
+        { "text": "Talk to Murugesan (E)", "flag": "Talked_Murugesan_Ch8", "target": "Murugesan", "targetName": "Murugesan" },
+        { "text": "Talk to Thaluk Pulak Thallaki Mama (E)", "flag": "Talked_MamaFest", "target": "MamaFest", "targetName": "Thaluk Pulak Thallaki Mama" }
+      ]
+    },
+    {
+      "id": "M8_03",
+      "title": "The Town Remembers",
+      "next": "M8_04",
+      "reward": 150,
+      "steps": [
+        { "text": "Walk to the cricket ground", "reach": "M_CricketGround", "radius": 800, "targetName": "Cricket ground" },
+        { "text": "Talk to Captain Karthik (E)", "flag": "Talked_Karthik_Ch8", "target": "Karthik", "targetName": "Captain Karthik" },
+        { "text": "Walk to the pump house", "reach": "M_PumpHouse", "radius": 700, "targetName": "Pump house" },
+        { "text": "Talk to Clerk Selvam (E)", "flag": "Talked_Selvam_Ch8", "target": "Selvam", "targetName": "Clerk Selvam" },
+        { "text": "Walk back to the temple gate", "reach": "M_TempleGate", "radius": 700, "targetName": "Temple gate", "scene": "Town_Remembers_Done" }
+      ]
+    },
+    {
+      "id": "M8_04",
+      "title": "The Festival Stage",
+      "next": "M8_05",
+      "reward": 250,
+      "completeFlag": "Festival_Decided",
+      "steps": [
+        { "text": "Talk to Rajendra Varman at the festival stage (E)", "flag": "Talked_VarmanFest", "target": "VarmanFest", "targetName": "Rajendra Varman" },
+        { "text": "Decide how this ends", "flag": "Choice_Festival", "choice": {
+            "prompt": "The whole town is watching. Varman makes his last offer. You hold the evidence from Madurai to Kadalpuram. How does it end?",
+            "promptTamil": "ஊரே பார்த்துட்டு இருக்கு. வர்மன் தன் கடைசி வாய்ப்பை தரார். மதுரை முதல் கடற்புரம் வரை எல்லா ஆதாரமும் உங்க கிட்ட இருக்கு. இது எப்படி முடியும்?",
+            "options": [
+              { "label": "Read all the evidence aloud before the whole town.", "tamil": "எல்லா ஆதாரத்தையும் ஊர் முன்னாடி சத்தமா வாசிக்கலாம்.", "setFlag": "Festival_Public", "scores": { "Community": 2, "Truth": 1 }, "scene": "Festival_Public" },
+              { "label": "Hand it to the district court officer. Let the law decide.", "tamil": "மாவட்ட நீதிமன்ற அதிகாரிக்கிட்ட ஒப்படைக்கலாம். சட்டம் தீர்மானிக்கட்டும்.", "setFlag": "Festival_Court", "scores": { "Law": 2 }, "scene": "Festival_Court" },
+              { "label": "Sign Varman's final settlement.", "tamil": "வர்மனோட கடைசி ஒப்பந்தத்துல கையெழுத்து போடலாம்.", "setFlag": "Festival_Deal", "scores": { "Profit": 2 }, "scene": "Festival_Deal" },
+              { "label": "Walk away with ASVI and Sheru. Friends matter more than winning.", "tamil": "ஆஸ்வி, ஷேருவோட நடந்து போயிடலாம். வெற்றியைவிட நட்பு முக்கியம்.", "setFlag": "Festival_Friends", "scores": { "Loyalty": 2 }, "scene": "Festival_Friends" }
+            ] } },
+        { "text": "Hear Varman's answer (E)", "flag": "Talked_VarmanFinal", "target": "VarmanFest", "targetName": "Rajendra Varman" }
+      ]
+    },
+    {
+      "id": "M8_05",
+      "title": "Then Mann",
+      "next": "",
+      "reward": 500,
+      "saveSlot": 0,
+      "completeFlag": "Chapter8_Complete",
+      "endObjective": "The story ends here: %ENDING%. Thank you for playing the vertical slice. You can keep exploring Tenkasi and the cities, or hang out with ASVI.",
+      "steps": [
+        { "text": "Talk to ASVI at the festival (E)", "flag": "Talked_AsviFest", "target": "AsviFest", "targetName": "ASVI" },
+        { "text": "Walk back to the tea stall", "reach": "TeaShop", "radius": 500, "targetName": "Tea stall" },
+        { "text": "Sit down with Sheru Bhai (E)", "flag": "Talked_Sheru_End", "target": "Sheru", "targetName": "Sheru Bhai", "resolveEnding": true }
+      ]
+    }
+  ]
+}

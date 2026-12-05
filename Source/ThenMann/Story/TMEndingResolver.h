@@ -32,4 +32,18 @@ class THENMANN_API UTMEndingResolver : public UBlueprintFunctionLibrary
 public:
 	UFUNCTION(BlueprintPure, Category = "TM|Story")
 	static ETMEnding ResolveEnding(const UTMSaveGame* Save);
+
+	/**
+	 * Turns the Chapter 8 festival decision and the earlier choices into the flags ResolveEnding reads. Safe to call repeatedly; does nothing
+	 * until a Festival_* decision flag exists.
+	 *   EvidencePublic <- Festival_Public            EvidenceToCourt <- Festival_Court
+	 *   AcceptedPayoff <- Festival_Deal              TookOverCompany <- Festival_Deal AND Varman_Counter (you hold the co-op stake)
+	 *   ChoseFriendshipOverVictory <- Festival_Friends
+	 *   AlliesKept <- not Betrayal_Expose and not Varman_Deal
+	 */
+	static void DeriveCampaignFlags(UTMSaveGame* Save);
+
+	/** Short key of an ending ("PeoplesVictory", "TheDeal", "TheLaw", "LostOpportunity", "NewOwner", "TrueFriendship"); used for scene and flag names. */
+	static FName EndingKey(ETMEnding Ending);
+	static FText EndingTitle(ETMEnding Ending);
 };

@@ -264,6 +264,11 @@ namespace
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("100_ch7_choice_varman"), 2.5f },
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("101_ch7_sunset"), 2.5f },
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("102_ch7_choice_sunset"), 2.5f },
+		// Chapter 8 at the Tenkasi festival (dynamic poses; each stop starts the right mission)
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("103_ch8_festival_gate"), 3.0f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("104_ch8_varman_stage"), 2.5f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("105_ch8_choice_festival"), 2.5f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("106_ch8_ending_scene"), 3.0f },
 	};
 
 	// ---- poses that depend on where the real-map places are ----
@@ -442,6 +447,19 @@ namespace
 				{
 					Loc = N->GetActorLocation() + F * 500.f + Perp * 1700.f; Loc.Z = 92.f; Yaw = YawTo(Loc, N->GetActorLocation() - F * 900.f); return true;
 				}
+				Loc = N->GetActorLocation() + F * 260.f + Perp * 60.f; Loc.Z = 92.f; Yaw = YawTo(Loc, N->GetActorLocation()); return true;
+			}
+		}
+		if (Is(TEXT("ch8_festival_gate")))
+		{
+			Loc = TourMarker(W, TEXT("M_TempleGate")); Loc.Z = 92.f;
+			if (ATMCharacter* N = TourNpc(W, FName("VarmanFest"))) { Yaw = YawTo(Loc, N->GetActorLocation()); return true; }   // face the guests outside the gate
+		}
+		if (Is(TEXT("ch8_varman_stage")) || Is(TEXT("ch8_choice_festival")) || Is(TEXT("ch8_ending_scene")))
+		{
+			if (ATMCharacter* N = TourNpc(W, Is(TEXT("ch8_ending_scene")) ? FName("Sheru") : FName("VarmanFest")))
+			{
+				const FVector F = N->GetActorForwardVector(), Perp(-F.Y, F.X, 0.f);
 				Loc = N->GetActorLocation() + F * 260.f + Perp * 60.f; Loc.Z = 92.f; Yaw = YawTo(Loc, N->GetActorLocation()); return true;
 			}
 		}
@@ -725,6 +743,30 @@ void ATMGameMode::TourStep()
 			Mis->StartMission(Mission);
 			if (StepIndex > 0) { St->AddStoryScore(FName(*FString::Printf(TEXT("Step_%s"), *Mission.ToString())), StepIndex); }
 			Mis->Evaluate();
+		}
+	}
+	if (FCString::Strstr(Stop.Name, TEXT("_ch8_")))
+	{
+		UTMGameStateSubsystem* St = GetGameInstance()->GetSubsystem<UTMGameStateSubsystem>();
+		UTMMissionSubsystem* Mis = GetWorld()->GetSubsystem<UTMMissionSubsystem>();
+		if (St && Mis)
+		{
+			if (Mis->IsChoicePending()) { Mis->MakeChoice(0); Mis->SkipScene(); }   // clear the previous stop's decision screen
+			if (Mis->IsScenePlaying()) { Mis->SkipScene(); }
+			St->NewGame();
+			St->SetStoryFlag(TEXT("Varman_Counter")); St->SetStoryFlag(TEXT("Evidence_Protect"));
+			FName Mission = TEXT("M8_01"); int32 StepIndex = 0;
+			if (FCString::Strstr(Stop.Name, TEXT("festival_gate"))) { Mission = TEXT("M8_02"); StepIndex = 0; }
+			else if (FCString::Strstr(Stop.Name, TEXT("choice_festival"))) { Mission = TEXT("M8_04"); StepIndex = 1; }
+			else if (FCString::Strstr(Stop.Name, TEXT("varman_stage"))) { Mission = TEXT("M8_04"); StepIndex = 0; }
+			else if (FCString::Strstr(Stop.Name, TEXT("ending_scene"))) { Mission = TEXT("M8_05"); StepIndex = 2; St->SetStoryFlag(TEXT("Festival_Friends")); }
+			Mis->StartMission(Mission);
+			if (StepIndex > 0) { St->AddStoryScore(FName(*FString::Printf(TEXT("Step_%s"), *Mission.ToString())), StepIndex); }
+			Mis->Evaluate();
+			if (FCString::Strstr(Stop.Name, TEXT("ending_scene")))
+			{
+				Mis->TalkTo(TEXT("Sheru")); Mis->SkipScene(); Mis->Evaluate();   // the finale step: the ending scene starts on screen
+			}
 		}
 	}
 	if (FCString::Strstr(Stop.Name, TEXT("ch2_choice_screen")))
@@ -1659,7 +1701,7 @@ void ATMGameMode::RunMissionSelfTest()
 	UTMHudWidget* Hud = PC->GetHudWidget();
 	auto Pump = [Mis]() { Mis->Evaluate(); Mis->Evaluate(); };   // first pass begins a step, second completes it
 
-	MissionCheck(Mis->WasLoaded() && Mis->GetMissionCount() == 37, "chapters 1 to 7 data loaded: 37 missions");
+	MissionCheck(Mis->WasLoaded() && Mis->GetMissionCount() == 42, "chapters 1 to 8 data loaded: 42 missions");
 	MissionCheck(Mis->GetStepCount(TEXT("M1_01")) == 3 && Mis->GetStepCount(TEXT("M1_02")) == 3 && Mis->GetStepCount(TEXT("M1_03")) == 2
 		&& Mis->GetStepCount(TEXT("M1_04")) == 3 && Mis->GetStepCount(TEXT("M1_05")) == 1, "step counts 3,3,2,3,1");
 	MissionCheck(Mis->GetMissionTitle(TEXT("M1_01")).ToString() == TEXT("Oru Nalla Kaalai") && Mis->GetMissionTitle(TEXT("M1_05")).ToString() == TEXT("Garage Day"), "mission titles");
@@ -2546,10 +2588,142 @@ void ATMGameMode::RunMissionPhaseB()
 	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("fishermen's co-op")), "Rahmath reacts to the co-op counter-offer (Varman_Counter)");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M7_05")) && State->HasStoryFlag(TEXT("Chapter7_Complete")) && State->CurrentSave->Money == 7200, "M7_05 complete: Rs. 300, Chapter7_Complete set");
-	MissionCheck(State->CurrentSave->CurrentObjective.ToString().Contains(TEXT("Chapter 7 is complete")) && Mis->GetActiveMissionId().IsNone(), "objective says Chapter 7 is complete (Chapter 8 not built)");
+	MissionCheck(Mis->GetActiveMissionId() == TEXT("M8_01"), "finishing Chapter 7 starts Chapter 8 (M8_01 Festival Eve)");
 	State->NewGame();
 	MissionCheck(State->LoadFromSlot(0) && State->HasStoryFlag(TEXT("Chapter7_Complete")) && State->HasStoryFlag(TEXT("Varman_Counter")) && State->HasStoryFlag(TEXT("Sunset_Follow"))
 		&& State->HasStoryFlag(TEXT("Betrayal_Forgive")) && State->CurrentSave->Money == 7200, "after reloading, the Chapter 6 and Chapter 7 decisions and the money are back");
+	MissionCheck(Mis->GetActiveMissionId() == TEXT("M8_01"), "the reloaded save continues with M8_01 active");
+
+	// ======================= Chapter 8: Then Mann (the Tenkasi festival, the final decision, the six endings)
+	Pump();
+	ATMCharacter* FPriya = FindNpc(World, TEXT("PriyaFest"));
+	ATMCharacter* FYesudas = FindNpc(World, TEXT("YesudasFest"));
+	ATMCharacter* FBalan = FindNpc(World, TEXT("BalanFest"));
+	ATMCharacter* FAsvi = FindNpc(World, TEXT("AsviFest"));
+	ATMCharacter* FMama = FindNpc(World, TEXT("MamaFest"));
+	ATMCharacter* FVarman = FindNpc(World, TEXT("VarmanFest"));
+	ATMCharacter* FMurugesan = FindNpc(World, TEXT("Murugesan"));
+	ATMCharacter* FKarthik = FindNpc(World, TEXT("Karthik"));
+	ATMCharacter* FSelvam = FindNpc(World, TEXT("Selvam"));
+	MissionCheck(FPriya && FYesudas && FBalan && FAsvi && FMama && FVarman && FMurugesan && FKarthik && FSelvam, "the festival guests (Priya, Yesudas, Balan, ASVI, Mama, Varman) stand at the Tenkasi temple gate");
+	if (!FPriya || !FYesudas || !FBalan || !FAsvi || !FMama || !FVarman || !FMurugesan || !FKarthik || !FSelvam) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
+	MissionCheck(Mis->GetStepCount(TEXT("M8_01")) == 3 && Mis->GetStepCount(TEXT("M8_02")) == 5 && Mis->GetStepCount(TEXT("M8_03")) == 5
+		&& Mis->GetStepCount(TEXT("M8_04")) == 3 && Mis->GetStepCount(TEXT("M8_05")) == 3, "Chapter 8 step counts 3,5,5,3,3");
+	MissionCheck(FVector::Dist2D(FVarman->GetActorLocation(), MarkerLoc(World, TEXT("M_TempleGate"))) < 6000.f && FVector::Dist2D(FPriya->GetActorLocation(), FVarman->GetActorLocation()) > 500.f, "the guests stand around the temple gate pad, apart from each other");
+
+	// ---------- M8_01 Festival Eve
+	StandNear(Player, SheruC5->GetActorLocation(), SheruC5->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Sheru")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("half for the fishermen")), "Sheru Bhai reacts to the co-op counter-offer (Varman_Counter)");
+	Mis->SkipScene(); Pump();
+	StandNear(Player, RahmathC2->GetActorLocation(), RahmathC2->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("whole town is coming home")), "Rahmath says everyone is coming home");
+	Mis->SkipScene(); Pump();
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_TempleGate")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->IsScenePlaying() && Mis->IsMissionCompleted(TEXT("M8_01")) && State->CurrentSave->Money == 7300 && Mis->GetActiveMissionId() == TEXT("M8_02"), "reaching the temple gate plays the arrival scene: M8_01 complete, Rs. 100, M8_02 starts");
+	Mis->SkipScene(); Pump();
+
+	// ---------- M8_02 Everyone Comes Home (each guest's line reads an earlier decision)
+	StandNear(Player, FPriya->GetActorLocation(), FPriya->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("PriyaFest")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("held the evidence back")), "Priya reacts to you holding the evidence back (Evidence_Protect)");
+	Mis->SkipScene(); Pump();
+	StandNear(Player, FYesudas->GetActorLocation(), FYesudas->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("YesudasFest")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("half a share for the co-op")), "Yesudas reacts to the co-op demand (Varman_Counter)");
+	Mis->SkipScene(); Pump();
+	StandNear(Player, FBalan->GetActorLocation(), FBalan->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("BalanFest")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("forgiving me")), "Balan thanks you for forgiving him (Betrayal_Forgive)");
+	Mis->SkipScene(); Pump();
+	StandNear(Player, FMurugesan->GetActorLocation(), FMurugesan->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Murugesan")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("admit my mistake")), "Murugesan will speak before the town");
+	Mis->SkipScene(); Pump();
+	StandNear(Player, FMama->GetActorLocation(), FMama->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("MamaFest")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("field papers")), "Mama asks you to show his field papers");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M8_02")) && State->HasStoryFlag(TEXT("Everyone_Home")) && State->CurrentSave->Money == 7500 && Mis->GetActiveMissionId() == TEXT("M8_03"), "M8_02 complete: Rs. 200, Everyone_Home, M8_03 starts");
+
+	// ---------- M8_03 The Town Remembers
+	Pump();
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_CricketGround")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M8_03")) == 1, "reaching the cricket ground completes step 1");
+	StandNear(Player, FKarthik->GetActorLocation(), FKarthik->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Karthik")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("know what happened in that match")), "Karthik remembers the rigged match (Cricket_Rigged)");
+	Mis->SkipScene(); Pump();
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_PumpHouse")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M8_03")) == 3, "reaching the pump house completes step 3");
+	StandNear(Player, FSelvam->GetActorLocation(), FSelvam->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Selvam")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("rallied the neighbours")), "Selvam remembers the neighbours' rally (Water_Rallied)");
+	Mis->SkipScene(); Pump();
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_TempleGate")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M8_03")) && State->CurrentSave->Money == 7650 && Mis->GetActiveMissionId() == TEXT("M8_04"), "M8_03 complete: Rs. 150, M8_04 starts");
+	Mis->SkipScene(); Pump();
+
+	// ---------- M8_04 The Festival Stage (the final decision)
+	StandNear(Player, FVarman->GetActorLocation(), FVarman->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("VarmanFest")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Half a share")), "Varman remembers the co-op demand (Varman_Counter) and makes his last offer");
+	Mis->SkipScene(); Pump(); Pump();
+	const int32 ProfitF = Score(TEXT("Profit"));
+	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 4, "the festival decision appears with 4 answers");
+	MissionCheck(!State->HasStoryFlag(TEXT("TookOverCompany")) && !State->HasStoryFlag(TEXT("AlliesKept")), "no ending flag exists before the decision");
+	MissionCheck(Mis->MakeChoice(2) && State->HasStoryFlag(TEXT("Festival_Deal")) && Score(TEXT("Profit")) == ProfitF + 2, "answer 3 (sign the settlement): Profit +2");
+	MissionCheck(State->HasStoryFlag(TEXT("AcceptedPayoff")) && State->HasStoryFlag(TEXT("TookOverCompany")) && State->HasStoryFlag(TEXT("AlliesKept")) && !State->HasStoryFlag(TEXT("EvidencePublic")),
+		"with the co-op stake the settlement becomes a take-over (TookOverCompany, AcceptedPayoff, AlliesKept derived)");
+	Mis->SkipScene(); Pump();
+	StandNear(Player, FVarman->GetActorLocation(), FVarman->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("VarmanFest")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Take the keys")), "Varman hands over the company keys (TookOverCompany)");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M8_04")) && State->HasStoryFlag(TEXT("Festival_Decided")) && State->CurrentSave->Money == 7900 && Mis->GetActiveMissionId() == TEXT("M8_05"), "M8_04 complete: Rs. 250, Festival_Decided, M8_05 starts");
+
+	// ---------- M8_05 Then Mann (ASVI, the tea stall, the ending)
+	Pump();
+	StandNear(Player, FAsvi->GetActorLocation(), FAsvi->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("AsviFest")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("in a year")), "ASVI remembers your sunset promise (Sunset_Follow)");
+	Mis->SkipScene(); Pump();
+	PlacePlayer(Player, MarkerLoc(World, TEXT("TeaShop")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M8_05")) == 2, "walking back to the tea stall completes step 2");
+	StandNear(Player, SheruC5->GetActorLocation(), SheruC5->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Sheru")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Tea is on me")), "Sheru Bhai sits you down");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->IsScenePlaying() && State->HasStoryFlag(TEXT("Ending_NewOwner")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("took over Sri Vengai")), "the campaign resolves to THE NEW OWNER and its ending scene plays");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M8_05")) && State->HasStoryFlag(TEXT("Chapter8_Complete")) && State->CurrentSave->Money == 8400, "M8_05 complete: Rs. 500, Chapter8_Complete set");
+	MissionCheck(State->CurrentSave->CurrentObjective.ToString().Contains(TEXT("The New Owner")) && State->CurrentSave->CurrentObjective.ToString().Contains(TEXT("story ends here")) && Mis->GetActiveMissionId().IsNone(), "the objective names the ending reached");
+	State->NewGame();
+	MissionCheck(State->LoadFromSlot(0) && State->HasStoryFlag(TEXT("Chapter8_Complete")) && State->HasStoryFlag(TEXT("Ending_NewOwner")) && State->HasStoryFlag(TEXT("Festival_Deal")) && State->CurrentSave->Money == 8400,
+		"after reloading, the ending, the festival decision and the money are back");
+
+	// ---------- all six endings (and the two fall-backs) reached through the real finale step, from prepared campaign states
+	auto EndingFrom = [&](const TCHAR* Label, TFunction<void()> Setup, const TCHAR* Key)
+	{
+		State->NewGame();
+		Setup();
+		Mis->StartMission(TEXT("M8_05"));
+		State->AddStoryScore(TEXT("Step_M8_05"), 2);   // the first two steps done: only "sit down with Sheru" is left
+		Mis->Evaluate();
+		StandNear(Player, SheruC5->GetActorLocation(), SheruC5->GetActorForwardVector(), 130.f);
+		Mis->TalkTo(TEXT("Sheru"));
+		Mis->SkipScene(); Pump();
+		const FString KeyFlag = FString::Printf(TEXT("Ending_%s"), Key);
+		const bool bOk = State->HasStoryFlag(FName(*KeyFlag)) && Mis->IsMissionCompleted(TEXT("M8_05"));
+		MissionCheck(bOk, TCHAR_TO_UTF8(*FString::Printf(TEXT("%s -> %s"), Label, *KeyFlag)));
+		Mis->SkipScene(); Pump();
+	};
+	EndingFrom(TEXT("read the evidence aloud with Community 10"), [&]() { State->SetStoryFlag(TEXT("Festival_Public")); State->AddStoryScore(TEXT("Community"), 10); }, TEXT("PeoplesVictory"));
+	EndingFrom(TEXT("sign the settlement with Profit 10 (no co-op stake)"), [&]() { State->SetStoryFlag(TEXT("Festival_Deal")); State->AddStoryScore(TEXT("Profit"), 10); }, TEXT("TheDeal"));
+	EndingFrom(TEXT("hand it to the court with Law 10"), [&]() { State->SetStoryFlag(TEXT("Festival_Court")); State->AddStoryScore(TEXT("Law"), 10); }, TEXT("TheLaw"));
+	EndingFrom(TEXT("read the evidence aloud but Community only 3"), [&]() { State->SetStoryFlag(TEXT("Festival_Public")); State->AddStoryScore(TEXT("Community"), 3); }, TEXT("LostOpportunity"));
+	EndingFrom(TEXT("read the evidence aloud after exposing Balan (allies lost)"), [&]() { State->SetStoryFlag(TEXT("Festival_Public")); State->SetStoryFlag(TEXT("Betrayal_Expose")); State->AddStoryScore(TEXT("Community"), 10); }, TEXT("LostOpportunity"));
+	EndingFrom(TEXT("sign the settlement while holding the co-op stake"), [&]() { State->SetStoryFlag(TEXT("Festival_Deal")); State->SetStoryFlag(TEXT("Varman_Counter")); }, TEXT("NewOwner"));
+	EndingFrom(TEXT("walk away with the deepest bond, Loyalty 8"), [&]()
+	{
+		State->SetStoryFlag(TEXT("Festival_Friends")); State->AddStoryScore(TEXT("Loyalty"), 8);
+		State->ModifyRelationship(TEXT("Ajay"), TEXT("Asvi"), 40, 40, 0);
+		for (int32 k = 0; k < 5; ++k) { State->RecordSharedMission(TEXT("Ajay"), TEXT("Asvi"), FName(*FString::Printf(TEXT("Shared_Ch8_%d"), k))); }
+	}, TEXT("TrueFriendship"));
+	EndingFrom(TEXT("walk away without the deep bond"), [&]() { State->SetStoryFlag(TEXT("Festival_Friends")); State->AddStoryScore(TEXT("Loyalty"), 8); }, TEXT("LostOpportunity"));
 	State->DeleteSlot(0);
 	HangoutCar->ExitVehicle();
 	State->NewGame();
