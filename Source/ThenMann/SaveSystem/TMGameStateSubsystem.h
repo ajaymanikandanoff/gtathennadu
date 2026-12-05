@@ -43,6 +43,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "TM|Wardrobe") FName CycleClothing(ETMCharacterId Character, FName Slot);
 	/** Direction +1 = next owned item, -1 = previous (alphabetical, wraps). Returns the newly equipped item. */
 	UFUNCTION(BlueprintCallable, Category = "TM|Wardrobe") FName StepClothing(ETMCharacterId Character, FName Slot, int32 Direction);
+	/** Colour override of a slot (Top/Bottom/Shoes): palette index or -1 = the item's own colour. */
+	UFUNCTION(BlueprintPure, Category = "TM|Wardrobe") int32 GetSlotColour(ETMCharacterId Character, FName Slot) const;
+	/** Steps the slot's colour through the palette (wraps through "original"). Returns the new index. */
+	UFUNCTION(BlueprintCallable, Category = "TM|Wardrobe") int32 StepSlotColour(ETMCharacterId Character, FName Slot, int32 Direction);
 	/** Readable name for a clothing id, e.g. "Ajay_FestivalShirt" -> "Festival Shirt". */
 	UFUNCTION(BlueprintPure, Category = "TM|Wardrobe") static FText GetClothingDisplayName(FName ItemId);
 	UFUNCTION(BlueprintCallable, Category = "TM|Story") void SetObjective(FText NewObjective);
@@ -85,5 +89,6 @@ public:
 private:
 	static FName PairKey(FName A, FName B);
 	static FName* SlotRef(FTMOutfit& Outfit, FName Slot);
+	static int32* ColourRef(FTMOutfit& Outfit, FName Slot);
 	static FString SlotName(int32 SlotIndex);
 };

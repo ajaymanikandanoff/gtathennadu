@@ -68,6 +68,7 @@ struct FTMMissionDef
 	FString StartMessageText; // phone message from ASVI when the mission starts (optional)
 	FString EndObjective;     // objective text if no mission follows
 	FName CutsceneOnStart;    // video (C01..C05) played when the mission starts
+	TArray<FName> UnlockClothing;   // wardrobe items given when the mission completes
 	TArray<FTMMissionStep> Steps;
 };
 

@@ -1,4 +1,5 @@
 #include "Characters/TMCharacter.h"
+#include "Characters/TMOutfitComponent.h"
 
 #include "Animation/AnimInstance.h"
 #include "Camera/CameraComponent.h"
@@ -49,6 +50,8 @@ ATMCharacter::ATMCharacter()
 	FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
 	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
 	FollowCamera->bUsePawnControlRotation = false;
+
+	Outfit = CreateDefaultSubobject<UTMOutfitComponent>(TEXT("Outfit"));
 }
 
 void ATMCharacter::SetCharacterId(ETMCharacterId NewId)

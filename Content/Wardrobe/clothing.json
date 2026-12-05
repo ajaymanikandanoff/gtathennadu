@@ -1,0 +1,24 @@
+{
+  "_note": "Wardrobe catalogue. 'garment' = placeholder garment shape (TShirt, Shirt, Jeans, Trousers, Shorts, Shoes; built by tools/wardrobe_build_garments.py). Mesh = /Game/Wardrobe/Meshes/{Male|Female}/GM_{Manny|Quinn}_<garment>. Colours are sRGB hex; pattern is solid | stripes | checks (scale = pattern repeats per UV unit). Items not listed here are saved and shown in the wardrobe list but draw nothing.",
+  "items": [
+    { "id": "Ajay_CasualShirt",     "garment": "TShirt",   "a": "#CFE3F5", "b": "#FFFFFF", "pattern": "checks",  "scale": 10 },
+    { "id": "Ajay_BlueCottonShirt", "garment": "Shirt",    "a": "#2E4F8F" },
+    { "id": "Ajay_FestivalShirt",   "garment": "Shirt",    "a": "#8C1B2B", "b": "#E0B040", "pattern": "stripes", "scale": 14 },
+    { "id": "Ajay_GreyTShirt",      "garment": "TShirt",   "a": "#7A7F85" },
+    { "id": "Ajay_Jeans",           "garment": "Jeans",    "a": "#26385E" },
+    { "id": "Ajay_Trousers",        "garment": "Trousers", "a": "#2B2B2E" },
+    { "id": "Ajay_Shorts",          "garment": "Shorts",   "a": "#B8A27A" },
+    { "id": "Ajay_Sneakers",        "garment": "Shoes",    "a": "#F2F2F2" },
+
+    { "id": "Asvi_CasualTop",       "garment": "TShirt",   "a": "#1E6F78" },
+    { "id": "Asvi_WhiteShirt",      "garment": "Shirt",    "a": "#F4F4F0" },
+    { "id": "Asvi_MaroonTShirt",    "garment": "TShirt",   "a": "#7A1F3A" },
+    { "id": "Asvi_Jeans",           "garment": "Jeans",    "a": "#2B4268" },
+    { "id": "Asvi_Trousers",        "garment": "Trousers", "a": "#202020" },
+    { "id": "Asvi_Shorts",          "garment": "Shorts",   "a": "#3C5A86" },
+    { "id": "Asvi_Sneakers",        "garment": "Shoes",    "a": "#F2F2F2" },
+
+    { "id": "Afi_CasualTop",        "garment": "TShirt",   "a": "#A58BC9" },
+    { "id": "Afi_Jeans",            "garment": "Jeans",    "a": "#2C3F66" }
+  ]
+}

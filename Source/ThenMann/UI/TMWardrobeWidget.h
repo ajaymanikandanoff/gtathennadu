@@ -11,7 +11,8 @@ class UTextBlock;
  * Wardrobe screen (UMG, built in code) for one character. Per slot (Top/Bottom/Shoes/Accessory):
  * previous/next buttons step through owned clothing; Save look / Load look keep a named outfit;
  * Close returns to gameplay. All changes go through UTMGameStateSubsystem so they persist in saves.
- * Note: there is no 3D preview yet - characters have no clothing meshes.
+ * Below them, colour rows (Top/Bottom/Shoes) step through a palette. Garments are drawn on the character in the world, so the
+ * change is visible as it is made (there is no separate 3D preview).
  */
 UCLASS()
 class THENMANN_API UTMWardrobeWidget : public UUserWidget
@@ -23,6 +24,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Wardrobe") void SetCharacter(ETMCharacterId NewCharacter);
 	UFUNCTION(BlueprintCallable, Category = "Wardrobe") void StepSlot(FName SlotName, int32 Direction);
+	/** Steps the slot's colour through the palette (Top/Bottom/Shoes); the garment on the character changes colour at once. */
+	UFUNCTION(BlueprintCallable, Category = "Wardrobe") void StepColour(FName SlotName, int32 Direction);
+	UFUNCTION(BlueprintPure, Category = "Wardrobe") FText GetColourText(FName SlotName) const;
 	UFUNCTION(BlueprintCallable, Category = "Wardrobe") void SaveLook();
 	UFUNCTION(BlueprintCallable, Category = "Wardrobe") void LoadLook();
 	UFUNCTION(BlueprintCallable, Category = "Wardrobe") void CloseWardrobe();
@@ -40,6 +44,12 @@ public:
 	UFUNCTION() void OnShoesNext() { StepSlot(TEXT("Shoes"), +1); }
 	UFUNCTION() void OnAccessoryPrev() { StepSlot(TEXT("Accessory"), -1); }
 	UFUNCTION() void OnAccessoryNext() { StepSlot(TEXT("Accessory"), +1); }
+	UFUNCTION() void OnTopColPrev() { StepColour(TEXT("Top"), -1); }
+	UFUNCTION() void OnTopColNext() { StepColour(TEXT("Top"), +1); }
+	UFUNCTION() void OnBottomColPrev() { StepColour(TEXT("Bottom"), -1); }
+	UFUNCTION() void OnBottomColNext() { StepColour(TEXT("Bottom"), +1); }
+	UFUNCTION() void OnShoesColPrev() { StepColour(TEXT("Shoes"), -1); }
+	UFUNCTION() void OnShoesColNext() { StepColour(TEXT("Shoes"), +1); }
 	UFUNCTION() void OnSaveLook() { SaveLook(); }
 	UFUNCTION() void OnLoadLook() { LoadLook(); }
 	UFUNCTION() void OnClose() { CloseWardrobe(); }
@@ -52,6 +62,7 @@ protected:
 	UPROPERTY() TObjectPtr<UTextBlock> TitleBlock;
 	UPROPERTY() TObjectPtr<UTextBlock> StatusBlock;
 	UPROPERTY() TMap<FName, TObjectPtr<UTextBlock>> ItemBlocks;
+	UPROPERTY() TMap<FName, TObjectPtr<UTextBlock>> ColourBlocks;
 
 	static const FName LookName;
 };

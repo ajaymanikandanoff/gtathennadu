@@ -51,6 +51,10 @@ struct FTMOutfit
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Bottom;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Shoes;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Accessory;
+	/** Colour override per slot: index into the wardrobe palette, -1 = the item's own colour. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 TopColor = -1;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 BottomColor = -1;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 ShoesColor = -1;
 };
 
 USTRUCT(BlueprintType)

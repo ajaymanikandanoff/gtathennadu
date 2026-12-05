@@ -21,6 +21,8 @@
 #include "UI/TMTeaShopWidget.h"
 #include "UI/TMWardrobeWidget.h"
 #include "Characters/TMCharacter.h"
+#include "Characters/TMOutfitComponent.h"
+#include "Characters/TMWardrobeCatalog.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/GameInstance.h"
@@ -210,6 +212,11 @@ namespace
 		{ FVector(0, 0, 92),          0.f, -2.f, TEXT("54_ch2_notice_board"), 2.0f },
 		{ FVector(0, 0, 92),          0.f, -2.f, TEXT("55_ch2_talk_murugesan"), 2.0f },
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("56_ch2_choice_screen"), 2.5f },
+		// Outfits: garments are separate meshes on the body; a camera in front shows them (the player stands at the gate)
+		{ FVector(600, -700, 92),    90.f, 0.f,  TEXT("57_outfit_ajay_default"), 1.2f },
+		{ FVector(600, -700, 92),    90.f, 0.f,  TEXT("58_outfit_ajay_festival_mix"), 1.2f },
+		{ FVector(600, -700, 92),    90.f, 0.f,  TEXT("59_outfit_asvi_default"), 1.2f },
+		{ FVector(600, -700, 92),    90.f, 0.f,  TEXT("60_outfit_asvi_mixed_colour"), 1.2f },
 	};
 
 	// ---- poses that depend on where the real-map places are ----
@@ -435,6 +442,32 @@ void ATMGameMode::TourStep()
 			St->NewGame(); Mis->StartMission(TEXT("M2_05"));
 			St->AddStoryScore(TEXT("Step_M2_05"), 2);   // the third step: the decision
 			Mis->Evaluate();
+		}
+	}
+	if (FCString::Strstr(Stop.Name, TEXT("_outfit_")))
+	{
+		UTMGameStateSubsystem* St = GetGameInstance()->GetSubsystem<UTMGameStateSubsystem>();
+		if (St && Player->Outfit)
+		{
+			St->NewGame();
+			const bool bAsvi = FCString::Strstr(Stop.Name, TEXT("_asvi_")) != nullptr;
+			const ETMCharacterId Id = bAsvi ? ETMCharacterId::Asvi : ETMCharacterId::Ajay;
+			if (Player->CharacterId != Id) { Player->SetCharacterId(Id); }
+			if (FCString::Strstr(Stop.Name, TEXT("festival_mix")))
+			{
+				for (const FName N : { FName("Ajay_FestivalShirt"), FName("Ajay_Shorts"), FName("Ajay_Sneakers") }) { St->UnlockClothing(N); }
+				St->EquipClothing(Id, TEXT("Top"), TEXT("Ajay_FestivalShirt")); St->EquipClothing(Id, TEXT("Bottom"), TEXT("Ajay_Shorts")); St->EquipClothing(Id, TEXT("Shoes"), TEXT("Ajay_Sneakers"));
+			}
+			if (FCString::Strstr(Stop.Name, TEXT("mixed_colour")))
+			{
+				for (const FName N : { FName("Asvi_MaroonTShirt"), FName("Asvi_Shorts") }) { St->UnlockClothing(N); }
+				St->EquipClothing(Id, TEXT("Top"), TEXT("Asvi_WhiteShirt")); St->EquipClothing(Id, TEXT("Bottom"), TEXT("Asvi_Shorts")); St->EquipClothing(Id, TEXT("Shoes"), TEXT("Asvi_Sneakers"));
+				for (int32 i = 0; i < 9; ++i) { St->StepSlotColour(Id, TEXT("Top"), +1); }   // palette index 8: yellow
+			}
+			Player->Outfit->Refresh();
+			const FVector Target = Player->GetActorLocation();
+			const FVector CamLoc = Target + Player->GetActorForwardVector() * 330.f + FVector(0.f, 0.f, 30.f);
+			if (ACameraActor* Cam = GetWorld()->SpawnActor<ACameraActor>(CamLoc, (Target + FVector(0, 0, 5) - CamLoc).Rotation())) { PC->SetViewTarget(Cam); }
 		}
 	}
 	if (FCString::Strstr(Stop.Name, TEXT("tea_counter_prompt")))
@@ -1517,6 +1550,7 @@ void ATMGameMode::RunMissionPhaseB()
 	Pump();
 	Mis->SkipScene();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M2_01")) && State->CurrentSave->Money == 1350 && Mis->GetActiveMissionId() == TEXT("M2_02"), "M2_01 complete: Rs. 100 reward, M2_02 starts");
+	MissionCheck(State->OwnsClothing(TEXT("Ajay_GreyTShirt")) && State->OwnsClothing(TEXT("Asvi_Shorts")) && State->OwnsClothing(TEXT("Ajay_Shorts")), "M2_01 also unlocks new clothes (grey T-shirt, shorts) in the wardrobe");
 
 	// ---------- M2_02 Cricket at Dusk (a decision)
 	Pump();
@@ -1938,6 +1972,96 @@ void ATMGameMode::RunRealismSelfTest()
 			if (!bFound) { UE_LOG(LogTemp, Display, TEXT("TM REALISM measured: landmark %s is MISSING"), Needed); }
 			RealismCheck(bFound, "each required landmark (Kalasalingam University, Vivekananda Rock, Thiruvalluvar Statue, Madurai Junction, Basilica, Port, Meenakshi temple) is placed");
 		}
+	}
+
+	// ---------- wardrobe: garments are separate meshes that follow the body skeleton
+	State->NewGame();
+	{
+		UTMOutfitComponent* Out = Player->Outfit;
+		RealismCheck(Out != nullptr, "AJAY has an outfit component");
+		RealismCheck(TMWardrobe::CatalogueCount() >= 17 && TMWardrobe::PaletteSize() == 16, "the wardrobe catalogue (17+ items) and the 16-colour palette are loaded");
+		int32 MeshesOk = 0;
+		for (const TCHAR* G : { TEXT("TShirt"), TEXT("Shirt"), TEXT("Jeans"), TEXT("Trousers"), TEXT("Shorts"), TEXT("Shoes") })
+		{
+			for (const bool bMale : { true, false }) { if (StaticLoadObject(USkeletalMesh::StaticClass(), nullptr, *TMWardrobe::GarmentMeshPath(FName(G), bMale))) { ++MeshesOk; } }
+		}
+		RealismCheck(MeshesOk == 12, "all 12 garment meshes (6 shapes x male/female body) load");
+		if (Out)
+		{
+			Out->Refresh();
+			USkeletalMeshComponent* Body = Player->GetMesh();
+			RealismCheck(Out->GetPieceMeshName(TEXT("Top")) == TEXT("GM_Manny_TShirt") && Out->GetPieceMeshName(TEXT("Bottom")) == TEXT("GM_Manny_Jeans") && !Out->IsWearing(TEXT("Shoes")),
+				"AJAY starts in the casual shirt and jeans, no shoes (each is its own mesh)");
+			USkeletalMeshComponent* Top = Out->GetPiece(TEXT("Top"));
+			RealismCheck(Top && Top->GetAttachParent() == Body && Top->LeaderPoseComponent.Get() == Body, "the shirt is attached to the body and follows its skeleton");
+			if (Top)
+			{
+				const FBox BB = Body->Bounds.GetBox(), TB = Top->Bounds.GetBox();
+				RealismCheck(TB.Min.X >= BB.Min.X - 5.f && TB.Max.X <= BB.Max.X + 5.f && TB.Min.Y >= BB.Min.Y - 5.f && TB.Max.Y <= BB.Max.Y + 5.f && TB.Min.Z >= BB.Min.Z - 5.f && TB.Max.Z <= BB.Max.Z + 5.f,
+					"the shirt is fitted to the body (its box lies within the body box plus 5 cm)");
+				RealismCheck(FVector::Dist(Body->GetBoneLocation(TEXT("hand_l")), Top->GetBoneLocation(TEXT("hand_l"))) < 0.5f && FVector::Dist(Body->GetBoneLocation(TEXT("calf_r")), Top->GetBoneLocation(TEXT("calf_r"))) < 0.5f,
+					"the garment's bones sit exactly on the body's bones");
+			}
+			// change items, colours, mix and match
+			State->UnlockClothing(TEXT("Ajay_FestivalShirt")); State->UnlockClothing(TEXT("Ajay_Shorts")); State->UnlockClothing(TEXT("Ajay_Sneakers")); State->UnlockClothing(TEXT("Ajay_MysteryShirt"));
+			State->EquipClothing(ETMCharacterId::Ajay, TEXT("Top"), TEXT("Ajay_FestivalShirt"));
+			Out->Refresh();
+			RealismCheck(Out->GetPieceMeshName(TEXT("Top")) == TEXT("GM_Manny_Shirt") && Out->GetPieceColor(TEXT("Top")).Equals(FLinearColor(FColor::FromHex(TEXT("#8C1B2B"))), 0.01f), "equipping the festival shirt swaps the top to the long-sleeve shirt in maroon");
+			State->EquipClothing(ETMCharacterId::Ajay, TEXT("Bottom"), TEXT("Ajay_Shorts"));
+			State->EquipClothing(ETMCharacterId::Ajay, TEXT("Shoes"), TEXT("Ajay_Sneakers"));
+			Out->Refresh();
+			RealismCheck(Out->GetPieceMeshName(TEXT("Bottom")) == TEXT("GM_Manny_Shorts") && Out->GetPieceMeshName(TEXT("Shoes")) == TEXT("GM_Manny_Shoes") && Out->GetPieceMeshName(TEXT("Top")) == TEXT("GM_Manny_Shirt"), "shorts and sneakers can be mixed with the shirt (each slot changes alone)");
+			State->StepSlotColour(ETMCharacterId::Ajay, TEXT("Bottom"), +1);
+			Out->Refresh();
+			RealismCheck(Out->GetPieceColor(TEXT("Bottom")).Equals(TMWardrobe::PaletteColor(0), 0.01f) && Out->GetPieceColor(TEXT("Top")).Equals(FLinearColor(FColor::FromHex(TEXT("#8C1B2B"))), 0.01f), "changing the bottom's colour leaves the top's colour alone");
+			State->StepSlotColour(ETMCharacterId::Ajay, TEXT("Bottom"), -1);
+			RealismCheck(State->GetSlotColour(ETMCharacterId::Ajay, TEXT("Bottom")) == -1, "stepping the colour back returns to the item's own colour");
+			State->StepSlotColour(ETMCharacterId::Ajay, TEXT("Top"), +1); State->StepSlotColour(ETMCharacterId::Ajay, TEXT("Top"), +1);
+			State->EquipClothing(ETMCharacterId::Ajay, TEXT("Top"), TEXT("Ajay_CasualShirt"));
+			RealismCheck(State->GetSlotColour(ETMCharacterId::Ajay, TEXT("Top")) == -1, "a different item starts in its own colour (the colour override is reset)");
+			// saved and restored
+			State->StepSlotColour(ETMCharacterId::Ajay, TEXT("Top"), +1); State->StepSlotColour(ETMCharacterId::Ajay, TEXT("Top"), +1); State->StepSlotColour(ETMCharacterId::Ajay, TEXT("Top"), +1);   // palette index 2 (grey)
+			RealismCheck(State->SaveToSlot(7), "the outfit is saved to a slot");
+			State->NewGame();
+			Out->Refresh();
+			RealismCheck(Out->GetPieceMeshName(TEXT("Bottom")) == TEXT("GM_Manny_Jeans") && !Out->IsWearing(TEXT("Shoes")), "New Game puts AJAY back in jeans without shoes");
+			RealismCheck(State->LoadFromSlot(7), "the slot loads");
+			Out->Refresh();
+			RealismCheck(Out->GetPieceMeshName(TEXT("Bottom")) == TEXT("GM_Manny_Shorts") && Out->GetPieceMeshName(TEXT("Shoes")) == TEXT("GM_Manny_Shoes") && Out->GetPieceColor(TEXT("Top")).Equals(TMWardrobe::PaletteColor(2), 0.01f), "loading the save brings back the shorts, shoes and the grey top");
+			State->DeleteSlot(7);
+			// an owned item with no catalogue entry draws nothing and does not crash
+			State->EquipClothing(ETMCharacterId::Ajay, TEXT("Top"), TEXT("Ajay_MysteryShirt"));
+			Out->Refresh();
+			RealismCheck(!Out->IsWearing(TEXT("Top")), "an item without a catalogue entry is listed but draws nothing");
+			// the wardrobe screen's colour row drives the same data
+			if (UTMWardrobeWidget* W = CreateWidget<UTMWardrobeWidget>(PC, UTMWardrobeWidget::StaticClass()))
+			{
+				State->NewGame();
+				W->SetCharacter(ETMCharacterId::Ajay);
+				RealismCheck(W->GetColourText(TEXT("Top")).ToString() == TEXT("Original"), "the wardrobe's Top colour row starts at 'Original'");
+				W->StepColour(TEXT("Top"), +1);
+				RealismCheck(W->GetColourText(TEXT("Top")).ToString() == TEXT("White") && State->GetSlotColour(ETMCharacterId::Ajay, TEXT("Top")) == 0, "its > button moves to the first palette colour (White)");
+				Out->Refresh();
+				RealismCheck(Out->GetPieceColor(TEXT("Top")).Equals(TMWardrobe::PaletteColor(0), 0.01f), "and the shirt on the character turns white");
+			}
+			State->NewGame();
+			Out->Refresh();
+		}
+		// ASVI wears the female-body set; story NPCs keep their plain look
+		ATMCharacter* AsviChar = nullptr; ATMCharacter* RahmathChar = nullptr;
+		for (TActorIterator<ATMCharacter> It(World); It; ++It)
+		{
+			if (*It != Player && It->CharacterId == ETMCharacterId::Asvi && It->NpcId.IsNone()) { AsviChar = *It; }
+			if (It->NpcId == TEXT("Rahmath")) { RahmathChar = *It; }
+		}
+		RealismCheck(AsviChar && AsviChar->Outfit, "ASVI is in the world with an outfit component");
+		if (AsviChar && AsviChar->Outfit)
+		{
+			AsviChar->Outfit->Refresh();
+			RealismCheck(AsviChar->Outfit->GetPieceMeshName(TEXT("Top")) == TEXT("GM_Quinn_TShirt") && AsviChar->Outfit->GetPieceMeshName(TEXT("Bottom")) == TEXT("GM_Quinn_Jeans"), "ASVI wears the teal top and jeans cut for her body (Quinn set)");
+			RealismCheck(AsviChar->GetActorScale3D().X < 0.95f, "and she is still shorter than AJAY");
+		}
+		RealismCheck(RahmathChar && RahmathChar->Outfit && !RahmathChar->Outfit->IsWearing(TEXT("Top")), "Rahmath Begum (a story NPC) has no garment meshes");
 	}
 
 	// ---------- title screen

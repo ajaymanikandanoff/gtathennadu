@@ -95,6 +95,8 @@ void UTMMissionSubsystem::LoadData()
 				M.StartMessageText = Str(O, TEXT("startMessage"));
 				M.EndObjective = Str(O, TEXT("endObjective"));
 				M.CutsceneOnStart = FName(*Str(O, TEXT("cutsceneOnStart")));
+				const TArray<TSharedPtr<FJsonValue>>* Unlocks = nullptr;
+				if (O->TryGetArrayField(TEXT("unlockClothing"), Unlocks)) { for (const TSharedPtr<FJsonValue>& UV : *Unlocks) { M.UnlockClothing.Add(FName(*UV->AsString())); } }
 				const TArray<TSharedPtr<FJsonValue>>* Steps = nullptr;
 				if (O->TryGetArrayField(TEXT("steps"), Steps))
 				{
@@ -456,6 +458,8 @@ void UTMMissionSubsystem::CompleteMission(const FTMMissionDef& M)
 	if (!M.CompleteFlag.IsNone()) { State->SetStoryFlag(M.CompleteFlag); }
 	UpdateMissionMarkers(NAME_None);
 	FString Notice = FString::Printf(TEXT("Mission complete: %s  (+Rs. %d)"), *M.Title.ToString(), M.Reward);
+	for (const FName Item : M.UnlockClothing) { State->UnlockClothing(Item); }
+	if (!M.UnlockClothing.IsEmpty()) { Notice += TEXT("  New clothes in your wardrobe."); }
 	UE_LOG(LogTemp, Display, TEXT("TM: mission complete: %s (%s)"), *M.Id.ToString(), *M.Title.ToString());
 	BegunKey.Reset();
 	if (!M.Next.IsNone() && FindMission(M.Next))

@@ -1,4 +1,5 @@
 #include "SaveSystem/TMGameStateSubsystem.h"
+#include "Characters/TMWardrobeCatalog.h"
 #include "Kismet/GameplayStatics.h"
 #include "Story/TMEndingResolver.h"
 
@@ -21,6 +22,14 @@ FName UTMGameStateSubsystem::PairKey(FName A, FName B)
 	return SA.Compare(SB, ESearchCase::IgnoreCase) <= 0
 		? FName(*FString::Printf(TEXT("%s|%s"), *SA, *SB))
 		: FName(*FString::Printf(TEXT("%s|%s"), *SB, *SA));
+}
+
+int32* UTMGameStateSubsystem::ColourRef(FTMOutfit& Outfit, FName Slot)
+{
+	if (Slot == TEXT("Top")) { return &Outfit.TopColor; }
+	if (Slot == TEXT("Bottom")) { return &Outfit.BottomColor; }
+	if (Slot == TEXT("Shoes")) { return &Outfit.ShoesColor; }
+	return nullptr;
 }
 
 FName* UTMGameStateSubsystem::SlotRef(FTMOutfit& Outfit, FName Slot)
@@ -123,7 +132,7 @@ bool UTMGameStateSubsystem::EquipClothing(ETMCharacterId Character, FName Slot, 
 {
 	if (!OwnsClothing(ItemId)) { return false; }
 	FTMOutfit& Outfit = CurrentSave->CurrentOutfits.FindOrAdd(Character);
-	if (FName* Ref = SlotRef(Outfit, Slot)) { *Ref = ItemId; return true; }
+	if (FName* Ref = SlotRef(Outfit, Slot)) { if (*Ref != ItemId) { if (int32* Col = ColourRef(Outfit, Slot)) { *Col = -1; } } *Ref = ItemId; return true; }
 	return false;
 }
 
@@ -160,9 +169,29 @@ FName UTMGameStateSubsystem::GetItemSlot(FName ItemId)
 {
 	const FString S = ItemId.ToString();
 	if (S.Contains(TEXT("Shirt")) || S.Contains(TEXT("Top"))) { return TEXT("Top"); }
-	if (S.Contains(TEXT("Jeans")) || S.Contains(TEXT("Trousers"))) { return TEXT("Bottom"); }
+	if (S.Contains(TEXT("Jeans")) || S.Contains(TEXT("Trousers")) || S.Contains(TEXT("Shorts"))) { return TEXT("Bottom"); }
 	if (S.Contains(TEXT("Shoes")) || S.Contains(TEXT("Sneakers")) || S.Contains(TEXT("Boots"))) { return TEXT("Shoes"); }
 	return TEXT("Accessory");
+}
+
+int32 UTMGameStateSubsystem::GetSlotColour(ETMCharacterId Character, FName Slot) const
+{
+	FTMOutfit O = GetCurrentOutfit(Character);
+	const int32* C = ColourRef(O, Slot);
+	return C ? *C : -1;
+}
+
+int32 UTMGameStateSubsystem::StepSlotColour(ETMCharacterId Character, FName Slot, int32 Direction)
+{
+	FTMOutfit& Outfit = CurrentSave->CurrentOutfits.FindOrAdd(Character);
+	int32* C = ColourRef(Outfit, Slot);
+	if (!C) { return -1; }
+	const int32 N = TMWardrobe::PaletteSize();
+	// positions: -1 (original), 0..N-1 (palette)
+	const int32 Pos = *C + 1;
+	const int32 Next = ((Pos + (Direction >= 0 ? 1 : -1)) % (N + 1) + (N + 1)) % (N + 1);
+	*C = Next - 1;
+	return *C;
 }
 
 FText UTMGameStateSubsystem::GetClothingDisplayName(FName ItemId)
@@ -209,7 +238,9 @@ FName UTMGameStateSubsystem::StepClothing(ETMCharacterId Character, FName Slot, 
 	const int32 Index = Candidates.IndexOfByKey(*Ref);
 	const int32 Count = Candidates.Num();
 	const int32 Start = (Index == INDEX_NONE) ? (Direction >= 0 ? -1 : 0) : Index;
-	*Ref = Candidates[((Start + (Direction >= 0 ? 1 : -1)) % Count + Count) % Count];
+	const FName Picked = Candidates[((Start + (Direction >= 0 ? 1 : -1)) % Count + Count) % Count];
+	if (Picked != *Ref) { if (int32* Col = ColourRef(Outfit, Slot)) { *Col = -1; } }   // a different item starts in its own colour
+	*Ref = Picked;
 	if (Character == ETMCharacterId::Ajay) { SetStoryFlag(TEXT("Wardrobe_Changed")); }   // Chapter 1 tutorial step
 	return *Ref;
 }

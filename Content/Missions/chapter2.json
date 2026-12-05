@@ -8,6 +8,7 @@
       "title": "Festival Ready",
       "next": "M2_02",
       "reward": 100,
+      "unlockClothing": ["Ajay_GreyTShirt", "Ajay_FestivalShirt", "Ajay_Shorts", "Asvi_MaroonTShirt", "Asvi_Shorts"],
       "startMessage": "The temple festival is in three days! Rahmath akka needs help with the lights. Go and see her.",
       "steps": [
         { "text": "Talk to Rahmath Begum about the festival (E)", "flag": "Festival_Briefed", "target": "Rahmath", "targetName": "Rahmath Begum" },

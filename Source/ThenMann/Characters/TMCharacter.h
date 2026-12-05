@@ -11,6 +11,7 @@ class UInputAction;
 class UInputMappingContext;
 class ATMInteractable;
 class ATMVehicle;
+class UTMOutfitComponent;
 struct FInputActionValue;
 
 /** Base third-person character (AJAY, ASVI, AFI derive from / configure this). */
@@ -89,6 +90,9 @@ public:
 	/** Changes who this pawn is (AJAY/ASVI/AFI) and refreshes the look. */
 	UFUNCTION(BlueprintCallable, Category = "Character")
 	void SetCharacterId(ETMCharacterId NewId);
+
+	/** The garments this character wears (saved wardrobe outfit). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Character") TObjectPtr<UTMOutfitComponent> Outfit;
 
 	/** Name of the skeletal mesh asset currently shown (for tests/logging). */
 	UFUNCTION(BlueprintPure, Category = "Character")

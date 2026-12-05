@@ -1,4 +1,5 @@
 #include "UI/TMWardrobeWidget.h"
+#include "Characters/TMWardrobeCatalog.h"
 
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
@@ -63,7 +64,7 @@ bool UTMWardrobeWidget::Initialize()
 	UCanvasPanelSlot* PanelSlot = Root->AddChildToCanvas(Panel);
 	PanelSlot->SetAnchors(FAnchors(0.5f, 0.5f));
 	PanelSlot->SetAlignment(FVector2D(0.5f, 0.5f));
-	PanelSlot->SetSize(FVector2D(620.f, 420.f));
+	PanelSlot->SetSize(FVector2D(620.f, 560.f));
 
 	UVerticalBox* Column = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
 	Panel->SetContent(Column);
@@ -99,6 +100,33 @@ bool UTMWardrobeWidget::Initialize()
 		AddCell(Row, LabelBox, 0.f);
 		AddCell(Row, Prev, 0.f);
 		AddCell(Row, Item, 1.f);
+		AddCell(Row, Next, 0.f);
+		Column->AddChildToVerticalBox(Row)->SetPadding(FMargin(0.f, 4.f));
+	}
+
+	// Colour rows: independent colour for the top, the bottom and the shoes.
+	static const TCHAR* const ColSlots[3] = { TEXT("Top"), TEXT("Bottom"), TEXT("Shoes") };
+	for (int32 i = 0; i < 3; ++i)
+	{
+		UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+		UTextBlock* Label = Text(WidgetTree, FString(ColSlots[i]) + TEXT(" colour"), 18);
+		UButton* Prev = MakeButton(WidgetTree, TEXT("<"));
+		UButton* Next = MakeButton(WidgetTree, TEXT(">"));
+		UTextBlock* Val = Text(WidgetTree, TEXT("-"), 18);
+		ColourBlocks.Add(FName(ColSlots[i]), Val);
+		switch (i)
+		{
+		case 0: Prev->OnClicked.AddDynamic(this, &UTMWardrobeWidget::OnTopColPrev);    Next->OnClicked.AddDynamic(this, &UTMWardrobeWidget::OnTopColNext); break;
+		case 1: Prev->OnClicked.AddDynamic(this, &UTMWardrobeWidget::OnBottomColPrev); Next->OnClicked.AddDynamic(this, &UTMWardrobeWidget::OnBottomColNext); break;
+		default: Prev->OnClicked.AddDynamic(this, &UTMWardrobeWidget::OnShoesColPrev);  Next->OnClicked.AddDynamic(this, &UTMWardrobeWidget::OnShoesColNext); break;
+		}
+		USizeBox* LabelBox = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
+		LabelBox->SetWidthOverride(130.f);
+		LabelBox->AddChild(Label);
+		Val->SetJustification(ETextJustify::Center);
+		AddCell(Row, LabelBox, 0.f);
+		AddCell(Row, Prev, 0.f);
+		AddCell(Row, Val, 1.f);
 		AddCell(Row, Next, 0.f);
 		Column->AddChildToVerticalBox(Row)->SetPadding(FMargin(0.f, 4.f));
 	}
@@ -152,6 +180,26 @@ void UTMWardrobeWidget::RefreshRows()
 			(*Block)->SetText(UTMGameStateSubsystem::GetClothingDisplayName(P.Value));
 		}
 	}
+	for (const TPair<FName, TObjectPtr<UTextBlock>>& C : ColourBlocks)
+	{
+		if (C.Value) { C.Value->SetText(TMWardrobe::PaletteName(State->GetSlotColour(Character, C.Key))); }
+	}
+}
+
+void UTMWardrobeWidget::StepColour(FName SlotName, int32 Direction)
+{
+	if (UTMGameStateSubsystem* State = StateOf(this))
+	{
+		State->StepSlotColour(Character, SlotName, Direction);
+		if (StatusBlock) { StatusBlock->SetText(FText::GetEmpty()); }
+		RefreshRows();
+	}
+}
+
+FText UTMWardrobeWidget::GetColourText(FName SlotName) const
+{
+	const TObjectPtr<UTextBlock>* Block = ColourBlocks.Find(SlotName);
+	return Block ? (*Block)->GetText() : FText::GetEmpty();
 }
 
 void UTMWardrobeWidget::StepSlot(FName SlotName, int32 Direction)
