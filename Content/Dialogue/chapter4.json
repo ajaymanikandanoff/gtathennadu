@@ -1,0 +1,793 @@
+{
+  "_note": "DRAFT Tamil lines for Chapter 4 (Nellai Chronicles). Written by an AI assistant: MUST be reviewed and corrected by a fluent Tamil speaker before release. English is the subtitle. Kareem, Gopal, Fathima, Subbiah, Hameed and the registry office, hospital and Collectorate are fictional.",
+  "scenes": {
+    "Bus_To_Nellai": {
+      "notice": "Tirunelveli. The bus is a short cut across the region.",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "காலை பஸ் தென்காசியை விட்டு கிளம்பியது. திருநெல்வேலி நோக்கி.",
+          "english": "The morning bus leaves Tenkasi, heading for Tirunelveli."
+        },
+        {
+          "speaker": "ASVI (phone)",
+          "tamil": "அஜய், பாலனோட நகல்ல நிலம் திருநெல்வேலி பதிவு அலுவலகத்துல பதிவாயிருக்கு. கரீம் அண்ணா உன்னை சந்திப்பார்.",
+          "english": "Ajay, in Balan's copy the land was registered at the Tirunelveli registry office. Kareem anna will meet you."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "நெல்லை ஜங்ஷன் அருகே இறங்கினீங்க.",
+          "english": "You step off near Nellai Junction."
+        }
+      ]
+    },
+    "Kareem_Meet_Print": {
+      "setFlag": "Talked_Kareem",
+      "lines": [
+        {
+          "speaker": "Abdul Kareem",
+          "tamil": "தம்பி, மதுரை பத்திரிகையில பழனி பேரு வந்ததை நான் படிச்சேன். அது நீங்க தானா?",
+          "english": "Thambi, I read Pazhani's name in the Madurai paper. Was that you?"
+        },
+        {
+          "speaker": "Abdul Kareem",
+          "tamil": "நான் அப்துல் கரீம், ஆட்டோ ஓட்டுறேன். நெல்லையில எந்த தெருவும் எனக்குத் தெரியும். எங்க போகணும்?",
+          "english": "I am Abdul Kareem, I drive an auto. I know every street in Nellai. Where do you want to go?"
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "பதிவு அலுவலகம், அப்புறம் ஆஸ்பத்திரி.",
+          "english": "The registry office, then the hospital."
+        }
+      ]
+    },
+    "Kareem_Meet_Hold": {
+      "setFlag": "Talked_Kareem",
+      "lines": [
+        {
+          "speaker": "Abdul Kareem",
+          "tamil": "தம்பி, மதுரை செய்தி இன்னும் வரலைன்னு கேள்விப்பட்டேன். இங்க பதிவுகளை சரிபாருங்க.",
+          "english": "Thambi, I heard the Madurai story has not come out yet. Check the records here."
+        },
+        {
+          "speaker": "Abdul Kareem",
+          "tamil": "நான் அப்துல் கரீம், ஆட்டோ ஓட்டுறேன். நெல்லையில எந்த தெருவும் எனக்குத் தெரியும். எங்க போகணும்?",
+          "english": "I am Abdul Kareem, I drive an auto. I know every street in Nellai. Where do you want to go?"
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "பதிவு அலுவலகம், அப்புறம் ஆஸ்பத்திரி.",
+          "english": "The registry office, then the hospital."
+        }
+      ]
+    },
+    "Kareem_Meet_Protect": {
+      "setFlag": "Talked_Kareem",
+      "lines": [
+        {
+          "speaker": "Abdul Kareem",
+          "tamil": "தம்பி, பாலனை பாதுகாத்த விஷயம் கேள்விப்பட்டேன். நல்ல மனசு.",
+          "english": "Thambi, I heard you protected Balan. A good heart."
+        },
+        {
+          "speaker": "Abdul Kareem",
+          "tamil": "நான் அப்துல் கரீம், ஆட்டோ ஓட்டுறேன். நெல்லையில எந்த தெருவும் எனக்குத் தெரியும். எங்க போகணும்?",
+          "english": "I am Abdul Kareem, I drive an auto. I know every street in Nellai. Where do you want to go?"
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "பதிவு அலுவலகம், அப்புறம் ஆஸ்பத்திரி.",
+          "english": "The registry office, then the hospital."
+        }
+      ]
+    },
+    "Kareem_Meet": {
+      "setFlag": "Talked_Kareem",
+      "lines": [
+        {
+          "speaker": "Abdul Kareem",
+          "tamil": "நான் அப்துல் கரீம், ஆட்டோ ஓட்டுறேன். நெல்லையில எந்த தெருவும் எனக்குத் தெரியும். எங்க போகணும்?",
+          "english": "I am Abdul Kareem, I drive an auto. I know every street in Nellai. Where do you want to go?"
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "பதிவு அலுவலகம், அப்புறம் ஆஸ்பத்திரி.",
+          "english": "The registry office, then the hospital."
+        }
+      ]
+    },
+    "Kareem_Idle": {
+      "lines": [
+        {
+          "speaker": "Abdul Kareem",
+          "tamil": "நெல்லை அல்வா சாப்பிட்டீங்களா தம்பி? முதல்ல அது தான்.",
+          "english": "Have you eaten Nellai halwa, thambi? That comes first."
+        }
+      ]
+    },
+    "Gopal_Meet_Print": {
+      "setFlag": "Talked_Gopal",
+      "lines": [
+        {
+          "speaker": "Record-keeper Gopal",
+          "tamil": "நீங்க மதுரை செய்தியில வந்த பையனா? இங்க யாரும் பேசாதீங்க, சுவருக்கும் காது உண்டு.",
+          "english": "Are you the boy from the Madurai story? Nobody talks here, the walls have ears."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "சர்வே 214/B பதிவு பழைய ரிஜிஸ்டர்ல இருக்கணும். பார்க்கலாமா?",
+          "english": "The Survey 214/B entry should be in the old register. May I see it?"
+        },
+        {
+          "speaker": "Record-keeper Gopal",
+          "tamil": "ரிஜிஸ்டர் வெளியே மேசைல இருக்கு. ஆனா எப்படின்னு நீங்க தான் முடிவு பண்ணணும்.",
+          "english": "The register is on the table outside. But how you go about it is up to you."
+        }
+      ]
+    },
+    "Gopal_Meet": {
+      "setFlag": "Talked_Gopal",
+      "lines": [
+        {
+          "speaker": "Record-keeper Gopal",
+          "tamil": "வாங்க தம்பி. பதிவு அலுவலகத்துல என்ன வேணும்?",
+          "english": "Come, thambi. What do you want at the registry office?"
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "சர்வே 214/B பதிவு பழைய ரிஜிஸ்டர்ல இருக்கணும். பார்க்கலாமா?",
+          "english": "The Survey 214/B entry should be in the old register. May I see it?"
+        },
+        {
+          "speaker": "Record-keeper Gopal",
+          "tamil": "ரிஜிஸ்டர் வெளியே மேசைல இருக்கு. ஆனா எப்படின்னு நீங்க தான் முடிவு பண்ணணும்.",
+          "english": "The register is on the table outside. But how you go about it is up to you."
+        }
+      ]
+    },
+    "Gopal_Idle": {
+      "lines": [
+        {
+          "speaker": "Record-keeper Gopal",
+          "tamil": "அலுவலக நேரம் முடியப்போகுது. சீக்கிரம் பாருங்க.",
+          "english": "Office hours are about to end. Look quickly."
+        }
+      ]
+    },
+    "Register_Fee": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "அண்ணா, ஒரு சின்ன \"கட்டணம்\" இருக்கும்னு கேள்விப்பட்டேன்.",
+          "english": "Anna, I heard there might be a small \"fee\"."
+        },
+        {
+          "speaker": "Record-keeper Gopal",
+          "tamil": "புத்திசாலி பையன். வாங்க, பாருங்க. ஆனா நான் எதுவும் பார்க்கலை.",
+          "english": "A clever boy. Come, look. But I saw nothing."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "ரிஜிஸ்டர் திறந்தது. ஆனா உங்க சட்டைப்பை லேசாச்சு.",
+          "english": "The register opens. But your pocket is lighter."
+        }
+      ]
+    },
+    "Register_Form": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "முறைப்படி விண்ணப்பம் தரேன். என்ன படிவம் வேணும்?",
+          "english": "I will apply properly. Which form do you need?"
+        },
+        {
+          "speaker": "Record-keeper Gopal",
+          "tamil": "முறைப்படியா? அரிதா இருக்கே... சரி, மூணு மணி நேரம் ஆகும். ரிஜிஸ்டரை எடுத்து தரேன்.",
+          "english": "Properly? That is rare... All right, it will take three hours. I will fetch the register."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "மூணு மணி நேரம் காத்திருந்தீங்க. ரிஜிஸ்டர் உங்க முன்னாடி.",
+          "english": "You wait three hours. The register is in front of you."
+        }
+      ]
+    },
+    "Register_Press": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "பிரியா தர்ஷினியோட பத்திரிகை வெளியே காத்திருக்கு. ஒத்துழைச்சா நல்லது.",
+          "english": "Priya Dharshini's paper is waiting outside. It would be good if you cooperated."
+        },
+        {
+          "speaker": "Record-keeper Gopal",
+          "tamil": "ஐயோ, பத்திரிகையா? சரி சரி, எடுத்துக்கோங்க! என் பேரை மட்டும் எழுதாதீங்க!",
+          "english": "Oh no, the press? All right, take it! Just do not write my name!"
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "அவர் பயந்து ரிஜிஸ்டரை நீட்டினார்.",
+          "english": "Frightened, he pushes the register towards you."
+        }
+      ]
+    },
+    "RegisterExamine": {
+      "setFlag": "Register_Read",
+      "notice": "Clue: Survey 214/B was sold on a power of attorney without Mama's signature; another plot, 87/A (owner Hameed), shows only a thumbprint.",
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "சர்வே 214/B... பதிவு செய்தவர் \"பழனி, பவர் ஆஃப் அட்டர்னி\". மாமாவோட கையெழுத்தே இல்லை!",
+          "english": "Survey 214/B... registered by \"Pazhani, power of attorney\". There is no signature from Mama at all!"
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "அதே வாரம் இன்னொரு நிலம்: சர்வே 87/A, உரிமையாளர் ஹமீது. அவருக்கும் கையெழுத்து கைரேகை மட்டும்.",
+          "english": "Another plot the same week: Survey 87/A, owner Hameed. There too only a thumbprint."
+        },
+        {
+          "speaker": "ASVI (phone)",
+          "tamil": "போட்டோ எடு அஜய். ஹமீது யார்னு பார்க்கலாம்.",
+          "english": "Take a photo, Ajay. Let us find out who Hameed is."
+        }
+      ]
+    },
+    "Fathima_Meet_Fee": {
+      "setFlag": "Talked_Fathima",
+      "lines": [
+        {
+          "speaker": "Nurse Fathima",
+          "tamil": "நீங்க தான் அஜயா? கோபால் கிட்ட பணம் கொடுத்து ரிஜிஸ்டர் பார்த்தீங்கன்னு கேள்விப்பட்டேன். அவர் எல்லார்கிட்டயும் சொல்றார்.",
+          "english": "You are Ajay? I heard you paid Gopal to see the register. He tells everyone."
+        },
+        {
+          "speaker": "Nurse Fathima",
+          "tamil": "ஹமீது என்னோட மாமா. என்ன வேணும்?",
+          "english": "Hameed is my uncle. What do you need?"
+        }
+      ]
+    },
+    "Fathima_Meet_Form": {
+      "setFlag": "Talked_Fathima",
+      "lines": [
+        {
+          "speaker": "Nurse Fathima",
+          "tamil": "நீங்க முறைப்படி விண்ணப்பிச்சு ரிஜிஸ்டர் பார்த்தீங்களாம். இந்த காலத்துல அது அரிது.",
+          "english": "I hear you applied properly to see the register. That is rare these days."
+        },
+        {
+          "speaker": "Nurse Fathima",
+          "tamil": "ஹமீது என்னோட மாமா. என்ன வேணும்?",
+          "english": "Hameed is my uncle. What do you need?"
+        }
+      ]
+    },
+    "Fathima_Meet_Press": {
+      "setFlag": "Talked_Fathima",
+      "lines": [
+        {
+          "speaker": "Nurse Fathima",
+          "tamil": "பத்திரிகை பெயரை சொல்லி கோபாலை பயமுறுத்தினீங்களாம். அவர் நடுங்கிட்டார்.",
+          "english": "You scared Gopal with the name of the paper. He was shaking."
+        },
+        {
+          "speaker": "Nurse Fathima",
+          "tamil": "ஹமீது என்னோட மாமா. என்ன வேணும்?",
+          "english": "Hameed is my uncle. What do you need?"
+        }
+      ]
+    },
+    "Fathima_Meet": {
+      "setFlag": "Talked_Fathima",
+      "lines": [
+        {
+          "speaker": "Nurse Fathima",
+          "tamil": "ஹமீது என்னோட மாமா. என்ன வேணும்?",
+          "english": "Hameed is my uncle. What do you need?"
+        }
+      ]
+    },
+    "Fathima_Idle": {
+      "lines": [
+        {
+          "speaker": "Nurse Fathima",
+          "tamil": "எனக்கு வேலை இருக்கு அஜய். கவனமா போங்க.",
+          "english": "I have work, Ajay. Go carefully."
+        }
+      ]
+    },
+    "AdmissionExamine": {
+      "setFlag": "Admission_Read",
+      "notice": "Clue: Hameed was in the ICU the day his \"thumbprint\" was put on the sale deed.",
+      "lines": [
+        {
+          "speaker": "Nurse Fathima",
+          "tamil": "இது தான் அனுமதி பதிவேடு. மாமா ஹமீது அந்த வாரம் முழுக்க ICU-ல இருந்தாரு.",
+          "english": "This is the admission register. Uncle Hameed was in the ICU that whole week."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "பதிவுல அவர் கைரேகை வச்ச அதே நாள் அவர் மயக்கத்துல இருந்திருக்கார்! அவரால எப்படி கைரேகை வைக்க முடியும்?",
+          "english": "On the very day his thumbprint was put on the deed, he was unconscious! How could he leave a thumbprint?"
+        },
+        {
+          "speaker": "ASVI (phone)",
+          "tamil": "இது தான் அஜய், பெரிய ஆதாரம். போட்டோ எடு.",
+          "english": "This is it, Ajay, the big proof. Take the photo."
+        }
+      ]
+    },
+    "Fathima_Testify": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "ஃபாத்திமா, நீங்க நீதிமன்றத்துல சாட்சி சொல்ல முடியுமா?",
+          "english": "Fathima, could you testify in court?"
+        },
+        {
+          "speaker": "Nurse Fathima",
+          "tamil": "எனக்கு பயமா இருக்கு. ஆனா என் மாமாவுக்காக சொல்றேன்.",
+          "english": "I am afraid. But I will do it for my uncle."
+        }
+      ]
+    },
+    "Fathima_Quiet": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "ஃபாத்திமா, உங்க பேர் வெளிய வராது. பதிவேடு படம் மட்டும் போதும்.",
+          "english": "Fathima, your name will not come out. The photo of the register is enough."
+        },
+        {
+          "speaker": "Nurse Fathima",
+          "tamil": "நன்றி அஜய். என் வேலையும் மாமா குடும்பமும் பாதுகாப்பா இருக்கும்.",
+          "english": "Thank you, Ajay. My job and my uncle's family stay safe."
+        }
+      ]
+    },
+    "Fathima_Family": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "முதல்ல ஹமீது மாமா குடும்பத்துக்கு சொல்லுவோம். அவங்க முடிவு பண்ணட்டும்.",
+          "english": "Let us tell Hameed's family first. Let them decide."
+        },
+        {
+          "speaker": "Nurse Fathima",
+          "tamil": "சரி. அவங்க எல்லாரும் இன்னைக்கு சாயந்தரம் வீட்ல இருப்பாங்க. நான் கூட்டிட்டு வரேன்.",
+          "english": "All right. They will all be home this evening. I will bring them."
+        }
+      ]
+    },
+    "Subbiah_Meet": {
+      "setFlag": "Talked_Subbiah",
+      "lines": [
+        {
+          "speaker": "Deputy Collector Subbiah",
+          "tamil": "வாங்க வாங்க தம்பி. நீங்க தான் ஊரெல்லாம் கேள்வி கேட்டுட்டு திரியறவங்களா?",
+          "english": "Come, come, thambi. Are you the one going around asking questions everywhere?"
+        },
+        {
+          "speaker": "Deputy Collector Subbiah",
+          "tamil": "நிலம் வாங்கறது சட்டப்படி தான். நீங்க தேவையில்லாம கவலைப்படறீங்க.",
+          "english": "Buying land is perfectly lawful. You are worrying for nothing."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "அப்போ உங்க அலுவலகத்துல போட்ட நோட்டீஸ் யார் எழுதினது?",
+          "english": "Then who wrote the notice issued from your office?"
+        }
+      ]
+    },
+    "Subbiah_Idle": {
+      "lines": [
+        {
+          "speaker": "Deputy Collector Subbiah",
+          "tamil": "நான் பிஸியா இருக்கேன். நாளைக்கு வாங்க.",
+          "english": "I am busy. Come tomorrow."
+        }
+      ]
+    },
+    "VisitorsExamine": {
+      "setFlag": "Visitors_Read",
+      "notice": "Clue: the visitors' register shows Varman and Pazhani meeting Subbiah before the forged notice was issued under his signature.",
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "பார்வையாளர் பதிவேடு: \"ராஜேந்திர வர்மன்\" மூணு முறை, \"பழனி\" ஐந்து முறை. எல்லாம் சர்வே நோட்டீஸ் தேதிக்கு முன்னாடி.",
+          "english": "Visitors' register: \"Rajendra Varman\" three times, \"Pazhani\" five times. All before the date of the survey notice."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "நோட்டீஸ்ல கையெழுத்து போட்டது சுப்பையா. இவர் தான் கையெழுத்தை போலியா போட வச்சவர்!",
+          "english": "The notice was signed by Subbiah. He is the one who had the signature forged!"
+        },
+        {
+          "speaker": "ASVI (phone)",
+          "tamil": "இது தான் அந்த பெரிய ஆள் அஜய். போட்டோ எடு, சீக்கிரம்.",
+          "english": "That is the big man, Ajay. Take the photo, quickly."
+        }
+      ]
+    },
+    "Subbiah_Confront": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "ஐயா, உங்க அலுவலக பதிவேடு எல்லாத்தையும் சொல்லுது. நோட்டீஸ் உங்க கையெழுத்துல போலி.",
+          "english": "Sir, your own office register tells everything. The notice carries your forged signature."
+        },
+        {
+          "speaker": "Deputy Collector Subbiah",
+          "tamil": "என்ன... அமைதி! இதை இங்கேயே பேச வேணாம்!",
+          "english": "What... quiet! Let us not discuss this here!"
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "அலுவலகத்துல இருந்த எல்லாரும் திரும்பி பார்த்தாங்க. சுப்பையா முகம் வெளிறியது.",
+          "english": "Everyone in the office turns to look. Subbiah's face goes pale."
+        }
+      ]
+    },
+    "Subbiah_Record": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "நான் இங்க வந்ததே நிலம் பத்தி தெளிவா தெரிஞ்சுக்க தான்.",
+          "english": "I came here just to understand the land matter clearly."
+        },
+        {
+          "speaker": "Deputy Collector Subbiah",
+          "tamil": "எல்லாம் நம்ம ஆளுங்க கிட்ட பேசி முடிச்சாச்சு. நீங்க வெளிய பேசாம இருந்தா நல்லது.",
+          "english": "It is all settled with our people. It would be good if you kept quiet outside."
+        },
+        {
+          "speaker": "ASVI (phone)",
+          "tamil": "அஜய், ஃபோன்ல எல்லாம் பதிவாயிடுச்சு. இது நீதிமன்றத்துல நிற்கும்.",
+          "english": "Ajay, everything is recorded on the phone. This will stand in court."
+        }
+      ]
+    },
+    "Subbiah_Deal": {
+      "lines": [
+        {
+          "speaker": "Deputy Collector Subbiah",
+          "tamil": "தம்பி, உனக்கு பெரிய எதிர்காலம் இருக்கு. இந்த கவரை வாங்கிக்கோ, நாம நண்பர்கள்.",
+          "english": "Thambi, you have a big future. Take this envelope, and we are friends."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "...சரி. யாருக்கும் சொல்ல மாட்டேன்.",
+          "english": "...Fine. I will tell no one."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "கவர் கனமா இருந்தது. ஆனா உங்களுக்கு இதயம் இன்னும் கனமா இருந்தது.",
+          "english": "The envelope was heavy. But your heart was heavier."
+        }
+      ]
+    },
+    "Subbiah_Men": {
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "அலுவலகத்தை விட்டு வெளியே வந்தீங்க. தெருமுனைல மூணு பேர் உங்களை நோக்கி திரும்பினாங்க.",
+          "english": "You step out of the office. At the street corner three men turn towards you."
+        },
+        {
+          "speaker": "Subbiah's man",
+          "tamil": "அவன் தான்! ஐயா சொன்ன பையன்! விடாதே!",
+          "english": "That is him! The boy sir told us about! Do not let him go!"
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "ஓடு! ஷிப்ட் அழுத்தி ஓடு!",
+          "english": "Run! Hold Shift and run!"
+        }
+      ]
+    },
+    "Nellai_Safe": {
+      "setFlag": "Escaped_Nellai",
+      "lines": [
+        {
+          "speaker": "Abdul Kareem",
+          "tamil": "தம்பி, ஏறுங்க! இந்த தெரு எனக்கு தெரியும், அவங்க இங்க வர மாட்டாங்க!",
+          "english": "Thambi, get in! I know this street, they will not come here!"
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "நன்றி அண்ணா. உயிர் போயிடுச்சுன்னு நினைச்சேன்.",
+          "english": "Thank you, anna. I thought my life was gone."
+        }
+      ]
+    },
+    "Kareem_Night_Confront": {
+      "setFlag": "Talked_Kareem_Night",
+      "lines": [
+        {
+          "speaker": "Abdul Kareem",
+          "tamil": "நீங்க எல்லார் முன்னாடியும் சுப்பையாவை கேள்வி கேட்டீங்கன்னு ஊரே பேசுது. தைரியம்!",
+          "english": "The whole town is talking that you questioned Subbiah in front of everyone. Courage!"
+        },
+        {
+          "speaker": "Abdul Kareem",
+          "tamil": "கடைசி பஸ் சந்திப்புல நிக்குது. ஓடுங்க.",
+          "english": "The last bus is at the junction. Go."
+        }
+      ]
+    },
+    "Kareem_Night_Record": {
+      "setFlag": "Talked_Kareem_Night",
+      "lines": [
+        {
+          "speaker": "Abdul Kareem",
+          "tamil": "போன்ல பதிவு பண்ணிட்டீங்களாமே? புத்திசாலி. அதை பத்திரமா வச்சுக்கோங்க.",
+          "english": "You recorded him on the phone? Clever. Keep it safe."
+        },
+        {
+          "speaker": "Abdul Kareem",
+          "tamil": "கடைசி பஸ் சந்திப்புல நிக்குது. ஓடுங்க.",
+          "english": "The last bus is at the junction. Go."
+        }
+      ]
+    },
+    "Kareem_Night_Deal": {
+      "setFlag": "Talked_Kareem_Night",
+      "lines": [
+        {
+          "speaker": "Abdul Kareem",
+          "tamil": "தம்பி... சுப்பையா கவர் கொடுத்தாராமே. நீங்க வாங்கிட்டீங்களா?",
+          "english": "Thambi... they say Subbiah gave you an envelope. Did you take it?"
+        },
+        {
+          "speaker": "Abdul Kareem",
+          "tamil": "எதுவா இருந்தாலும் கடைசி பஸ் சந்திப்புல நிக்குது. ஓடுங்க.",
+          "english": "Whatever it is, the last bus is at the junction. Go."
+        }
+      ]
+    },
+    "Kareem_Night": {
+      "setFlag": "Talked_Kareem_Night",
+      "lines": [
+        {
+          "speaker": "Abdul Kareem",
+          "tamil": "கடைசி பஸ் சந்திப்புல நிக்குது. ஓடுங்க.",
+          "english": "The last bus is at the junction. Go."
+        }
+      ]
+    },
+    "KareemSafe_Idle": {
+      "lines": [
+        {
+          "speaker": "Abdul Kareem",
+          "tamil": "சீக்கிரம் பஸ் பிடிங்க தம்பி.",
+          "english": "Catch the bus quickly, thambi."
+        }
+      ]
+    },
+    "Night_Bus_Home": {
+      "notice": "Back in Tenkasi.",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "கடைசி பஸ் நெல்லையை விட்டு கிளம்பியது. தென்காசி நோக்கி.",
+          "english": "The last bus leaves Nellai, heading for Tenkasi."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "ஊர் திரும்பும்போது டீக்கடை இன்னும் திறந்திருந்தது.",
+          "english": "The tea stall was still open when you got home."
+        }
+      ]
+    },
+    "Rahmath_Nellai_Confront": {
+      "setFlag": "Talked_Rahmath_Nellai",
+      "lines": [
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "நெல்லையில சுப்பையாவை எல்லார் முன்னாடியும் கேள்வி கேட்டதா சொல்றாங்க. ஊரே உன் பின்னாடி இருக்கு அஜய்.",
+          "english": "They say you questioned Subbiah in front of everyone in Nellai. The town is behind you, Ajay."
+        },
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "ஆனா சுப்பையா சும்மா விட மாட்டார். கவனமா இரு.",
+          "english": "But Subbiah will not let it go. Be careful."
+        }
+      ]
+    },
+    "Rahmath_Nellai_Record": {
+      "setFlag": "Talked_Rahmath_Nellai",
+      "lines": [
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "போன்ல பதிவு பண்ணது நல்ல வேலை. இதை சட்டப்படி கொண்டு போகலாம்.",
+          "english": "Recording it was good work. This can go the lawful way."
+        },
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "ஆனா ஆதாரத்தை பத்திரமா வை அஜய். அவங்க தேடுவாங்க.",
+          "english": "But keep the proof safe, Ajay. They will be looking for it."
+        }
+      ]
+    },
+    "Rahmath_Nellai_Deal": {
+      "setFlag": "Talked_Rahmath_Nellai",
+      "lines": [
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "அஜய்... சுப்பையா கவர் கொடுத்ததா கேள்விப்பட்டேன். உண்மையா?",
+          "english": "Ajay... I heard Subbiah gave you an envelope. Is it true?"
+        },
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "நீ என்ன செஞ்சாலும் எனக்கு உன்னை தெரியும். ஆனா ஊர் என்ன நினைக்கும்னு யோசி.",
+          "english": "Whatever you did, I know you. But think what the town will think."
+        }
+      ]
+    },
+    "Rahmath_Nellai": {
+      "setFlag": "Talked_Rahmath_Nellai",
+      "lines": [
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "நெல்லை போய் வந்தியா அஜய்? டீ குடிச்சிட்டு சொல்லு.",
+          "english": "You went to Nellai, Ajay? Have tea and tell me."
+        }
+      ]
+    }
+  },
+  "npcs": {
+    "Kareem": {
+      "name": "Abdul Kareem",
+      "talks": [
+        {
+          "requiresMission": "M4_01",
+          "requiresFlag": "Priya_Print",
+          "unlessFlag": "Talked_Kareem",
+          "scene": "Kareem_Meet_Print"
+        },
+        {
+          "requiresMission": "M4_01",
+          "requiresFlag": "Priya_Hold",
+          "unlessFlag": "Talked_Kareem",
+          "scene": "Kareem_Meet_Hold"
+        },
+        {
+          "requiresMission": "M4_01",
+          "requiresFlag": "Priya_Protect",
+          "unlessFlag": "Talked_Kareem",
+          "scene": "Kareem_Meet_Protect"
+        },
+        {
+          "requiresMission": "M4_01",
+          "unlessFlag": "Talked_Kareem",
+          "scene": "Kareem_Meet"
+        },
+        {
+          "scene": "Kareem_Idle"
+        }
+      ]
+    },
+    "Gopal": {
+      "name": "Record-keeper Gopal",
+      "talks": [
+        {
+          "requiresMission": "M4_02",
+          "requiresFlag": "Priya_Print",
+          "unlessFlag": "Talked_Gopal",
+          "scene": "Gopal_Meet_Print"
+        },
+        {
+          "requiresMission": "M4_02",
+          "unlessFlag": "Talked_Gopal",
+          "scene": "Gopal_Meet"
+        },
+        {
+          "scene": "Gopal_Idle"
+        }
+      ]
+    },
+    "Fathima": {
+      "name": "Nurse Fathima",
+      "talks": [
+        {
+          "requiresMission": "M4_03",
+          "requiresFlag": "Register_Fee",
+          "unlessFlag": "Talked_Fathima",
+          "scene": "Fathima_Meet_Fee"
+        },
+        {
+          "requiresMission": "M4_03",
+          "requiresFlag": "Register_Form",
+          "unlessFlag": "Talked_Fathima",
+          "scene": "Fathima_Meet_Form"
+        },
+        {
+          "requiresMission": "M4_03",
+          "requiresFlag": "Register_Press",
+          "unlessFlag": "Talked_Fathima",
+          "scene": "Fathima_Meet_Press"
+        },
+        {
+          "requiresMission": "M4_03",
+          "unlessFlag": "Talked_Fathima",
+          "scene": "Fathima_Meet"
+        },
+        {
+          "scene": "Fathima_Idle"
+        }
+      ]
+    },
+    "Subbiah": {
+      "name": "Deputy Collector Subbiah",
+      "talks": [
+        {
+          "requiresMission": "M4_04",
+          "unlessFlag": "Talked_Subbiah",
+          "scene": "Subbiah_Meet"
+        },
+        {
+          "scene": "Subbiah_Idle"
+        }
+      ]
+    },
+    "KareemSafe": {
+      "name": "Abdul Kareem",
+      "talks": [
+        {
+          "requiresMission": "M4_05",
+          "requiresFlag": "Subbiah_Confront",
+          "unlessFlag": "Talked_Kareem_Night",
+          "scene": "Kareem_Night_Confront"
+        },
+        {
+          "requiresMission": "M4_05",
+          "requiresFlag": "Subbiah_Record",
+          "unlessFlag": "Talked_Kareem_Night",
+          "scene": "Kareem_Night_Record"
+        },
+        {
+          "requiresMission": "M4_05",
+          "requiresFlag": "Subbiah_Deal",
+          "unlessFlag": "Talked_Kareem_Night",
+          "scene": "Kareem_Night_Deal"
+        },
+        {
+          "requiresMission": "M4_05",
+          "unlessFlag": "Talked_Kareem_Night",
+          "scene": "Kareem_Night"
+        },
+        {
+          "scene": "KareemSafe_Idle"
+        }
+      ]
+    },
+    "Rahmath": {
+      "name": "Rahmath Begum",
+      "talks": [
+        {
+          "requiresMission": "M4_05",
+          "requiresFlag": "Subbiah_Confront",
+          "unlessFlag": "Talked_Rahmath_Nellai",
+          "scene": "Rahmath_Nellai_Confront"
+        },
+        {
+          "requiresMission": "M4_05",
+          "requiresFlag": "Subbiah_Record",
+          "unlessFlag": "Talked_Rahmath_Nellai",
+          "scene": "Rahmath_Nellai_Record"
+        },
+        {
+          "requiresMission": "M4_05",
+          "requiresFlag": "Subbiah_Deal",
+          "unlessFlag": "Talked_Rahmath_Nellai",
+          "scene": "Rahmath_Nellai_Deal"
+        },
+        {
+          "requiresMission": "M4_05",
+          "unlessFlag": "Talked_Rahmath_Nellai",
+          "scene": "Rahmath_Nellai"
+        }
+      ]
+    }
+  }
+}

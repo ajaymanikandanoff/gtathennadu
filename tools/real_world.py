@@ -356,6 +356,51 @@ M_CHASE_SPAWN = (5197712.0, 1785986.0)
 M_SAFE = (5184417.0, 1794287.0, 149.0, 550.0)
 madurai_npc('NPC_PriyaSafe', 'PriyaSafe', 'Priya Dharshini', 'afi', M_SAFE[0], M_SAFE[1], M_SAFE[2], M_SAFE[3], 0)
 
+# ---------------------------------------------------------------- Chapter 4 places (Nellai Chronicles, Tirunelveli)
+# Same method as Madurai: every site sits beside a REAL Tirunelveli road point (Content/World/tirunelveli_world.json, checked against the
+# building footprints). The Sub-Registrar office, hospital and Collectorate are FICTIONAL stand-in boxes; positions are chosen, not copied.
+def nellai_stake(label, tag, scene, photo, prompt, rx, ry, yaw, wd, lx):
+    sx_, sy_ = wp(rx, ry, yaw, lx, wd / 2.0 + 150.0)
+    st = eas.spawn_actor_from_class(unreal.TMSurveyStake, unreal.Vector(sx_, sy_, 85))
+    st.set_actor_label(label)
+    st.set_actor_scale3d(unreal.Vector(0.8, 0.5, 0.5))
+    st.set_actor_rotation(unreal.Rotator(0, 0, yaw), False)
+    st.set_editor_property('tags', [unreal.Name(tag)])
+    st.set_editor_property('scene_id', unreal.Name(scene))
+    st.set_editor_property('photo_flag', unreal.Name(photo))
+    st.set_editor_property('photo_range', 500.0)
+    st.set_editor_property('prompt_text', unreal.Text(prompt))
+    try:
+        lm = mat('templelight')
+        if lm:
+            st.get_editor_property('mesh').set_material(0, lm)
+    except Exception as e:
+        unreal.log_warning('NELLAI_STAKE_MATERIAL_SKIPPED: %s' % e)
+
+
+N_ARR = (-375088.0, 1974253.0, -29.0, 600.0)          # Nellai Junction road point
+madurai_npc('NPC_Kareem', 'Kareem', 'Abdul Kareem', 'ajay', N_ARR[0], N_ARR[1], N_ARR[2], N_ARR[3], 1500)
+N_REC = (-342497.0, 2005874.0, 76.0, 550.0)           # Sub-Registrar office (fictional)
+madurai_site('Records', *N_REC[:2], N_REC[2], N_REC[3], 1400, 1500, 500, 'stone', 'teared')
+madurai_board('Records_Sign', N_REC[0], N_REC[1], N_REC[2], N_REC[3], 0, 560, 'Sub-Registrar Office (fictional)')
+madurai_npc('NPC_Gopal', 'Gopal', 'Record-keeper Gopal', 'ajay', N_REC[0], N_REC[1], N_REC[2], N_REC[3], -500)
+nellai_stake('NellaiRegister', 'NellaiRegister', 'RegisterExamine', 'Photo_Register', 'Read the old register', N_REC[0], N_REC[1], N_REC[2], N_REC[3], 700)
+N_HOS = (-418246.0, 1978525.0, 157.0, 800.0)          # Government Hospital (fictional)
+madurai_site('Hospital', *N_HOS[:2], N_HOS[2], N_HOS[3], 2000, 2000, 900, 'stone', 'teared')
+madurai_board('Hospital_Sign', N_HOS[0], N_HOS[1], N_HOS[2], N_HOS[3], 0, 700, 'Government Hospital (fictional)')
+madurai_npc('NPC_Fathima', 'Fathima', 'Nurse Fathima', 'afi', N_HOS[0], N_HOS[1], N_HOS[2], N_HOS[3], -500)
+nellai_stake('NellaiAdmission', 'NellaiAdmission', 'AdmissionExamine', 'Photo_Admission', 'Read the admission register', N_HOS[0], N_HOS[1], N_HOS[2], N_HOS[3], 700)
+N_COL = (-341509.0, 1948792.0, 165.0, 550.0)          # Collectorate (fictional)
+madurai_site('Collectorate', *N_COL[:2], N_COL[2], N_COL[3], 2000, 2000, 800, 'temple', 'gold')
+madurai_board('Collectorate_Sign', N_COL[0], N_COL[1], N_COL[2], N_COL[3], 0, 900, 'Collectorate (fictional)')
+madurai_npc('NPC_Subbiah', 'Subbiah', 'Deputy Collector Subbiah', 'ajay', N_COL[0], N_COL[1], N_COL[2], N_COL[3], -500)
+nellai_stake('NellaiVisitors', 'NellaiVisitors', 'VisitorsExamine', 'Photo_Visitors', "Read the visitors' register", N_COL[0], N_COL[1], N_COL[2], N_COL[3], 700)
+# the chase: this 220 m road has no building on it (0 of 101 samples blocked); the pursuers start at its west end, Kareem's auto waits at its east end
+N_ROAD = (-373271.0, 1993223.0)
+N_CHASE_SPAWN = (-376284.0, 1993191.0)
+N_SAFE = (-357414.0, 1998138.0, 23.3, 900.0)
+madurai_npc('NPC_KareemSafe', 'KareemSafe', 'Abdul Kareem', 'ajay', N_SAFE[0], N_SAFE[1], N_SAFE[2], N_SAFE[3], 0)
+
 # ---------------------------------------------------------------- destination and mission pads
 # Ids starting "M_" are mission-only pads shown only while a mission step uses them.
 for dest_id, x, y, radius in (('TeaShop', A['teaRoad'][0], A['teaRoad'][1], 500.0),
@@ -366,7 +411,11 @@ for dest_id, x, y, radius in (('TeaShop', A['teaRoad'][0], A['teaRoad'][1], 500.
                               ('M_CricketGround', CRICKET[0] - 1500, CRICKET[1], 800.0), ('M_PumpHouse', PUMP[0] + 800, PUMP[1], 700.0),
                               ('M_MaduraiArrival', M_ARR[0], M_ARR[1], 600.0), ('M_Showroom', M_SHOW[0], M_SHOW[1], 800.0),
                               ('M_Theatre', M_THEA[0], M_THEA[1], 800.0), ('M_Market', M_MKT[0], M_MKT[1], 800.0),
-                              ('M_ChaseSpawn', M_CHASE_SPAWN[0], M_CHASE_SPAWN[1], 300.0), ('M_Safehouse', M_SAFE[0], M_SAFE[1], 700.0)):
+                              ('M_ChaseSpawn', M_CHASE_SPAWN[0], M_CHASE_SPAWN[1], 300.0), ('M_Safehouse', M_SAFE[0], M_SAFE[1], 700.0),
+                              ('M_NellaiArrival', N_ARR[0], N_ARR[1], 600.0), ('M_Records', N_REC[0], N_REC[1], 800.0),
+                              ('M_Hospital', N_HOS[0], N_HOS[1], 800.0), ('M_Collectorate', N_COL[0], N_COL[1], 800.0),
+                              ('M_NellaiRoad', N_ROAD[0], N_ROAD[1], 400.0), ('M_NellaiChaseSpawn', N_CHASE_SPAWN[0], N_CHASE_SPAWN[1], 300.0),
+                              ('M_NellaiSafe', N_SAFE[0], N_SAFE[1], 700.0)):
     marker = eas.spawn_actor_from_class(unreal.TMDestinationMarker, unreal.Vector(x, y, 1))
     marker.set_actor_label('Destination_' + dest_id)
     marker.set_editor_property('destination_id', dest_id)

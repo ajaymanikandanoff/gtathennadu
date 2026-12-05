@@ -60,11 +60,10 @@
     {
       "id": "M3_05",
       "title": "The Morning Edition",
-      "next": "",
+      "next": "M4_01",
       "reward": 300,
       "saveSlot": 0,
       "completeFlag": "Chapter3_Complete",
-      "endObjective": "Chapter 3 is complete. Chapter 4 (Nellai Chronicles, Tirunelveli) is not built yet - explore the cities or hang out with ASVI.",
       "steps": [
         { "text": "Talk to Priya at the safehouse (E)", "flag": "Talked_Priya_Night", "target": "PriyaSafe", "targetName": "Priya Dharshini" },
         { "text": "Decide what Priya's morning edition should say", "flag": "Choice_Priya", "choice": {
