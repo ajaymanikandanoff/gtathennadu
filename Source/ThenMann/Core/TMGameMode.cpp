@@ -2326,7 +2326,9 @@ void ATMGameMode::RunMissionPhaseB()
 	Mis->SkipScene(); Pump(); Pump();
 	const int32 CommB5 = Score(TEXT("Community")), LoyB5 = Score(TEXT("Loyalty"));
 	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the fellowship decision appears with 3 answers");
+	const FTMRelationship BondB5 = State->GetRelationship(TEXT("Ajay"), TEXT("Asvi"));
 	MissionCheck(Mis->MakeChoice(1) && State->HasStoryFlag(TEXT("Asvi_Stay")) && Score(TEXT("Community")) == CommB5 + 1 && Score(TEXT("Loyalty")) == LoyB5 - 1, "answer 2 (ask her to stay): Community +1, Loyalty -1");
+	MissionCheck(State->GetRelationship(TEXT("Ajay"), TEXT("Asvi")).Friendship == BondB5.Friendship + 1 && State->GetRelationship(TEXT("Ajay"), TEXT("Asvi")).Trust == BondB5.Trust - 4, "asking her to stay: friendship +1, trust -4 (she feels held back)");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M5_03")) && State->HasStoryFlag(TEXT("Asvi_Presented")) && State->CurrentSave->Money == 4750 && Mis->GetActiveMissionId() == TEXT("M5_04"), "M5_03 complete: Rs. 150, Asvi_Presented, M5_04 starts");
 
@@ -2340,7 +2342,9 @@ void ATMGameMode::RunMissionPhaseB()
 	Mis->SkipScene(); Pump(); Pump();
 	const int32 LoyB6 = Score(TEXT("Loyalty"));
 	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the reconciliation decision appears with 3 answers");
+	const FTMRelationship BondB6 = State->GetRelationship(TEXT("Ajay"), TEXT("Asvi"));
 	MissionCheck(Mis->MakeChoice(0) && State->HasStoryFlag(TEXT("Reconcile_Apology")) && Score(TEXT("Loyalty")) == LoyB6 + 2, "answer 1 (apologise): Loyalty +2");
+	MissionCheck(State->GetRelationship(TEXT("Ajay"), TEXT("Asvi")).Friendship >= BondB6.Friendship + 5 && State->GetRelationship(TEXT("Ajay"), TEXT("Asvi")).Trust >= BondB6.Trust + 5, "apologising: friendship +5, trust +5 (and the shared mission that follows adds more)");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M5_04")) && State->HasStoryFlag(TEXT("Friendship_Tested")) && State->CurrentSave->Money == 4900 && Mis->GetActiveMissionId() == TEXT("M5_05"), "M5_04 complete: Rs. 150, Friendship_Tested, M5_05 starts");
 
@@ -2460,7 +2464,9 @@ void ATMGameMode::RunMissionPhaseB()
 	Mis->SkipScene(); Pump(); Pump();
 	const int32 LoyB8 = Score(TEXT("Loyalty"));
 	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the Balan decision appears with 3 answers");
+	const int32 CommBal = Score(TEXT("Community"));
 	MissionCheck(Mis->MakeChoice(0) && State->HasStoryFlag(TEXT("Betrayal_Forgive")) && Score(TEXT("Loyalty")) == LoyB8 + 2, "answer 1 (forgive him): Loyalty +2");
+	MissionCheck(Score(TEXT("Community")) == CommBal + 1, "forgiving Balan also gives Community +1 (so a community-minded player keeps the People's Victory open)");
 	Mis->SkipScene(); Pump(); Pump();
 	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the evidence decision appears with 3 answers");
 	MissionCheck(Mis->MakeChoice(1) && State->HasStoryFlag(TEXT("Evidence_Protect")) && Score(TEXT("Loyalty")) == LoyB8 + 4, "answer 2 (protect Balan's family first): Loyalty +2 again");
@@ -2561,7 +2567,9 @@ void ATMGameMode::RunMissionPhaseB()
 	Mis->SkipScene(); Pump(); Pump();
 	const int32 LoyS = Score(TEXT("Loyalty")), CommS = Score(TEXT("Community"));
 	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the sunset decision appears with 3 answers");
+	const FTMRelationship BondS = State->GetRelationship(TEXT("Ajay"), TEXT("Asvi"));
 	MissionCheck(Mis->MakeChoice(1) && State->HasStoryFlag(TEXT("Sunset_Follow")) && Score(TEXT("Loyalty")) == LoyS + 1 && Score(TEXT("Community")) == CommS + 1, "answer 2 (I will come in a year): Loyalty +1, Community +1");
+	MissionCheck(State->GetRelationship(TEXT("Ajay"), TEXT("Asvi")).Friendship == BondS.Friendship + 4 && State->GetRelationship(TEXT("Ajay"), TEXT("Asvi")).Trust == BondS.Trust + 5, "promising to come in a year: friendship +4, trust +5");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M7_04")) && State->CurrentSave->Money == 6900 && Mis->GetActiveMissionId() == TEXT("M7_05"), "M7_04 complete: Rs. 150, M7_05 starts");
 
@@ -2690,6 +2698,10 @@ void ATMGameMode::RunMissionPhaseB()
 	MissionCheck(Mis->IsScenePlaying() && State->HasStoryFlag(TEXT("Ending_NewOwner")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("took over Sri Vengai")), "the campaign resolves to THE NEW OWNER and its ending scene plays");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M8_05")) && State->HasStoryFlag(TEXT("Chapter8_Complete")) && State->CurrentSave->Money == 8400, "M8_05 complete: Rs. 500, Chapter8_Complete set");
+	{
+		const FTMRelationship BondEnd = State->GetRelationship(TEXT("Ajay"), TEXT("Asvi"));
+		UE_LOG(LogTemp, Display, TEXT("TM BOND at the end of the test path: friendship %d trust %d shared missions %d"), BondEnd.Friendship, BondEnd.Trust, BondEnd.SharedMissions.Num());
+	}
 	MissionCheck(State->CurrentSave->CurrentObjective.ToString().Contains(TEXT("The New Owner")) && State->CurrentSave->CurrentObjective.ToString().Contains(TEXT("story ends here")) && Mis->GetActiveMissionId().IsNone(), "the objective names the ending reached");
 	State->NewGame();
 	MissionCheck(State->LoadFromSlot(0) && State->HasStoryFlag(TEXT("Chapter8_Complete")) && State->HasStoryFlag(TEXT("Ending_NewOwner")) && State->HasStoryFlag(TEXT("Festival_Deal")) && State->CurrentSave->Money == 8400,

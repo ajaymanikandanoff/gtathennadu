@@ -72,8 +72,8 @@
             "prompt": "Balan was the \"B.\" in the ledger. He took Pazhani's money, then led his men to you - because they hold his family.",
             "promptTamil": "லெட்ஜர்ல இருந்த \"பி.\" பாலன் தான். பழனி பணம் வாங்கினான், பிறகு அவன் ஆளுங்களை உங்க கிட்ட கூட்டிட்டு வந்தான் - அவன் குடும்பம் அவங்க கையில.",
             "options": [
-              { "label": "Forgive him and rescue his family first.", "tamil": "மன்னிச்சு அவன் குடும்பத்தை முதல்ல மீட்கலாம்.", "setFlag": "Betrayal_Forgive", "scores": { "Loyalty": 2 }, "scene": "Betrayal_Forgive" },
-              { "label": "Make everything public, his name included.", "tamil": "அவன் பெயரோட எல்லாத்தையும் வெளிப்படையா சொல்லலாம்.", "setFlag": "Betrayal_Expose", "scores": { "Truth": 2, "Community": 1, "Loyalty": -2 }, "scene": "Betrayal_Expose" },
+              { "label": "Forgive him and rescue his family first.", "tamil": "மன்னிச்சு அவன் குடும்பத்தை முதல்ல மீட்கலாம்.", "setFlag": "Betrayal_Forgive", "scores": { "Loyalty": 2, "Community": 1 }, "scene": "Betrayal_Forgive" },
+              { "label": "Make everything public, his name included.", "tamil": "அவன் பெயரோட எல்லாத்தையும் வெளிப்படையா சொல்லலாம்.", "setFlag": "Betrayal_Expose", "scores": { "Truth": 2, "Loyalty": -2 }, "scene": "Betrayal_Expose" },
               { "label": "Take him to a lawyer to testify.", "tamil": "வக்கீல் கிட்ட கூட்டிட்டு போய் சாட்சி சொல்ல வைக்கலாம்.", "setFlag": "Betrayal_Court", "scores": { "Law": 2 }, "scene": "Betrayal_Court" }
             ] } },
         { "text": "Decide what to do with the evidence", "flag": "Choice_Evidence", "choice": {

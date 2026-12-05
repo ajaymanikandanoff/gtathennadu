@@ -68,9 +68,9 @@
             "prompt": "ASVI may soon be far away. What do you say as the sun goes down?",
             "promptTamil": "ஆஸ்வி சீக்கிரம் தூரம் போகலாம். சூரியன் இறங்கும் போது என்ன சொல்வீங்க?",
             "options": [
-              { "label": "I will wait for you.", "tamil": "நான் காத்திருப்பேன்.", "setFlag": "Sunset_Wait", "scores": { "Loyalty": 2 }, "scene": "Sunset_Wait" },
-              { "label": "Go. I will come to you in a year.", "tamil": "நீ போ. ஒரு வருஷத்துல நான் வருவேன்.", "setFlag": "Sunset_Follow", "scores": { "Loyalty": 1, "Community": 1 }, "scene": "Sunset_Follow" },
-              { "label": "Joke that you will send Sheru after her.", "tamil": "ஷேருவை அனுப்புவேன்னு கிண்டல் பண்ணலாம்.", "setFlag": "Sunset_Laugh", "scores": { "Community": 1 }, "scene": "Sunset_Laugh" }
+              { "label": "I will wait for you.", "tamil": "நான் காத்திருப்பேன்.", "setFlag": "Sunset_Wait", "scores": { "Loyalty": 2 }, "bond": { "friendship": 3, "trust": 3 }, "scene": "Sunset_Wait" },
+              { "label": "Go. I will come to you in a year.", "tamil": "நீ போ. ஒரு வருஷத்துல நான் வருவேன்.", "setFlag": "Sunset_Follow", "scores": { "Loyalty": 1, "Community": 1 }, "bond": { "friendship": 4, "trust": 5 }, "scene": "Sunset_Follow" },
+              { "label": "Joke that you will send Sheru after her.", "tamil": "ஷேருவை அனுப்புவேன்னு கிண்டல் பண்ணலாம்.", "setFlag": "Sunset_Laugh", "scores": { "Community": 1 }, "bond": { "friendship": 4, "trust": 2 }, "scene": "Sunset_Laugh" }
             ] } }
       ]
     },

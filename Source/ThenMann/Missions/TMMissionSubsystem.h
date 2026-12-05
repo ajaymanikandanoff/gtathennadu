@@ -28,6 +28,8 @@ struct FTMChoiceOption
 	FName SetFlag;
 	TMap<FName, int32> Scores;
 	FName SceneId;
+	int32 BondFriendship = 0;   // change to the AJAY-ASVI friendship (answers about ASVI: she notices how you treat her)
+	int32 BondTrust = 0;        // change to the AJAY-ASVI trust
 };
 
 /** A decision the player makes (shown as buttons, keys 1-4). Chapter 2 onwards. */

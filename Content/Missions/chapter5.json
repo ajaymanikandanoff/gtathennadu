@@ -43,9 +43,9 @@
             "prompt": "The fellowship is two years in another city. ASVI wants to go - and she is asking what you think.",
             "promptTamil": "உதவித்தொகை இரண்டு வருஷம், வேற ஊர்ல. ஆஸ்வி போக விரும்பறா - உன் கருத்தை கேட்கறா.",
             "options": [
-              { "label": "Tell her to go. It is her dream.", "tamil": "போ. இது உன் கனவு.", "setFlag": "Asvi_Go", "scores": { "Loyalty": 2 }, "scene": "Asvi_Go" },
-              { "label": "Ask her to stay until the land fight is won.", "tamil": "நிலம் போராட்டம் முடியற வரை இரு.", "setFlag": "Asvi_Stay", "scores": { "Community": 1, "Loyalty": -1 }, "scene": "Asvi_Stay" },
-              { "label": "Say it is her choice and you will back her either way.", "tamil": "உன் முடிவு. எது செய்தாலும் நான் பக்கத்துல இருப்பேன்.", "setFlag": "Asvi_Choose", "scores": { "Truth": 1, "Loyalty": 1 }, "scene": "Asvi_Choose" }
+              { "label": "Tell her to go. It is her dream.", "tamil": "போ. இது உன் கனவு.", "setFlag": "Asvi_Go", "scores": { "Loyalty": 2 }, "bond": { "friendship": 3, "trust": 5 }, "scene": "Asvi_Go" },
+              { "label": "Ask her to stay until the land fight is won.", "tamil": "நிலம் போராட்டம் முடியற வரை இரு.", "setFlag": "Asvi_Stay", "scores": { "Community": 1, "Loyalty": -1 }, "bond": { "friendship": 1, "trust": -4 }, "scene": "Asvi_Stay" },
+              { "label": "Say it is her choice and you will back her either way.", "tamil": "உன் முடிவு. எது செய்தாலும் நான் பக்கத்துல இருப்பேன்.", "setFlag": "Asvi_Choose", "scores": { "Truth": 1, "Loyalty": 1 }, "bond": { "friendship": 3, "trust": 6 }, "scene": "Asvi_Choose" }
             ] } }
       ]
     },
@@ -63,9 +63,9 @@
             "prompt": "Something is between you and ASVI. The sun is going down and the last bus leaves soon.",
             "promptTamil": "நீங்க இரண்டு பேருக்கும் நடுவுல ஏதோ இருக்கு. சூரியன் மறையுது, கடைசி பஸ் சீக்கிரம் கிளம்பும்.",
             "options": [
-              { "label": "Apologise honestly.", "tamil": "நேர்மையா மன்னிப்பு கேளு.", "setFlag": "Reconcile_Apology", "scores": { "Loyalty": 2 }, "scene": "Reconcile_Apology" },
-              { "label": "Explain why you did what you did.", "tamil": "ஏன் அப்படி செய்தேன்னு விளக்கு.", "setFlag": "Reconcile_Explain", "scores": { "Truth": 1, "Loyalty": 1 }, "scene": "Reconcile_Explain" },
-              { "label": "Give her space and wait.", "tamil": "அவளுக்கு இடம் கொடு, காத்திரு.", "setFlag": "Reconcile_Space", "scores": { "Loyalty": -1 }, "scene": "Reconcile_Space" }
+              { "label": "Apologise honestly.", "tamil": "நேர்மையா மன்னிப்பு கேளு.", "setFlag": "Reconcile_Apology", "scores": { "Loyalty": 2 }, "bond": { "friendship": 5, "trust": 5 }, "scene": "Reconcile_Apology" },
+              { "label": "Explain why you did what you did.", "tamil": "ஏன் அப்படி செய்தேன்னு விளக்கு.", "setFlag": "Reconcile_Explain", "scores": { "Truth": 1, "Loyalty": 1 }, "bond": { "friendship": 3, "trust": 3 }, "scene": "Reconcile_Explain" },
+              { "label": "Give her space and wait.", "tamil": "அவளுக்கு இடம் கொடு, காத்திரு.", "setFlag": "Reconcile_Space", "scores": { "Loyalty": -1 }, "bond": { "friendship": -3, "trust": -3 }, "scene": "Reconcile_Space" }
             ] } }
       ]
     },

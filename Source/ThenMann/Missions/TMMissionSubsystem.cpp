@@ -146,6 +146,12 @@ void UTMMissionSubsystem::LoadData()
 									Opt.Tamil = FText::FromString(Str(OO, TEXT("tamil")));
 									Opt.SetFlag = FName(*Str(OO, TEXT("setFlag")));
 									Opt.SceneId = FName(*Str(OO, TEXT("scene")));
+									const TSharedPtr<FJsonObject>* BondObj = nullptr;
+									if (OO->TryGetObjectField(TEXT("bond"), BondObj))
+									{
+										double Fr = 0, Tr = 0; (*BondObj)->TryGetNumberField(TEXT("friendship"), Fr); (*BondObj)->TryGetNumberField(TEXT("trust"), Tr);
+										Opt.BondFriendship = (int32)Fr; Opt.BondTrust = (int32)Tr;
+									}
 									const TSharedPtr<FJsonObject>* Sc = nullptr;
 									if (OO->TryGetObjectField(TEXT("scores"), Sc))
 									{
@@ -532,6 +538,7 @@ bool UTMMissionSubsystem::MakeChoice(int32 Index)
 	CloseChoice();
 	for (const TPair<FName, int32>& KV : Opt.Scores) { State->AddStoryScore(KV.Key, KV.Value); }
 	if (!Opt.SetFlag.IsNone()) { State->SetStoryFlag(Opt.SetFlag); }
+	if (Opt.BondFriendship != 0 || Opt.BondTrust != 0) { State->ModifyRelationship(TEXT("Ajay"), TEXT("Asvi"), Opt.BondFriendship, Opt.BondTrust, 0); }
 	UTMEndingResolver::DeriveCampaignFlags(State->CurrentSave);   // the Chapter 8 decision also sets the flags the ending resolver reads
 	if (!S.Flag.IsNone()) { State->SetStoryFlag(S.Flag); }   // "the decision is made"
 	UE_LOG(LogTemp, Display, TEXT("TM: choice made in %s: option %d (%s)"), *M->Id.ToString(), Index + 1, *Opt.Label.ToString());
@@ -575,7 +582,7 @@ void UTMMissionSubsystem::CompleteMission(const FTMMissionDef& M)
 	if (!State || IsMissionCompleted(M.Id)) { return; }
 	State->SetMissionState(M.Id, ETMMissionState::Completed);
 	State->CurrentSave->Money += M.Reward;
-	if (M.bSharedWithAsvi) { State->RecordSharedMission(TEXT("Ajay"), TEXT("Asvi"), M.Id); }
+	if (M.bSharedWithAsvi) { State->RecordSharedMission(TEXT("Ajay"), TEXT("Asvi"), M.Id); State->ModifyRelationship(TEXT("Ajay"), TEXT("Asvi"), 2, 2, 0); }   // doing things together deepens the bond
 	if (!M.CompleteFlag.IsNone()) { State->SetStoryFlag(M.CompleteFlag); }
 	UpdateMissionMarkers(NAME_None);
 	FString Notice = FString::Printf(TEXT("Mission complete: %s  (+Rs. %d)"), *M.Title.ToString(), M.Reward);
