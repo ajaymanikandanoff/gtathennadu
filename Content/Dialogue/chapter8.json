@@ -6,8 +6,8 @@
       "lines": [
         {
           "speaker": "Sheru Bhai",
-          "tamil": "கன்னியாகுமரியில வர்மனை நிராகரிச்சியாமே! ஊரே பேசுது.",
-          "english": "I hear you turned Varman down in Kanyakumari! The whole town is talking."
+          "tamil": "கன்னியாகுமரியில மூக்கையனை நிராகரிச்சியாமே! ஊரே பேசுது.",
+          "english": "I hear you turned Mookaiyan down in Kanyakumari! The whole town is talking."
         },
         {
           "speaker": "Sheru Bhai",
@@ -60,8 +60,8 @@
       "lines": [
         {
           "speaker": "Sheru Bhai",
-          "tamil": "ராஹ்மத் அக்காவையும் பாரு. அப்புறம் கோவில் வாசலுக்கு போ.",
-          "english": "See Rahmath akka too. Then go to the temple gate."
+          "tamil": "மோடி அக்காவையும் பாரு. அப்புறம் கோவில் வாசலுக்கு போ.",
+          "english": "See Modi akka too. Then go to the temple gate."
         }
       ]
     },
@@ -69,21 +69,21 @@
       "setFlag": "Talked_Rahmath_Ch8",
       "lines": [
         {
-          "speaker": "Rahmath Begum",
-          "tamil": "ஊரே வீடு திரும்புது அஜய். பிரியா, மீனவ தலைவர் எல்லாரும் வராங்க.",
-          "english": "The whole town is coming home, Ajay. Priya, the fisher leader, everyone is on their way."
+          "speaker": "Modi",
+          "tamil": "ஊரே வீடு திரும்புது அஜய். காவியா, மீனவ தலைவர் எல்லாரும் வராங்க.",
+          "english": "The whole town is coming home, Ajay. Kaviya, the fisher leader, everyone is on their way."
         },
         {
-          "speaker": "Rahmath Begum",
-          "tamil": "வர்மனும் வருவான். திருவிழா மேடையில எல்லாருக்கும் முன்னாடி அவன் பேசப்போறான். நீயும் தயாரா இரு.",
-          "english": "Varman will come too. He will speak before everyone on the festival stage. Be ready."
+          "speaker": "Modi",
+          "tamil": "மூக்கையனும் வருவான். திருவிழா மேடையில எல்லாருக்கும் முன்னாடி அவன் பேசப்போறான். நீயும் தயாரா இரு.",
+          "english": "Mookaiyan will come too. He will speak before everyone on the festival stage. Be ready."
         }
       ]
     },
     "Rahmath_Ch8_Idle": {
       "lines": [
         {
-          "speaker": "Rahmath Begum",
+          "speaker": "Modi",
           "tamil": "கோவில் வாசலுக்கு போ அஜய். எல்லாரும் காத்திருக்காங்க.",
           "english": "Go to the temple gate, Ajay. Everyone is waiting."
         }
@@ -99,8 +99,13 @@
         },
         {
           "speaker": "Narrator",
-          "tamil": "பிரியா, யேசுதாஸ், பாலன், மாமா - நீங்க இதுவரை சந்தித்தவர்கள் எல்லாரும் வந்திருக்காங்க.",
-          "english": "Priya, Yesudas, Balan, Mama - everyone you have met on the road has come."
+          "tamil": "காவியா, டாக்டர் திவாகர், பாலன், மாமா - நீங்க இதுவரை சந்தித்தவர்கள் எல்லாரும் வந்திருக்காங்க.",
+          "english": "Kaviya, Dr. Diwakar, Balan, Mama - everyone you have met on the road has come."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "அஜய் காலடியில ராக்கி, உங்க ஜெர்மன் ஷெப்பர்ட் நாய், காது நிமிர்த்தி எல்லாத்தையும் கவனிக்குது.",
+          "english": "At Ajay's feet stands Rocky, your German Shepherd, ears up, watching everything."
         }
       ]
     },
@@ -108,12 +113,12 @@
       "setFlag": "Talked_PriyaFest",
       "lines": [
         {
-          "speaker": "Priya Dharshini",
-          "tamil": "எங்க பத்திரிகை எல்லாத்தையும் அச்சிட்டது. வர்மனோட வக்கீல்கள் நோட்டீஸ் அனுப்பிட்டாங்க. ஆனா நான் பயப்படலை.",
-          "english": "My paper printed everything. Varman's lawyers have sent notices. But I am not afraid."
+          "speaker": "Kaviya",
+          "tamil": "எங்க பத்திரிகை எல்லாத்தையும் அச்சிட்டது. மூக்கையனோட வக்கீல்கள் நோட்டீஸ் அனுப்பிட்டாங்க. ஆனா நான் பயப்படலை.",
+          "english": "My paper printed everything. Mookaiyan's lawyers have sent notices. But I am not afraid."
         },
         {
-          "speaker": "Priya Dharshini",
+          "speaker": "Kaviya",
           "tamil": "இன்னைக்கு மேடையில ஆதாரம் சத்தமா வாசிச்சா, தப்பிக்க முடியாது.",
           "english": "If the evidence is read aloud on the stage today, he cannot escape."
         }
@@ -123,12 +128,12 @@
       "setFlag": "Talked_PriyaFest",
       "lines": [
         {
-          "speaker": "Priya Dharshini",
+          "speaker": "Kaviya",
           "tamil": "பாலன் குடும்பத்துக்காக ஆதாரத்தை நிறுத்தினது எனக்கு புரியுது. ஆனா நேரம் இல்லை அஜய்.",
           "english": "I understand why you held the evidence back for Balan's family. But time is short, Ajay."
         },
         {
-          "speaker": "Priya Dharshini",
+          "speaker": "Kaviya",
           "tamil": "இன்னைக்கு மேடையில நீ முடிவு பண்ணணும். நான் உன் பக்கம் தான்.",
           "english": "Today, on the stage, you must decide. I am on your side."
         }
@@ -138,12 +143,12 @@
       "setFlag": "Talked_PriyaFest",
       "lines": [
         {
-          "speaker": "Priya Dharshini",
+          "speaker": "Kaviya",
           "tamil": "வக்கீல் சொன்னார்: நீதிமன்றத்துல தாக்கல் செய்யலாம். ஆனா மெதுவா போகும்.",
           "english": "The lawyer said: file it in court. But it will be slow."
         },
         {
-          "speaker": "Priya Dharshini",
+          "speaker": "Kaviya",
           "tamil": "இன்னைக்கு மேடையில எல்லாம் வெளிப்படணுமா, இல்லை சட்டப்படி போகணுமா - நீ தான் முடிவு பண்ணு.",
           "english": "Whether everything comes out on the stage today or goes through the law - you decide."
         }
@@ -153,7 +158,7 @@
       "setFlag": "Talked_PriyaFest",
       "lines": [
         {
-          "speaker": "Priya Dharshini",
+          "speaker": "Kaviya",
           "tamil": "உன் கூட நிற்கறேன் அஜய். இன்னைக்கு எல்லாம் முடிவாகும்.",
           "english": "I stand with you, Ajay. Today everything is decided."
         }
@@ -163,9 +168,9 @@
       "setFlag": "Talked_YesudasFest",
       "lines": [
         {
-          "speaker": "Fisher leader Yesudas",
-          "tamil": "தம்பி! நூறு மீனவர் வந்திருக்கோம். வர்மனை நிராகரிச்சவனுக்கு கடல் காவல் இருக்கும்!",
-          "english": "Thambi! A hundred of us fishermen have come. The sea will guard the one who turned Varman down!"
+          "speaker": "Fisher leader Dr. Diwakar",
+          "tamil": "தம்பி! நூறு மீனவர் வந்திருக்கோம். மூக்கையனை நிராகரிச்சவனுக்கு கடல் காவல் இருக்கும்!",
+          "english": "Thambi! A hundred of us fishermen have come. The sea will guard the one who turned Mookaiyan down!"
         }
       ]
     },
@@ -173,7 +178,7 @@
       "setFlag": "Talked_YesudasFest",
       "lines": [
         {
-          "speaker": "Fisher leader Yesudas",
+          "speaker": "Fisher leader Dr. Diwakar",
           "tamil": "தம்பி... கவர் வாங்கினதா சொன்னாங்க. நான் நம்பலை. ஆனா எல்லாரும் உன்னை பார்க்கறாங்க. இன்னைக்கு நீயே சொல்லு.",
           "english": "Thambi... they said you took an envelope. I do not believe it. But everyone is watching you. Today, you say it yourself."
         }
@@ -183,7 +188,7 @@
       "setFlag": "Talked_YesudasFest",
       "lines": [
         {
-          "speaker": "Fisher leader Yesudas",
+          "speaker": "Fisher leader Dr. Diwakar",
           "tamil": "கூட்டுறவுக்கு பாதி பங்குன்னு கேட்ட வார்த்தை இன்னும் கரையில ஒலிக்குது. நாங்க நிர்வாகம் கத்துக்கறோம்!",
           "english": "Your demand for half a share for the co-op still echoes on the shore. We are learning to manage it!"
         }
@@ -193,7 +198,7 @@
       "setFlag": "Talked_YesudasFest",
       "lines": [
         {
-          "speaker": "Fisher leader Yesudas",
+          "speaker": "Fisher leader Dr. Diwakar",
           "tamil": "கடல் ஊரை விட்டு வந்து உன்னை பார்க்கிறோம் தம்பி.",
           "english": "We left the sea to come and see you, thambi."
         }
@@ -243,7 +248,7 @@
       "setFlag": "Talked_Murugesan_Ch8",
       "lines": [
         {
-          "speaker": "Murugesan",
+          "speaker": "Aadithya",
           "tamil": "தம்பி, ஊர் முன்னாடி நான் பேசுவேன். என் தப்பை ஒத்துக்கறேன். நீ சொல்லிக்கொடுத்த பாதையில.",
           "english": "Thambi, I will speak before the town. I admit my mistake. On the path you showed me."
         }
@@ -268,7 +273,7 @@
       "setFlag": "Talked_Karthik_Ch8",
       "lines": [
         {
-          "speaker": "Captain Karthik",
+          "speaker": "Captain Dhoni",
           "tamil": "நீ நேர்மையா விளையாடின மேட்ச் இன்னும் பசங்க பேசறாங்க. இன்னைக்கு உனக்காக எல்லாரும் நிற்பாங்க.",
           "english": "The boys still talk about the match you played fair. Today they will all stand with you."
         }
@@ -278,7 +283,7 @@
       "setFlag": "Talked_Karthik_Ch8",
       "lines": [
         {
-          "speaker": "Captain Karthik",
+          "speaker": "Captain Dhoni",
           "tamil": "அந்த மேட்ச்ல என்ன நடந்ததுன்னு பசங்களுக்கு தெரியும். இருந்தாலும் இன்னைக்கு உன் பேச்சை கேட்பாங்க.",
           "english": "The boys know what happened in that match. Still, today they will hear you out."
         }
@@ -288,7 +293,7 @@
       "setFlag": "Talked_Karthik_Ch8",
       "lines": [
         {
-          "speaker": "Captain Karthik",
+          "speaker": "Captain Dhoni",
           "tamil": "பசங்க எல்லாரும் மேடைக்கிட்ட இருக்காங்க. நீ தைரியமா பேசு.",
           "english": "The boys are all near the stage. Speak with courage."
         }
@@ -298,7 +303,7 @@
       "setFlag": "Talked_Selvam_Ch8",
       "lines": [
         {
-          "speaker": "Clerk Selvam",
+          "speaker": "Clerk Munisaami",
           "tamil": "தண்ணீர் இன்னும் வந்துகிட்டு இருக்குன்னா அது நீ அன்னைக்கு ஊரை ஒண்ணு கூட்டினதால தான்.",
           "english": "The water is still coming only because you rallied the neighbours that day."
         }
@@ -308,7 +313,7 @@
       "setFlag": "Talked_Selvam_Ch8",
       "lines": [
         {
-          "speaker": "Clerk Selvam",
+          "speaker": "Clerk Munisaami",
           "tamil": "நீ எடுத்த உத்தரவு போட்டோ தான் பம்ப்பை திரும்ப ஓட வச்சது. நன்றி.",
           "english": "It was your photo of the order that got the pump running again. Thank you."
         }
@@ -318,7 +323,7 @@
       "setFlag": "Talked_Selvam_Ch8",
       "lines": [
         {
-          "speaker": "Clerk Selvam",
+          "speaker": "Clerk Munisaami",
           "tamil": "அன்னைக்கு உன் பணத்தை வாங்கினது தப்பு. இன்னைக்கு மேடையில அதை சொல்லிடறேன்.",
           "english": "Taking your money that day was wrong. Today on the stage I will say so."
         }
@@ -328,7 +333,7 @@
       "setFlag": "Talked_Selvam_Ch8",
       "lines": [
         {
-          "speaker": "Clerk Selvam",
+          "speaker": "Clerk Munisaami",
           "tamil": "நானும் மேடைக்கு வரேன். கடைசி வரை உன் கூட.",
           "english": "I am coming to the stage too. With you to the end."
         }
@@ -347,17 +352,17 @@
       "setFlag": "Talked_VarmanFest",
       "lines": [
         {
-          "speaker": "Rajendra Varman",
+          "speaker": "Mookaiyan",
           "tamil": "சூரிய உதயத்துல என்னை நிராகரிச்சே. இருந்தும் இங்க நாம் ரெண்டு பேரும் இருக்கோம்.",
           "english": "You refused me at sunrise. And yet here we both are."
         },
         {
-          "speaker": "Rajendra Varman",
+          "speaker": "Mookaiyan",
           "tamil": "திருவிழா மேடைக்கு வந்தேன் அஜய். எல்லாருக்கும் முன்னாடி என் கடைசி வாய்ப்பை தரேன். கையெழுத்து போடு: நீயும் ஊரும் நிம்மதியா இருக்கலாம்.",
           "english": "I came to the festival stage, Ajay. Before everyone, I give you my last offer. Sign, and you and the town can live in peace."
         },
         {
-          "speaker": "Rajendra Varman",
+          "speaker": "Mookaiyan",
           "tamil": "இல்லை, உன் கையில இருக்கற ஆதாரத்தை என்ன செய்யப்போற? எல்லாரும் பார்த்துட்டு இருக்காங்க.",
           "english": "Or what will you do with the evidence in your hands? Everyone is watching."
         }
@@ -367,17 +372,17 @@
       "setFlag": "Talked_VarmanFest",
       "lines": [
         {
-          "speaker": "Rajendra Varman",
+          "speaker": "Mookaiyan",
           "tamil": "என் இரண்டு கோடியை செலவழிச்சுட்டியா அஜய்? இன்னும் நிறைய இருக்கு.",
           "english": "Have you spent my two crore, Ajay? There is plenty more."
         },
         {
-          "speaker": "Rajendra Varman",
+          "speaker": "Mookaiyan",
           "tamil": "திருவிழா மேடைக்கு வந்தேன் அஜய். எல்லாருக்கும் முன்னாடி என் கடைசி வாய்ப்பை தரேன். கையெழுத்து போடு: நீயும் ஊரும் நிம்மதியா இருக்கலாம்.",
           "english": "I came to the festival stage, Ajay. Before everyone, I give you my last offer. Sign, and you and the town can live in peace."
         },
         {
-          "speaker": "Rajendra Varman",
+          "speaker": "Mookaiyan",
           "tamil": "இல்லை, உன் கையில இருக்கற ஆதாரத்தை என்ன செய்யப்போற? எல்லாரும் பார்த்துட்டு இருக்காங்க.",
           "english": "Or what will you do with the evidence in your hands? Everyone is watching."
         }
@@ -387,17 +392,17 @@
       "setFlag": "Talked_VarmanFest",
       "lines": [
         {
-          "speaker": "Rajendra Varman",
+          "speaker": "Mookaiyan",
           "tamil": "மீனவர் கூட்டுறவுக்கு பாதி பங்கு... உன் துணிச்சல் இன்னும் என் காதுல ஒலிக்குது.",
           "english": "Half a share for the fishermen's co-op... Your nerve still rings in my ears."
         },
         {
-          "speaker": "Rajendra Varman",
+          "speaker": "Mookaiyan",
           "tamil": "திருவிழா மேடைக்கு வந்தேன் அஜய். எல்லாருக்கும் முன்னாடி என் கடைசி வாய்ப்பை தரேன். கையெழுத்து போடு: நீயும் ஊரும் நிம்மதியா இருக்கலாம்.",
           "english": "I came to the festival stage, Ajay. Before everyone, I give you my last offer. Sign, and you and the town can live in peace."
         },
         {
-          "speaker": "Rajendra Varman",
+          "speaker": "Mookaiyan",
           "tamil": "இல்லை, உன் கையில இருக்கற ஆதாரத்தை என்ன செய்யப்போற? எல்லாரும் பார்த்துட்டு இருக்காங்க.",
           "english": "Or what will you do with the evidence in your hands? Everyone is watching."
         }
@@ -407,12 +412,12 @@
       "setFlag": "Talked_VarmanFest",
       "lines": [
         {
-          "speaker": "Rajendra Varman",
+          "speaker": "Mookaiyan",
           "tamil": "திருவிழா மேடைக்கு வந்தேன் அஜய். எல்லாருக்கும் முன்னாடி என் கடைசி வாய்ப்பை தரேன். கையெழுத்து போடு: நீயும் ஊரும் நிம்மதியா இருக்கலாம்.",
           "english": "I came to the festival stage, Ajay. Before everyone, I give you my last offer. Sign, and you and the town can live in peace."
         },
         {
-          "speaker": "Rajendra Varman",
+          "speaker": "Mookaiyan",
           "tamil": "இல்லை, உன் கையில இருக்கற ஆதாரத்தை என்ன செய்யப்போற? எல்லாரும் பார்த்துட்டு இருக்காங்க.",
           "english": "Or what will you do with the evidence in your hands? Everyone is watching."
         }
@@ -421,7 +426,7 @@
     "VarmanFest_Idle": {
       "lines": [
         {
-          "speaker": "Rajendra Varman",
+          "speaker": "Mookaiyan",
           "tamil": "ஊர் காத்திருக்கு அஜய். முடிவு பண்ணு.",
           "english": "The town is waiting, Ajay. Decide."
         }
@@ -459,8 +464,8 @@
       "lines": [
         {
           "speaker": "AJAY",
-          "tamil": "வர்மன், உன் கடைசி ஒப்பந்தத்தை பேசலாம்.",
-          "english": "Varman, let us talk about your final settlement."
+          "tamil": "மூக்கையன், உன் கடைசி ஒப்பந்தத்தை பேசலாம்.",
+          "english": "Mookaiyan, let us talk about your final settlement."
         },
         {
           "speaker": "Narrator",
@@ -487,12 +492,12 @@
       "setFlag": "Talked_VarmanFinal",
       "lines": [
         {
-          "speaker": "Rajendra Varman",
+          "speaker": "Mookaiyan",
           "tamil": "கூட்டுறவுல பாதி உன் கையில. கம்பெனி பத்திரங்கள்... இனி உன்னுது. சாவியை எடுத்துக்கோ.",
           "english": "Half the co-op is in your hands. The company papers... are now yours. Take the keys."
         },
         {
-          "speaker": "Rajendra Varman",
+          "speaker": "Mookaiyan",
           "tamil": "நியாயமா நடத்து அஜய். இல்லன்னா நீயும் என்னை போலவே ஆயிடுவ.",
           "english": "Run it fairly, Ajay. Otherwise you will become just like me."
         }
@@ -502,7 +507,7 @@
       "setFlag": "Talked_VarmanFinal",
       "lines": [
         {
-          "speaker": "Rajendra Varman",
+          "speaker": "Mookaiyan",
           "tamil": "புத்திசாலித்தனமான முடிவு. பணம் உன் கணக்குல இருக்கும். ஊர் மறந்துடும்.",
           "english": "A wise decision. The money will be in your account. The town will forget."
         }
@@ -512,7 +517,7 @@
       "setFlag": "Talked_VarmanFinal",
       "lines": [
         {
-          "speaker": "Rajendra Varman",
+          "speaker": "Mookaiyan",
           "tamil": "எல்லாத்தையும் வெளியே சொல்லிட்டே. இனி என் திட்டம் மூழ்கிடும்... ஆனா இது ஆரம்பம்தான்.",
           "english": "You said it all out loud. My plan will sink now... but this is only the start."
         }
@@ -522,7 +527,7 @@
       "setFlag": "Talked_VarmanFinal",
       "lines": [
         {
-          "speaker": "Rajendra Varman",
+          "speaker": "Mookaiyan",
           "tamil": "நீதிமன்றம்... வருஷங்கள் ஆகும். நான் காத்திருக்க தயார்.",
           "english": "The court... it will take years. I am ready to wait."
         }
@@ -532,7 +537,7 @@
       "setFlag": "Talked_VarmanFinal",
       "lines": [
         {
-          "speaker": "Rajendra Varman",
+          "speaker": "Mookaiyan",
           "tamil": "போயிட்டியா? அப்படின்னா திட்டம் தொடரும்.",
           "english": "You walked away? Then the project goes on."
         }
@@ -617,8 +622,8 @@
       "lines": [
         {
           "speaker": "Narrator",
-          "tamil": "ஆதாரம் ஊர் முன்னாடி வெளிப்பட்டது. வர்மனோட திட்டம் ஒரு வாரத்துல நிறுத்தப்பட்டது.",
-          "english": "The evidence came out before the whole town. Within a week Varman's project was stopped."
+          "tamil": "ஆதாரம் ஊர் முன்னாடி வெளிப்பட்டது. மூக்கையனோட திட்டம் ஒரு வாரத்துல நிறுத்தப்பட்டது.",
+          "english": "The evidence came out before the whole town. Within a week Mookaiyan's project was stopped."
         },
         {
           "speaker": "Narrator",
@@ -662,8 +667,8 @@
         },
         {
           "speaker": "Narrator",
-          "tamil": "சுப்பையாவுக்கு தண்டனை கிடைத்தது. வர்மனோட நிறுவனம் அபராதம் கட்டியது. ஆனா சில நிலங்கள் திரும்பி வரவே இல்லை.",
-          "english": "Subbiah was punished. Varman's company paid a fine. But some of the land never came back."
+          "tamil": "அகிலேஷுக்கு தண்டனை கிடைத்தது. மூக்கையனோட நிறுவனம் அபராதம் கட்டியது. ஆனா சில நிலங்கள் திரும்பி வரவே இல்லை.",
+          "english": "Akilesh was punished. Mookaiyan's company paid a fine. But some of the land never came back."
         },
         {
           "speaker": "Sheru Bhai",
@@ -682,8 +687,8 @@
         },
         {
           "speaker": "Narrator",
-          "tamil": "வர்மனோட திட்டம் தொடர்ந்தது. தென் மண்ணுல புது வேலிகள், புது பலகைகள்.",
-          "english": "Varman's project went on. New fences and new signboards rose on the southern soil."
+          "tamil": "மூக்கையனோட திட்டம் தொடர்ந்தது. தென் மண்ணுல புது வேலிகள், புது பலகைகள்.",
+          "english": "Mookaiyan's project went on. New fences and new signboards rose on the southern soil."
         },
         {
           "speaker": "ASVI",
@@ -731,9 +736,41 @@
           "english": "You are the greatest victory I ever won, Ajay."
         },
         {
+          "speaker": "Narrator",
+          "tamil": "ராக்கி ஒரு தடவை குரைச்சது, எல்லாரும் சரின்னு சொன்ன மாதிரி.",
+          "english": "Rocky barked once, as if he agreed with everyone."
+        },
+        {
           "speaker": "Sheru Bhai",
           "tamil": "இதுதான் தென் மண். இதுதான் நட்பு.",
           "english": "This is the southern soil. This is friendship."
+        }
+      ]
+    },
+    "JillFest_Idle": {
+      "lines": [
+        {
+          "speaker": "Jill",
+          "tamil": "முதலாளி மேடையில இருந்து உன்னை பார்த்துட்டு இருக்கார் அஜய். சிரிச்சு வை.",
+          "english": "The boss is watching you from the stage, Ajay. Smile."
+        }
+      ]
+    },
+    "JungFest_Idle": {
+      "lines": [
+        {
+          "speaker": "Jung",
+          "tamil": "நீ இன்னைக்கு எதை தேர்ந்தெடுத்தாலும், மூக்கையன் கிட்ட இன்னொரு திட்டம் இருக்கு. டூம் அதை பார்த்துக்கிட்டார்.",
+          "english": "Whatever you choose today, Mookaiyan has another plan. Doom made sure of that."
+        }
+      ]
+    },
+    "JakFest_Idle": {
+      "lines": [
+        {
+          "speaker": "Jak",
+          "tamil": "டூம் உன் பேரை கேள்விப்பட்டிருக்கார். அது நல்ல விஷயம் இல்ல.",
+          "english": "Doom has heard your name. That is not a good thing."
         }
       ]
     }
@@ -777,7 +814,7 @@
       ]
     },
     "Rahmath": {
-      "name": "Rahmath Begum",
+      "name": "Modi",
       "talks": [
         {
           "requiresMission": "M8_01",
@@ -791,7 +828,7 @@
       ]
     },
     "PriyaFest": {
-      "name": "Priya Dharshini",
+      "name": "Kaviya",
       "talks": [
         {
           "requiresMission": "M8_02",
@@ -821,7 +858,7 @@
       ]
     },
     "YesudasFest": {
-      "name": "Fisher leader Yesudas",
+      "name": "Fisher leader Dr. Diwakar",
       "talks": [
         {
           "requiresMission": "M8_02",
@@ -881,7 +918,7 @@
       ]
     },
     "Murugesan": {
-      "name": "Murugesan",
+      "name": "Aadithya",
       "talks": [
         {
           "requiresMission": "M8_02",
@@ -903,7 +940,7 @@
       ]
     },
     "Karthik": {
-      "name": "Captain Karthik",
+      "name": "Captain Dhoni",
       "talks": [
         {
           "requiresMission": "M8_03",
@@ -925,7 +962,7 @@
       ]
     },
     "Selvam": {
-      "name": "Clerk Selvam",
+      "name": "Clerk Munisaami",
       "talks": [
         {
           "requiresMission": "M8_03",
@@ -953,7 +990,7 @@
       ]
     },
     "VarmanFest": {
-      "name": "Rajendra Varman",
+      "name": "Mookaiyan",
       "talks": [
         {
           "requiresMission": "M8_04",
@@ -1041,6 +1078,30 @@
         },
         {
           "scene": "AsviFest_Idle"
+        }
+      ]
+    },
+    "JillFest": {
+      "name": "Jill",
+      "talks": [
+        {
+          "scene": "JillFest_Idle"
+        }
+      ]
+    },
+    "JungFest": {
+      "name": "Jung",
+      "talks": [
+        {
+          "scene": "JungFest_Idle"
+        }
+      ]
+    },
+    "JakFest": {
+      "name": "Jak",
+      "talks": [
+        {
+          "scene": "JakFest_Idle"
         }
       ]
     }

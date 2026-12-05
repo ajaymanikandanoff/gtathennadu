@@ -37,7 +37,7 @@
       "completeFlag": "Asvi_Presented",
       "steps": [
         { "text": "Walk to the auditorium", "reach": "M_KalAud", "radius": 900, "targetName": "Auditorium", "notice": "The presentation is at the auditorium. Follow the yellow pad." },
-        { "text": "Talk to Prof. Lakshmi Narayanan (E)", "flag": "Talked_Prof", "target": "Prof", "targetName": "Prof. Lakshmi Narayanan" },
+        { "text": "Talk to Prof. Gold King (E)", "flag": "Talked_Prof", "target": "Prof", "targetName": "Prof. Gold King" },
         { "text": "Talk to ASVI after her presentation (E)", "flag": "Talked_AsviAud", "target": "AsviAud", "targetName": "ASVI" },
         { "text": "Decide what to say about the fellowship", "flag": "Choice_AsviFuture", "choice": {
             "prompt": "The fellowship is two years in another city. ASVI wants to go - and she is asking what you think.",

@@ -11,8 +11,8 @@
         },
         {
           "speaker": "Sheru Bhai",
-          "tamil": "வீராங்குளத்துல இரவுல லாரிகள் வந்து போகுது. கிடங்குல என்னவோ நடக்குது. மணின்னு ஒரு லாரி டிரைவர் உன்னை சந்திப்பான்.",
-          "english": "At night lorries come and go at Veerankulam. Something is going on in the warehouse. A lorry driver named Mani will meet you."
+          "tamil": "வீராங்குளத்துல இரவுல லாரிகள் வந்து போகுது. கிடங்குல என்னவோ நடக்குது. பில்லா ராம்னு ஒரு லாரி டிரைவர் உன்னை சந்திப்பான்.",
+          "english": "At night lorries come and go at Veerankulam. Something is going on in the warehouse. A lorry driver named Billa Ram will meet you."
         },
         {
           "speaker": "AJAY",
@@ -26,8 +26,8 @@
       "lines": [
         {
           "speaker": "Sheru Bhai",
-          "tamil": "வீராங்குளத்துல இரவுல லாரிகள் வந்து போகுது. கிடங்குல என்னவோ நடக்குது. மணின்னு ஒரு லாரி டிரைவர் உன்னை சந்திப்பான்.",
-          "english": "At night lorries come and go at Veerankulam. Something is going on in the warehouse. A lorry driver named Mani will meet you."
+          "tamil": "வீராங்குளத்துல இரவுல லாரிகள் வந்து போகுது. கிடங்குல என்னவோ நடக்குது. பில்லா ராம்னு ஒரு லாரி டிரைவர் உன்னை சந்திப்பான்.",
+          "english": "At night lorries come and go at Veerankulam. Something is going on in the warehouse. A lorry driver named Billa Ram will meet you."
         },
         {
           "speaker": "AJAY",
@@ -64,23 +64,33 @@
       "setFlag": "Talked_Mani",
       "lines": [
         {
-          "speaker": "Lorry driver Mani",
-          "tamil": "நீங்க தான் ஷேரு சொன்ன பையனா? நான் மணி. மூணு மாசமா இந்த கிடங்குக்கு லாரி ஓட்டறேன்.",
-          "english": "You are the boy Sheru mentioned? I am Mani. I have been driving lorries to this warehouse for three months."
+          "speaker": "Billa Ram",
+          "tamil": "நீங்க தான் ஷேரு சொன்ன பையனா? நான் பில்லா ராம். மூணு மாசமா இந்த கிடங்குக்கு லாரி ஓட்டறேன்.",
+          "english": "You are the boy Sheru mentioned? I am Billa Ram. I have been driving lorries to this warehouse for three months."
         },
         {
-          "speaker": "Lorry driver Mani",
-          "tamil": "பெட்டிக்குள்ள என்ன இருக்குன்னு எனக்கு தெரியாது. ஆனா கணக்கு புத்தகம் கிடங்குல இருக்கு. காவலாளி துரை கிட்ட பேசிப் பாருங்க.",
-          "english": "I do not know what is in the crates. But the account book is in the warehouse. Try talking to the watchman, Durai."
+          "speaker": "Billa Ram",
+          "tamil": "பெட்டிக்குள்ள என்ன இருக்குன்னு எனக்கு தெரியாது. ஆனா கணக்கு புத்தகம் கிடங்குல இருக்கு. காவலாளி ஆண்டி கருப்பன் கிட்ட பேசிப் பாருங்க.",
+          "english": "I do not know what is in the crates. But the account book is in the warehouse. Try talking to the watchman, Aandi Karuppan."
+        },
+        {
+          "speaker": "Billa Ram",
+          "tamil": "நம்ம தான்!",
+          "english": "Namma dhaan! (It is us, only us.)"
         }
       ]
     },
     "Mani_Idle": {
       "lines": [
         {
-          "speaker": "Lorry driver Mani",
+          "speaker": "Billa Ram",
           "tamil": "கிடங்கு அந்த பக்கம். சீக்கிரம் போங்க.",
           "english": "The warehouse is that way. Hurry."
+        },
+        {
+          "speaker": "Billa Ram",
+          "tamil": "நம்ம தான்!",
+          "english": "Namma dhaan! (It is us, only us.)"
         }
       ]
     },
@@ -88,7 +98,7 @@
       "setFlag": "Talked_Durai",
       "lines": [
         {
-          "speaker": "Watchman Durai",
+          "speaker": "Aandi Karuppan",
           "tamil": "யார் நீ? இது தனியார் கிடங்கு. உள்ளே வர அனுமதி இல்ல.",
           "english": "Who are you? This is a private warehouse. No entry."
         },
@@ -98,7 +108,7 @@
           "english": "I only need to look at the account book once."
         },
         {
-          "speaker": "Watchman Durai",
+          "speaker": "Aandi Karuppan",
           "tamil": "ஹா! அது எளிதான விஷயம் இல்ல. ஆனா... ஏதாவது வழி இருக்கலாம்.",
           "english": "Ha! That is not easy. But... there may be a way."
         }
@@ -107,7 +117,7 @@
     "Durai_Idle": {
       "lines": [
         {
-          "speaker": "Watchman Durai",
+          "speaker": "Aandi Karuppan",
           "tamil": "சீக்கிரம் பாருங்க. முதலாளி வர்றதுக்குள்ள போங்க.",
           "english": "Look quickly. Be gone before the boss arrives."
         }
@@ -121,7 +131,7 @@
           "english": "Anna, keep a little money for tea."
         },
         {
-          "speaker": "Watchman Durai",
+          "speaker": "Aandi Karuppan",
           "tamil": "நான் ஒன்னும் பார்க்கலை. புத்தகம் மேசைல இருக்கு.",
           "english": "I saw nothing. The book is on the table."
         }
@@ -135,7 +145,7 @@
           "english": "I am a labour department inspector. I came to verify the accounts."
         },
         {
-          "speaker": "Watchman Durai",
+          "speaker": "Aandi Karuppan",
           "tamil": "ஆய்வாளரா? ஐயா, மன்னிக்கணும்! உள்ளே வாங்க!",
           "english": "An inspector? Sir, forgive me! Please come in!"
         },
@@ -154,7 +164,7 @@
           "english": "Anna, do the workers here get paid properly? The account book may help them."
         },
         {
-          "speaker": "Watchman Durai",
+          "speaker": "Aandi Karuppan",
           "tamil": "மூணு மாசமா சம்பளம் பாதி தான்... சரி, பாருங்க. யாருக்கும் சொல்லாதீங்க.",
           "english": "Half pay for three months... all right, look. Tell no one."
         }
@@ -185,21 +195,21 @@
       "setFlag": "Talked_Raja",
       "lines": [
         {
-          "speaker": "Dispatcher Raja",
+          "speaker": "Dispatcher Juvan",
           "tamil": "யார் நீங்க? யார் சொல்லி வந்தீங்க? இங்க கேள்வி கேட்கறது எனக்கு பிடிக்காது.",
           "english": "Who are you? Who sent you? I do not like questions here."
         },
         {
-          "speaker": "Dispatcher Raja",
-          "tamil": "இன்னைக்கு ராத்திரி பழனி அண்ணனும் வர்மன் ஐயாவும் வராங்க. பத்திரிகைகாரி விஷயம் எல்லாருக்கும் தெரிஞ்சிடுச்சு.",
-          "english": "Tonight Pazhani anna and Varman sir are coming. Everyone knows about the journalist business."
+          "speaker": "Dispatcher Juvan",
+          "tamil": "இன்னைக்கு ராத்திரி பழனி அண்ணனும் மூக்கையன் ஐயாவும் வராங்க. பத்திரிகைகாரி விஷயம் எல்லாருக்கும் தெரிஞ்சிடுச்சு.",
+          "english": "Tonight Pazhani anna and Mookaiyan sir are coming. Everyone knows about the journalist business."
         }
       ]
     },
     "Raja_Idle": {
       "lines": [
         {
-          "speaker": "Dispatcher Raja",
+          "speaker": "Dispatcher Juvan",
           "tamil": "போங்க இங்க இருந்து.",
           "english": "Go away from here."
         }
@@ -340,8 +350,8 @@
       "lines": [
         {
           "speaker": "AJAY",
-          "tamil": "எல்லா ஆதாரத்தையும் இப்போவே பிரியா கிட்ட கொடுக்கிறேன். நாளைக்கு எல்லாரும் தெரிஞ்சுக்கட்டும்.",
-          "english": "I will give all the evidence to Priya right now. Let everyone know tomorrow."
+          "tamil": "எல்லா ஆதாரத்தையும் இப்போவே காவியா கிட்ட கொடுக்கிறேன். நாளைக்கு எல்லாரும் தெரிஞ்சுக்கட்டும்.",
+          "english": "I will give all the evidence to Kaviya right now. Let everyone know tomorrow."
         },
         {
           "speaker": "Clerk Balan",
@@ -392,12 +402,12 @@
       "setFlag": "Talked_Rahmath_Ch6",
       "lines": [
         {
-          "speaker": "Rahmath Begum",
+          "speaker": "Modi",
           "tamil": "பாலனை மன்னிச்சியா? அது பெரிய மனசு அஜய். ஆனா ஊர் என்ன சொல்லும்னு தெரியலை.",
           "english": "You forgave Balan? That is a big heart, Ajay. But who knows what the town will say."
         },
         {
-          "speaker": "Rahmath Begum",
+          "speaker": "Modi",
           "tamil": "இனி கடைசி கட்டம் அஜய். கன்னியாகுமரி கடற்கரையில வேலை முடியணும்.",
           "english": "The final stage now, Ajay. The work must be finished on the Kanyakumari coast."
         }
@@ -407,12 +417,12 @@
       "setFlag": "Talked_Rahmath_Ch6",
       "lines": [
         {
-          "speaker": "Rahmath Begum",
+          "speaker": "Modi",
           "tamil": "பாலன் பெயரை வெளிப்படையா சொல்றேன்னு சொன்னியா? உண்மை முக்கியம் தான், ஆனா மனுஷங்களும் முக்கியம்.",
           "english": "You said you would expose Balan by name? Truth matters, but so do people."
         },
         {
-          "speaker": "Rahmath Begum",
+          "speaker": "Modi",
           "tamil": "இனி கடைசி கட்டம் அஜய். கன்னியாகுமரி கடற்கரையில வேலை முடியணும்.",
           "english": "The final stage now, Ajay. The work must be finished on the Kanyakumari coast."
         }
@@ -422,12 +432,12 @@
       "setFlag": "Talked_Rahmath_Ch6",
       "lines": [
         {
-          "speaker": "Rahmath Begum",
+          "speaker": "Modi",
           "tamil": "சட்டத்துக்கு போகலாம்னு முடிவு பண்ணியா? மெதுவா போகும், ஆனா சரியான வழி.",
           "english": "You decided to go the lawful way? It will be slow, but it is the right path."
         },
         {
-          "speaker": "Rahmath Begum",
+          "speaker": "Modi",
           "tamil": "இனி கடைசி கட்டம் அஜய். கன்னியாகுமரி கடற்கரையில வேலை முடியணும்.",
           "english": "The final stage now, Ajay. The work must be finished on the Kanyakumari coast."
         }
@@ -437,12 +447,12 @@
       "setFlag": "Talked_Rahmath_Ch6",
       "lines": [
         {
-          "speaker": "Rahmath Begum",
+          "speaker": "Modi",
           "tamil": "வீராங்குளம் போய் வந்தியா? டீ குடி, முகம் களைச்சு இருக்கே.",
           "english": "You went to Veerankulam? Have tea, you look worn out."
         },
         {
-          "speaker": "Rahmath Begum",
+          "speaker": "Modi",
           "tamil": "இனி கடைசி கட்டம் அஜய். கன்னியாகுமரி கடற்கரையில வேலை முடியணும்.",
           "english": "The final stage now, Ajay. The work must be finished on the Kanyakumari coast."
         }
@@ -471,7 +481,7 @@
       ]
     },
     "Mani": {
-      "name": "Lorry driver Mani",
+      "name": "Billa Ram",
       "talks": [
         {
           "requiresMission": "M6_01",
@@ -484,7 +494,7 @@
       ]
     },
     "Durai": {
-      "name": "Watchman Durai",
+      "name": "Aandi Karuppan",
       "talks": [
         {
           "requiresMission": "M6_02",
@@ -497,7 +507,7 @@
       ]
     },
     "Raja": {
-      "name": "Dispatcher Raja",
+      "name": "Dispatcher Juvan",
       "talks": [
         {
           "requiresMission": "M6_03",
@@ -523,7 +533,7 @@
       ]
     },
     "Rahmath": {
-      "name": "Rahmath Begum",
+      "name": "Modi",
       "talks": [
         {
           "requiresMission": "M6_05",

@@ -8,10 +8,10 @@
       "title": "Nellai Junction",
       "next": "M4_02",
       "reward": 100,
-      "startMessage": "Balan's copy says the land was registered at the Tirunelveli registry office. Catch the morning bus from the Old Bus Stand. An auto driver I know, Abdul Kareem, will meet you at Nellai Junction.",
+      "startMessage": "Balan's copy says the land was registered at the Tirunelveli registry office. Catch the morning bus from the Old Bus Stand. An auto driver I know, Prabakar, will meet you at Nellai Junction.",
       "steps": [
         { "text": "Catch the morning bus to Tirunelveli at the Old Bus Stand", "reach": "M_OldBusStand", "radius": 700, "targetName": "Old Bus Stand", "teleportTo": "M_NellaiArrival", "scene": "Bus_To_Nellai", "notice": "Walk onto the yellow pad at the Old Bus Stand. The ride to Tirunelveli is a bus (a short cut; no driving)." },
-        { "text": "Talk to auto driver Abdul Kareem near the junction (E)", "flag": "Talked_Kareem", "target": "Kareem", "targetName": "Abdul Kareem" }
+        { "text": "Talk to auto driver Prabakar near the junction (E)", "flag": "Talked_Kareem", "target": "Kareem", "targetName": "Prabakar" }
       ]
     },
     {
@@ -21,15 +21,15 @@
       "reward": 200,
       "completeFlag": "Clue_Register",
       "steps": [
-        { "text": "Walk to the Sub-Registrar office", "reach": "M_Records", "radius": 900, "targetName": "Sub-Registrar office", "notice": "Kareem says the old registers are kept at the Sub-Registrar office. Follow the yellow pad." },
-        { "text": "Talk to Record-keeper Gopal (E)", "flag": "Talked_Gopal", "target": "Gopal", "targetName": "Record-keeper Gopal" },
+        { "text": "Walk to the Sub-Registrar office", "reach": "M_Records", "radius": 900, "targetName": "Sub-Registrar office", "notice": "Prabakar says the old registers are kept at the Sub-Registrar office. Follow the yellow pad." },
+        { "text": "Talk to Record-keeper Shyam (E)", "flag": "Talked_Gopal", "target": "Gopal", "targetName": "Record-keeper Shyam" },
         { "text": "Decide how to get a look at the old register", "flag": "Choice_Register", "choice": {
-            "prompt": "The register is on a table outside. Gopal says it can be seen - but how you ask matters.",
-            "promptTamil": "ரிஜிஸ்டர் வெளியே மேசைல இருக்கு. பார்க்கலாம்னு கோபால் சொல்றார் - ஆனா எப்படி கேட்கறீங்கன்னு தான் முக்கியம்.",
+            "prompt": "The register is on a table outside. Shyam says it can be seen - but how you ask matters.",
+            "promptTamil": "ரிஜிஸ்டர் வெளியே மேசைல இருக்கு. பார்க்கலாம்னு ஷ்யாம் சொல்றார் - ஆனா எப்படி கேட்கறீங்கன்னு தான் முக்கியம்.",
             "options": [
               { "label": "Slip him a few rupees as a 'fee'.", "tamil": "ஒரு சின்ன 'கட்டணம்' கொடுத்துடலாம்.", "setFlag": "Register_Fee", "scores": { "Profit": 1, "Law": -1 }, "scene": "Register_Fee" },
               { "label": "Fill in the proper application form and wait.", "tamil": "முறைப்படி விண்ணப்பம் கொடுத்து காத்திருக்கலாம்.", "setFlag": "Register_Form", "scores": { "Law": 2 }, "scene": "Register_Form" },
-              { "label": "Mention that Priya's paper is waiting outside.", "tamil": "பிரியாவோட பத்திரிகை வெளியே காத்திருக்குன்னு சொல்லலாம்.", "setFlag": "Register_Press", "scores": { "Truth": 1, "Community": 1 }, "scene": "Register_Press" }
+              { "label": "Mention that Kaviya's paper is waiting outside.", "tamil": "காவியாவோட பத்திரிகை வெளியே காத்திருக்குன்னு சொல்லலாம்.", "setFlag": "Register_Press", "scores": { "Truth": 1, "Community": 1 }, "scene": "Register_Press" }
             ] } },
         { "text": "Read the old register on the table (E)", "flag": "Register_Read", "target": "NellaiRegister", "targetName": "Old register" },
         { "text": "Photograph the old register with your phone camera", "flag": "Photo_Register", "target": "NellaiRegister", "targetName": "Old register", "notice": "Press P, open Camera, tap Take photo while you are next to the register." }
@@ -43,12 +43,12 @@
       "completeFlag": "Clue_Admission",
       "steps": [
         { "text": "Go to the Government Hospital to find Hameed's niece", "reach": "M_Hospital", "radius": 900, "targetName": "Government Hospital", "notice": "The register named Hameed. His niece works as a nurse at the hospital." },
-        { "text": "Talk to Nurse Fathima (E)", "flag": "Talked_Fathima", "target": "Fathima", "targetName": "Nurse Fathima" },
+        { "text": "Talk to Nurse Raakamma (E)", "flag": "Talked_Fathima", "target": "Fathima", "targetName": "Nurse Raakamma" },
         { "text": "Read the admission register (E)", "flag": "Admission_Read", "target": "NellaiAdmission", "targetName": "Admission register" },
         { "text": "Photograph the admission register with your phone camera", "flag": "Photo_Admission", "target": "NellaiAdmission", "targetName": "Admission register", "notice": "Press P, open Camera, tap Take photo while you are next to the register." },
-        { "text": "Decide what to do with Fathima's evidence", "flag": "Choice_Fathima", "choice": {
-            "prompt": "Fathima's register proves Hameed could not have signed. But testifying could cost her the job.",
-            "promptTamil": "ஹமீது கையெழுத்து போட முடியாதுன்னு ஃபாத்திமாவோட பதிவேடு நிரூபிக்குது. ஆனா சாட்சி சொன்னா அவங்க வேலை போகலாம்.",
+        { "text": "Decide what to do with Raakamma's evidence", "flag": "Choice_Fathima", "choice": {
+            "prompt": "Raakamma's register proves Hameed could not have signed. But testifying could cost her the job.",
+            "promptTamil": "ஹமீது கையெழுத்து போட முடியாதுன்னு ராகம்மாவோட பதிவேடு நிரூபிக்குது. ஆனா சாட்சி சொன்னா அவங்க வேலை போகலாம்.",
             "options": [
               { "label": "Ask her to testify in court.", "tamil": "நீதிமன்றத்துல சாட்சி சொல்ல கேட்கலாம்.", "setFlag": "Fathima_Testify", "scores": { "Truth": 2, "Law": 1 }, "scene": "Fathima_Testify" },
               { "label": "Keep her name out. Use only the photo.", "tamil": "அவங்க பெயரை வெளியே சொல்ல வேண்டாம். போட்டோ மட்டும் போதும்.", "setFlag": "Fathima_Quiet", "scores": { "Loyalty": 2 }, "scene": "Fathima_Quiet" },
@@ -63,13 +63,13 @@
       "reward": 250,
       "completeFlag": "Clue_Subbiah",
       "steps": [
-        { "text": "Walk to the Collectorate", "reach": "M_Collectorate", "radius": 900, "targetName": "Collectorate", "notice": "The forged notice was issued from Deputy Collector Subbiah's office. Follow the yellow pad." },
-        { "text": "Talk to Deputy Collector Subbiah (E)", "flag": "Talked_Subbiah", "target": "Subbiah", "targetName": "Deputy Collector Subbiah" },
+        { "text": "Walk to the Collectorate", "reach": "M_Collectorate", "radius": 900, "targetName": "Collectorate", "notice": "The forged notice was issued from Deputy Collector Akilesh's office. Follow the yellow pad." },
+        { "text": "Talk to Deputy Collector Akilesh (E)", "flag": "Talked_Subbiah", "target": "Subbiah", "targetName": "Deputy Collector Akilesh" },
         { "text": "Read the visitors' register at the gate (E)", "flag": "Visitors_Read", "target": "NellaiVisitors", "targetName": "Visitors' register" },
         { "text": "Photograph the visitors' register with your phone camera", "flag": "Photo_Visitors", "target": "NellaiVisitors", "targetName": "Visitors' register", "notice": "Press P, open Camera, tap Take photo while you are next to the register." },
-        { "text": "Decide how to face Subbiah", "flag": "Choice_Subbiah", "teleportTo": "M_NellaiRoad", "choice": {
-            "prompt": "You have the register, the ward book and the visitors' book. Subbiah is watching you from his window.",
-            "promptTamil": "பதிவு ரிஜிஸ்டர், வார்டு பதிவேடு, பார்வையாளர் பதிவேடு எல்லாம் உங்க கிட்ட இருக்கு. சுப்பையா ஜன்னல் வழியா உங்களை பார்க்கிறார்.",
+        { "text": "Decide how to face Akilesh", "flag": "Choice_Subbiah", "teleportTo": "M_NellaiRoad", "choice": {
+            "prompt": "You have the register, the ward book and the visitors' book. Akilesh is watching you from his window.",
+            "promptTamil": "பதிவு ரிஜிஸ்டர், வார்டு பதிவேடு, பார்வையாளர் பதிவேடு எல்லாம் உங்க கிட்ட இருக்கு. அகிலேஷ் ஜன்னல் வழியா உங்களை பார்க்கிறார்.",
             "options": [
               { "label": "Confront him in front of the whole office.", "tamil": "அலுவலகத்துல எல்லார் முன்னாடியும் அவரை கேள்வி கேட்கலாம்.", "setFlag": "Subbiah_Confront", "scores": { "Community": 2, "Truth": 1 }, "scene": "Subbiah_Confront" },
               { "label": "Keep him talking and record him on your phone.", "tamil": "அவர் பேசட்டும், போன்ல ரெக்கார்ட் பண்ணலாம்.", "setFlag": "Subbiah_Record", "scores": { "Law": 2, "Truth": 1 }, "scene": "Subbiah_Record" },
@@ -86,10 +86,10 @@
       "completeFlag": "Chapter4_Complete",
       "steps": [
         { "text": "Get out of the Collectorate's street", "reach": "M_NellaiRoad", "radius": 600, "targetName": "Nellai road", "scene": "Subbiah_Men" },
-        { "text": "RUN! Sprint (hold Shift) to Kareem's auto before they catch you", "reach": "M_NellaiSafe", "radius": 800, "targetName": "Kareem's auto", "chase": { "pursuers": 3, "spawn": "M_NellaiChaseSpawn", "speed": 480 }, "scene": "Nellai_Safe", "setFlag": "Escaped_Nellai", "notice": "Three of Subbiah's men are after you. Sprint with Shift: you are faster than they are. If they catch you, you start again." },
-        { "text": "Talk to Abdul Kareem at his auto (E)", "flag": "Talked_Kareem_Night", "target": "KareemSafe", "targetName": "Abdul Kareem" },
+        { "text": "RUN! Sprint (hold Shift) to Prabakar's auto before they catch you", "reach": "M_NellaiSafe", "radius": 800, "targetName": "Prabakar's auto", "chase": { "pursuers": 3, "spawn": "M_NellaiChaseSpawn", "speed": 480 }, "scene": "Nellai_Safe", "setFlag": "Escaped_Nellai", "notice": "Three of Akilesh's men are after you. Sprint with Shift: you are faster than they are. If they catch you, you start again." },
+        { "text": "Talk to Prabakar at his auto (E)", "flag": "Talked_Kareem_Night", "target": "KareemSafe", "targetName": "Prabakar" },
         { "text": "Catch the last bus home from Nellai Junction", "reach": "M_NellaiArrival", "radius": 700, "targetName": "Nellai Junction", "teleportTo": "TeaShop", "scene": "Night_Bus_Home" },
-        { "text": "Tell Rahmath Begum what happened in Nellai (E)", "flag": "Talked_Rahmath_Nellai", "target": "Rahmath", "targetName": "Rahmath Begum" }
+        { "text": "Tell Modi what happened in Nellai (E)", "flag": "Talked_Rahmath_Nellai", "target": "Rahmath", "targetName": "Modi" }
       ]
     }
   ]

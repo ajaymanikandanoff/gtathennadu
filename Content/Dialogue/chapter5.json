@@ -1,5 +1,5 @@
 {
-  "_note": "DRAFT Tamil lines for Chapter 5 (Nambikkai). Written by an AI assistant: MUST be reviewed and corrected by a fluent Tamil speaker before release. English is the subtitle. Prof. Lakshmi Narayanan and all conversations are fictional; Kalasalingam University is a real institution shown only as an exterior stand-in. Swapn Point is NOT used (its location is still unknown) and AFI is NOT used (her role is still unknown).",
+  "_note": "DRAFT Tamil lines for Chapter 5 (Nambikkai). Written by an AI assistant: MUST be reviewed and corrected by a fluent Tamil speaker before release. English is the subtitle. Prof. Gold King and all conversations are fictional; Kalasalingam University is a real institution shown only as an exterior stand-in. Swapn Point is NOT used (its location is still unknown) and AFI is NOT used (her role is still unknown).",
   "scenes": {
     "Asvi_News": {
       "notice": "ASVI is going to Kalasalingam University to present her research. Join her: take the bus from the Old Bus Stand.",
@@ -11,8 +11,8 @@
         },
         {
           "speaker": "ASVI",
-          "tamil": "களசலிங்கம் பல்கலைக்கழகத்துல பேராசிரியர் லட்சுமி நாராயணன் என்னை கூப்பிட்டிருக்காங்க. என் நிலத்தடி நீர் ஆய்வை அங்க சமர்ப்பிக்கணும்.",
-          "english": "Prof. Lakshmi Narayanan at Kalasalingam has invited me. I have to present my groundwater study there."
+          "tamil": "களசலிங்கம் பல்கலைக்கழகத்துல பேராசிரியர் கோல்ட் கிங் என்னை கூப்பிட்டிருக்காங்க. என் நிலத்தடி நீர் ஆய்வை அங்க சமர்ப்பிக்கணும்.",
+          "english": "Prof. Gold King at Kalasalingam has invited me. I have to present my groundwater study there."
         },
         {
           "speaker": "ASVI",
@@ -114,7 +114,7 @@
       "setFlag": "Talked_Prof",
       "lines": [
         {
-          "speaker": "Prof. Lakshmi Narayanan",
+          "speaker": "Prof. Gold King",
           "tamil": "ஆஸ்வி, நீங்க பத்து நிமிஷம் தாமதம். ஆராய்ச்சியில நேரம் என்பது தரவு போல முக்கியம்.",
           "english": "Asvi, you are ten minutes late. In research, time matters as much as data."
         },
@@ -124,7 +124,7 @@
           "english": "Sorry, madam. The bus was late."
         },
         {
-          "speaker": "Prof. Lakshmi Narayanan",
+          "speaker": "Prof. Gold King",
           "tamil": "போதும். உள்ளே போங்க. உங்க நண்பர் வெளியே காத்திருக்கட்டும். மேடையில கூட்டம் தயாரா இருக்கு.",
           "english": "Enough. Go in. Let your friend wait outside. The hall is ready."
         }
@@ -133,7 +133,7 @@
     "Prof_Idle": {
       "lines": [
         {
-          "speaker": "Prof. Lakshmi Narayanan",
+          "speaker": "Prof. Gold King",
           "tamil": "நேரம் வீணாக்காதீங்க.",
           "english": "Do not waste time."
         }
@@ -225,8 +225,8 @@
       "lines": [
         {
           "speaker": "ASVI",
-          "tamil": "சுப்பையா கவர் கொடுத்தப்போ நீ வாங்கினன்னு கேள்விப்பட்டேன் அஜய். என் நம்பிக்கையே ஆடிடுச்சு.",
-          "english": "I heard you took the envelope when Subbiah offered it, Ajay. It shook my trust."
+          "tamil": "அகிலேஷ் கவர் கொடுத்தப்போ நீ வாங்கினன்னு கேள்விப்பட்டேன் அஜய். என் நம்பிக்கையே ஆடிடுச்சு.",
+          "english": "I heard you took the envelope when Akilesh offered it, Ajay. It shook my trust."
         },
         {
           "speaker": "ASVI",
@@ -440,7 +440,7 @@
       ]
     },
     "Prof": {
-      "name": "Prof. Lakshmi Narayanan",
+      "name": "Prof. Gold King",
       "talks": [
         {
           "requiresMission": "M5_03",

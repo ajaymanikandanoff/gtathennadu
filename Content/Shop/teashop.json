@@ -1,5 +1,5 @@
 {
-  "_note": "Rahmath Begum's tea stall menu. Prices are in Rs. Tamil names are AI DRAFTS and need review by a fluent Tamil speaker. 'minutes' is how much game time one item takes.",
+  "_note": "Modi's tea stall menu. Prices are in Rs. Tamil names are AI DRAFTS and need review by a fluent Tamil speaker. 'minutes' is how much game time one item takes.",
   "shopName": "Rahmath Begum's Tea Stall",
   "items": [
     { "id": "Tea",       "name": "Tea (chai)",    "tamil": "டீ",                 "price": 10, "minutes": 15 },

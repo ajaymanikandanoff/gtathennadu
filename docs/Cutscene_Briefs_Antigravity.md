@@ -16,20 +16,20 @@ Claude cannot type into Antigravity (computer control only lets Claude click in 
 7. **Dialogue (Tamil / English subtitle):**
    - ASVI: ஓ, ராஜா எழுந்துட்டாரா? மணி என்னன்னு தெரியுமா? / Oh, the king has woken up? Do you even know what time it is?
    - AJAY: சும்மா இரு அஸ்வி. முதல்ல ஒரு டீ வேணும். / Be quiet, ASVI. First I need a tea.
-   - ASVI: சரி சரி. ரஹ்மத் அக்கா கடைக்கு போ. நான் அப்புறம் வரேன். / Fine, fine. Go to Rahmath akka's shop. I'll come later.
+   - ASVI: சரி சரி. ரஹ்மத் அக்கா கடைக்கு போ. நான் அப்புறம் வரேன். / Fine, fine. Go to Modi akka's shop. I'll come later.
 8. **Music:** gentle acoustic theme (the friendship motif). 9. **SFX:** birds, ceiling fan, bed rustle, distant temple bell, scooters.
 10. **Transition:** match-cut balcony wide to the game camera, HUD fades in.
 
 ## C02 - Tea Time (about 60 s)
-1. **Description:** AJAY walks to Rahmath Begum's tea stall beside the Kasi Viswanathar temple. She teases him about missing his morning tea; Sheru Bhai (the mechanic) pulls up, says the car is fuelled and parked, and that Thaluk Mama phoned about a stake planted in his field.
-2. **Shots:** (a) wide of the temple tower and the stall at morning; (b) AJAY approaches the counter, steam from the kettle; (c) over-the-shoulder, Rahmath pours tea; (d) Sheru Bhai arrives, wiping his hands on a rag; (e) close-ups on each as news lands; (f) AJAY looks toward the road.
+1. **Description:** AJAY walks to Modi's tea stall beside the Kasi Viswanathar temple. She teases him about missing his morning tea; Sheru Bhai (the mechanic) pulls up, says the car is fuelled and parked, and that Thaluk Mama phoned about a stake planted in his field.
+2. **Shots:** (a) wide of the temple tower and the stall at morning; (b) AJAY approaches the counter, steam from the kettle; (c) over-the-shoulder, Modi pours tea; (d) Sheru Bhai arrives, wiping his hands on a rag; (e) close-ups on each as news lands; (f) AJAY looks toward the road.
 3. **Camera:** handheld 35 mm, a slow push-in on Sheru for the news.
-4. **Characters:** Rahmath Begum (older woman, orange shirt, head scarf, warm and sharp); Sheru Bhai (chief mechanic, navy coverall, moustache, gloves in pocket); AJAY.
-5. **Faces:** Rahmath fondly stern; Sheru calm but concerned; AJAY puzzled.
+4. **Characters:** Modi (older woman, orange shirt, head scarf, warm and sharp); Sheru Bhai (chief mechanic, navy coverall, moustache, gloves in pocket); AJAY.
+5. **Faces:** Modi fondly stern; Sheru calm but concerned; AJAY puzzled.
 6. **Dialogue:**
-   - Rahmath Begum: வாப்பா அஜய்! காலைல டீ இல்லாம எங்க கிளம்பிட்ட? / Come, Ajay! Where are you off to without your morning tea?
+   - Modi: வாப்பா அஜய்! காலைல டீ இல்லாம எங்க கிளம்பிட்ட? / Come, Ajay! Where are you off to without your morning tea?
    - AJAY: ஒரு ஸ்ட்ராங் டீ அக்கா, சர்க்கரை கம்மியா. / One strong tea, akka, less sugar.
-   - Rahmath Begum: இந்தா, சூடா இருக்கு. ஊருக்குள்ள புது ஆளுங்க சுத்துறாங்க, கவனமா இரு. / Here, it's hot. Some new people have been wandering around town. Be careful.
+   - Modi: இந்தா, சூடா இருக்கு. ஊருக்குள்ள புது ஆளுங்க சுத்துறாங்க, கவனமா இரு. / Here, it's hot. Some new people have been wandering around town. Be careful.
    - Sheru Bhai: அஜய்! உன் காரை ஃபுல் டேங்க் பண்ணி கேரேஜ்ல நிறுத்திட்டேன். / Ajay! I filled up your car and parked it in your garage.
    - Sheru Bhai: தளுக் மாமா போன் பண்ணாரு. அவர் வயல்ல யாரோ கல்லு நட்டிருக்காங்களாம். அஸ்வியை கூட்டிட்டு போய் பாரு. / Mama phoned. Someone has planted a post in his field. Take ASVI along and have a look.
    - AJAY: சரி பாய், உடனே கிளம்புறோம். / Okay, bhai, we'll leave right away.

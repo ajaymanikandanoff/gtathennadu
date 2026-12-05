@@ -1,11 +1,11 @@
 {
-  "_note": "DRAFT Tamil lines for Chapter 2 (Namma Ooru). Written by an AI assistant: MUST be reviewed and corrected by a fluent Tamil speaker before release. English is the subtitle. All characters except AJAY/ASVI/Rahmath/Sheru are fictional.",
+  "_note": "DRAFT Tamil lines for Chapter 2 (Namma Ooru). Written by an AI assistant: MUST be reviewed and corrected by a fluent Tamil speaker before release. English is the subtitle. All characters except AJAY/ASVI/Modi/Sheru are fictional.",
   "scenes": {
     "Rahmath_Festival": {
       "setFlag": "Festival_Briefed",
       "lines": [
         {
-          "speaker": "Rahmath Begum",
+          "speaker": "Modi",
           "tamil": "அஜய், இன்னும் மூணு நாள்ல கோயில் திருவிழா! கோயில் வாசலுக்கு விளக்கு மாட்டணும்.",
           "english": "Ajay, the temple festival is in three days! We need to hang lights at the temple gate."
         },
@@ -15,7 +15,7 @@
           "english": "I'll do it, akka. Where are the lights?"
         },
         {
-          "speaker": "Rahmath Begum",
+          "speaker": "Modi",
           "tamil": "பழைய பஸ் ஸ்டாண்ட்ல ஒரு கடைல வச்சிருக்காங்க. எடுத்துட்டு வா.",
           "english": "A shop at the Old Bus Stand is keeping them. Go and bring them."
         }
@@ -54,12 +54,12 @@
       "setFlag": "Talked_Karthik",
       "lines": [
         {
-          "speaker": "Captain Karthik",
+          "speaker": "Captain Dhoni",
           "tamil": "அஜய்! இன்னைக்கு பக்கத்து ஊரோட மேட்ச். நம்ம டீம் பலவீனம்.",
           "english": "Ajay! Today's match is against the next village. Our team is weak."
         },
         {
-          "speaker": "Captain Karthik",
+          "speaker": "Captain Dhoni",
           "tamil": "அம்பயர் ஷேரு பாயோட தம்பி. அவர் கிட்ட பேசினா சுலபமா ஜெயிச்சிடலாம்.",
           "english": "The umpire is Sheru Bhai's cousin. If someone talks to him, we can win easily."
         },
@@ -73,7 +73,7 @@
     "Karthik_Idle": {
       "lines": [
         {
-          "speaker": "Captain Karthik",
+          "speaker": "Captain Dhoni",
           "tamil": "மேட்ச் எப்பவும் ஜாலியா இருக்கணும் அஜய்.",
           "english": "A match should always be fun, Ajay."
         }
@@ -87,7 +87,7 @@
           "english": "We play fair, captain. Even if we lose, that's fine."
         },
         {
-          "speaker": "Captain Karthik",
+          "speaker": "Captain Dhoni",
           "tamil": "சரி அஜய். நீ சொன்னா சரிதான்.",
           "english": "All right, Ajay. If you say so."
         },
@@ -121,7 +121,7 @@
       "setFlag": "Talked_Selvam",
       "lines": [
         {
-          "speaker": "Clerk Selvam",
+          "speaker": "Clerk Munisaami",
           "tamil": "அஜய் தம்பி, மன்னிச்சிடு. வால்வை திறக்க முடியாது. கம்பெனி உத்தரவு.",
           "english": "Ajay, forgive me. I cannot open the valve. It is the company's order."
         },
@@ -131,7 +131,7 @@
           "english": "Which company? The whole town has no water."
         },
         {
-          "speaker": "Clerk Selvam",
+          "speaker": "Clerk Munisaami",
           "tamil": "உத்தரவுல ஸ்ரீ வேங்கை டெவலப்பர்ஸ்னு போட்டிருக்கு. எனக்கு பயமா இருக்கு.",
           "english": "The order says Sri Vengai Developers. I am frightened."
         }
@@ -140,7 +140,7 @@
     "Selvam_Idle": {
       "lines": [
         {
-          "speaker": "Clerk Selvam",
+          "speaker": "Clerk Munisaami",
           "tamil": "தண்ணி எப்போ வரும்னு எனக்கும் தெரியலை தம்பி.",
           "english": "I don't know when the water will come either, thambi."
         }
@@ -154,7 +154,7 @@
           "english": "Everyone, come! Water is our right!"
         },
         {
-          "speaker": "Clerk Selvam",
+          "speaker": "Clerk Munisaami",
           "tamil": "இத்தனை பேர் வந்துட்டாங்களா... சரி, நான் கொஞ்ச நேரம் திறக்கறேன்.",
           "english": "So many people came... All right, I will open it for a while."
         },
@@ -169,11 +169,11 @@
       "lines": [
         {
           "speaker": "AJAY",
-          "tamil": "செல்வம் அண்ணா, அந்த உத்தரவை நான் போட்டோ எடுக்கறேன்.",
-          "english": "Selvam anna, I'm going to photograph that order."
+          "tamil": "முனிசாமி அண்ணா, அந்த உத்தரவை நான் போட்டோ எடுக்கறேன்.",
+          "english": "Munisaami anna, I'm going to photograph that order."
         },
         {
-          "speaker": "Clerk Selvam",
+          "speaker": "Clerk Munisaami",
           "tamil": "தம்பி, இதை யார்கிட்டயும் சொல்லாத...",
           "english": "Thambi, don't tell anyone about this..."
         },
@@ -188,11 +188,11 @@
       "lines": [
         {
           "speaker": "AJAY",
-          "tamil": "செல்வம் அண்ணா, இதை வச்சுக்கோங்க. கொஞ்ச நேரம் வால்வை திறங்க.",
-          "english": "Selvam anna, keep this. Open the valve for a while."
+          "tamil": "முனிசாமி அண்ணா, இதை வச்சுக்கோங்க. கொஞ்ச நேரம் வால்வை திறங்க.",
+          "english": "Munisaami anna, keep this. Open the valve for a while."
         },
         {
-          "speaker": "Clerk Selvam",
+          "speaker": "Clerk Munisaami",
           "tamil": "சரி தம்பி... ஆனா இது யாருக்கும் தெரியக்கூடாது.",
           "english": "All right, thambi... but nobody must know."
         },
@@ -228,7 +228,7 @@
       "setFlag": "Talked_Rahmath_Notice",
       "lines": [
         {
-          "speaker": "Rahmath Begum",
+          "speaker": "Modi",
           "tamil": "சர்வே 214/B... அது தளுக் மாமாவோட வயல்தான். அவருக்கு இந்த நோட்டீஸ் வரவே இல்லையே.",
           "english": "Survey 214/B... that is Thaluk Mama's field. He never even received this notice."
         },
@@ -238,7 +238,7 @@
           "english": "Then someone is cheating the whole town."
         },
         {
-          "speaker": "Rahmath Begum",
+          "speaker": "Modi",
           "tamil": "திருவிழா ராத்திரி அந்த கம்பெனி ஆளுங்க கோயில் பக்கம் வருவாங்க. கவனமா இரு.",
           "english": "On festival night, those company people will come near the temple. Be careful."
         }
@@ -247,7 +247,7 @@
     "Rahmath_Notice_Idle": {
       "lines": [
         {
-          "speaker": "Rahmath Begum",
+          "speaker": "Modi",
           "tamil": "டீ குடிச்சிட்டு போ அஜய்.",
           "english": "Have a tea before you go, Ajay."
         }
@@ -298,7 +298,7 @@
       "setFlag": "Talked_Karthik_Again",
       "lines": [
         {
-          "speaker": "Captain Karthik",
+          "speaker": "Captain Dhoni",
           "tamil": "அஜய், நாம தோத்தாலும் எல்லாரும் உன்னை பத்தி நல்லா பேசறாங்க. நியாயமா விளையாடினதுக்கு நன்றி.",
           "english": "Ajay, even though we lost, everyone speaks well of you. Thank you for playing fair."
         },
@@ -313,12 +313,12 @@
       "setFlag": "Talked_Karthik_Again",
       "lines": [
         {
-          "speaker": "Captain Karthik",
+          "speaker": "Captain Dhoni",
           "tamil": "நாம ஜெயிச்சோம் அஜய். ஆனா பக்கத்து ஊர் ஆளுங்க இன்னும் முறைச்சு பார்க்கறாங்க.",
           "english": "We won, Ajay. But the people from the next village are still glaring at us."
         },
         {
-          "speaker": "Captain Karthik",
+          "speaker": "Captain Dhoni",
           "tamil": "ஷேரு பாய்க்கு நன்றி சொல்லிடு. ஆனா அவர் இதுக்கு பதிலா ஒரு உதவி கேட்பார்னு நினைக்கிறேன்.",
           "english": "Say thanks to Sheru Bhai. But I think he will ask for a favour in return."
         }
@@ -328,12 +328,12 @@
       "setFlag": "Talked_Selvam_Again",
       "lines": [
         {
-          "speaker": "Clerk Selvam",
+          "speaker": "Clerk Munisaami",
           "tamil": "தம்பி, ஊர் மக்கள் எல்லாரும் வந்த பிறகு தண்ணி வருது. எல்லாரும் உன்னை பாராட்டறாங்க.",
           "english": "Thambi, the water has been coming since everyone gathered here. Everyone is praising you."
         },
         {
-          "speaker": "Clerk Selvam",
+          "speaker": "Clerk Munisaami",
           "tamil": "ஆனா கம்பெனி ஆளுங்க என்னை கவனிச்சிட்டு இருக்காங்க. கவனமா இருங்க.",
           "english": "But the company people are watching me. Please be careful."
         }
@@ -343,7 +343,7 @@
       "setFlag": "Talked_Selvam_Again",
       "lines": [
         {
-          "speaker": "Clerk Selvam",
+          "speaker": "Clerk Munisaami",
           "tamil": "தம்பி, வால்வு இன்னும் பூட்டுலதான் இருக்கு. ஊர்ல தண்ணி இல்லாம எல்லாரும் கஷ்டப்படறாங்க.",
           "english": "Thambi, the valve is still locked. The town is suffering without water."
         },
@@ -358,7 +358,7 @@
       "setFlag": "Talked_Selvam_Again",
       "lines": [
         {
-          "speaker": "Clerk Selvam",
+          "speaker": "Clerk Munisaami",
           "tamil": "தம்பி, நீங்க கொடுத்த பணம் எனக்கு உறுத்துது. யாராவது கேட்டா நான் என்ன சொல்றது?",
           "english": "Thambi, the money you gave weighs on me. What do I say if anyone asks?"
         },
@@ -392,12 +392,12 @@
       "setFlag": "Talked_Murugesan",
       "lines": [
         {
-          "speaker": "Murugesan",
-          "tamil": "வாங்க தம்பி. நான் முருகேசன், ஸ்ரீ வேங்கை டெவலப்பர்ஸ் ஏஜென்ட்.",
-          "english": "Come, thambi. I am Murugesan, agent of Sri Vengai Developers."
+          "speaker": "Aadithya",
+          "tamil": "வாங்க தம்பி. நான் ஆதித்யா, ஸ்ரீ வேங்கை டெவலப்பர்ஸ் ஏஜென்ட்.",
+          "english": "Come, thambi. I am Aadithya, agent of Sri Vengai Developers."
         },
         {
-          "speaker": "Murugesan",
+          "speaker": "Aadithya",
           "tamil": "நிலத்தை பத்தி கேள்வி கேட்காதீங்க. இந்த கவரை வாங்கிக்கோங்க.",
           "english": "Stop asking questions about the land. Take this envelope."
         },
@@ -411,7 +411,7 @@
     "Murugesan_Idle": {
       "lines": [
         {
-          "speaker": "Murugesan",
+          "speaker": "Aadithya",
           "tamil": "திருவிழாவை ரசிங்க தம்பி.",
           "english": "Enjoy the festival, thambi."
         }
@@ -425,14 +425,14 @@
           "english": "People, look here! This man pasted the forged notice!"
         },
         {
-          "speaker": "Murugesan",
+          "speaker": "Aadithya",
           "tamil": "அமைதி, அமைதி! நான் ஒண்ணும் செய்யலை!",
           "english": "Quiet, quiet! I did nothing!"
         },
         {
           "speaker": "ASVI",
-          "tamil": "ஊரே உன்னை பார்க்குது முருகேசன். இனி தப்ப முடியாது.",
-          "english": "The whole town is watching you, Murugesan. You can't escape now."
+          "tamil": "ஊரே உன்னை பார்க்குது ஆதித்யா. இனி தப்ப முடியாது.",
+          "english": "The whole town is watching you, Aadithya. You can't escape now."
         }
       ]
     },
@@ -444,7 +444,7 @@
           "english": "I don't understand. Please say it clearly."
         },
         {
-          "speaker": "Murugesan",
+          "speaker": "Aadithya",
           "tamil": "நிலத்தை விட்டுடுங்க. கம்பெனி உங்களுக்கு பணம் தரும்.",
           "english": "Leave the land. The company will pay you."
         },
@@ -487,7 +487,7 @@
       ]
     },
     "Rahmath": {
-      "name": "Rahmath Begum",
+      "name": "Modi",
       "talks": [
         {
           "requiresMission": "M2_01",
@@ -502,7 +502,7 @@
       ]
     },
     "Karthik": {
-      "name": "Captain Karthik",
+      "name": "Captain Dhoni",
       "talks": [
         {
           "requiresMission": "M2_02",
@@ -527,7 +527,7 @@
       ]
     },
     "Selvam": {
-      "name": "Clerk Selvam",
+      "name": "Clerk Munisaami",
       "talks": [
         {
           "requiresMission": "M2_03",
@@ -558,7 +558,7 @@
       ]
     },
     "Murugesan": {
-      "name": "Murugesan",
+      "name": "Aadithya",
       "talks": [
         {
           "requiresMission": "M2_07",

@@ -146,7 +146,7 @@ rbox('Tea_Sign', tx, ty, tyaw, 440, 460, -700, 700, 370, 470, 'teared')
 rbox('Tea_Shelf', tx, ty, tyaw, -290, -230, -600, 600, 100, 110, 'wood')
 rbox('Tea_Kettle', tx, ty, tyaw, -150, -90, -520, -440, 110, 150, 'pole')
 rinter(unreal.TMTeaCounter, 'TeaShop_Counter', tx, ty, tyaw, 100, 200, -600, 350, 0, 100, 'wood')   # opening at the right of the counter
-npc('NPC_Rahmath', 'Rahmath', 'Rahmath Begum', 'afi', *wp(tx, ty, tyaw, 150, 470), tyaw)         # in the gap beside the counter, facing customers
+npc('NPC_Rahmath', 'Rahmath', 'Modi', 'afi', *wp(tx, ty, tyaw, 150, 470), tyaw)         # in the gap beside the counter, facing customers
 sx, sy = wp(tx, ty, tyaw, 330, 900)
 npc('NPC_Sheru', 'Sheru', 'Sheru Bhai', 'ajay', sx, sy, tyaw)                                    # beside the stall
 
@@ -237,14 +237,14 @@ rbox('Cricket_Pitch', CRICKET[0], CRICKET[1], 0, -1100, 1100, -150, 150, 0, 4, '
 for sx_ in (-1100, 1100):
     for k_ in (-30, 0, 30):
         rbox('Cricket_Stump_%d_%d' % (sx_, k_), CRICKET[0], CRICKET[1], 0, sx_ - 4, sx_ + 4, k_ - 3, k_ + 3, 0, 70, 'wood')
-npc('NPC_Karthik', 'Karthik', 'Captain Karthik', 'ajay', CRICKET[0] - 700, CRICKET[1] - 450, 0)
+npc('NPC_Karthik', 'Karthik', 'Captain Dhoni', 'ajay', CRICKET[0] - 700, CRICKET[1] - 450, 0)
 
 PUMP = (-39500.0, -80000.0)
 rbox('PumpHouse_Walls', PUMP[0], PUMP[1], 0, -300, 300, -250, 250, 0, 300, 'shop4')
 rbox('PumpHouse_Roof', PUMP[0], PUMP[1], 0, -340, 340, -290, 290, 300, 330, 'teared')
 rbox('PumpHouse_Pipe', PUMP[0], PUMP[1], 0, 300, 1200, -20, 20, 120, 160, 'pole')
 rbox('PumpHouse_Valve', PUMP[0], PUMP[1], 0, 1100, 1180, -60, 60, 100, 200, 'stakered')
-npc('NPC_Selvam', 'Selvam', 'Clerk Selvam', 'ajay', PUMP[0] + 500, PUMP[1] + 550, 180)
+npc('NPC_Selvam', 'Selvam', 'Clerk Munisaami', 'ajay', PUMP[0] + 500, PUMP[1] + 550, 180)
 
 nbx, nby = A['oldBusStand']
 nyaw = road_tangent_yaw(nbx, nby)
@@ -283,18 +283,22 @@ except Exception as e:
     unreal.log_warning('PAPERS_MATERIAL_SKIPPED: %s' % e)
 
 gate_x, gate_y = em[0] + ox * 1000, em[1] + oy * 1000
-npc('NPC_Murugesan', 'Murugesan', 'Murugesan', 'ajay', em[0] + ox * 1800 - oy * 500, em[1] + oy * 1800 + ox * 500, gyaw + 180)
+npc('NPC_Murugesan', 'Murugesan', 'Aadithya', 'ajay', em[0] + ox * 1800 - oy * 500, em[1] + oy * 1800 + ox * 500, gyaw + 180)
 
 # Chapter 8 (Then Mann): the festival guests wait on the open ground outside the temple gate (local +X outwards, +Y left; every spot was
 # checked against the building footprints: 0 blocked). All of them are fictional stand-ins who "came home" for the festival; AFI is not used.
 def temple_npc(label, npc_id, display, who, lx, ly):
     npc(label, npc_id, display, who, em[0] + ox * lx - oy * ly, em[1] + oy * lx + ox * ly, gyaw + 180)
-temple_npc('NPC_PriyaFest', 'PriyaFest', 'Priya Dharshini', 'afi', 1800, -1500)
-temple_npc('NPC_YesudasFest', 'YesudasFest', 'Fisher leader Yesudas', 'ajay', 1800, 2500)
+temple_npc('NPC_PriyaFest', 'PriyaFest', 'Kaviya', 'afi', 1800, -1500)
+temple_npc('NPC_YesudasFest', 'YesudasFest', 'Fisher leader Dr. Diwakar', 'ajay', 1800, 2500)
 temple_npc('NPC_BalanFest', 'BalanFest', 'Clerk Balan', 'ajay', 3200, -500)
 temple_npc('NPC_AsviFest', 'AsviFest', 'ASVI', 'asvi', 3200, 1500)
 temple_npc('NPC_MamaFest', 'MamaFest', 'Thaluk Pulak Thallaki Mama', 'ajay', 4400, -1500)
-temple_npc('NPC_VarmanFest', 'VarmanFest', 'Rajendra Varman', 'ajay', 4400, 500)
+temple_npc('NPC_VarmanFest', 'VarmanFest', 'Mookaiyan', 'ajay', 4400, 500)
+# Mookaiyan's three henchmen (positions checked against the building footprints: 0 blocked); their main boss Doom is only mentioned
+temple_npc('NPC_JillFest', 'JillFest', 'Jill', 'ajay', 4400, 1500)
+temple_npc('NPC_JungFest', 'JungFest', 'Jung', 'ajay', 5000, 500)
+temple_npc('NPC_JakFest', 'JakFest', 'Jak', 'ajay', 4400, -500)
 
 # ---------------------------------------------------------------- Chapter 3 places (Madurai Nights)
 # Every site below sits beside a REAL Madurai road point (from Content/World/madurai_world.json, checked against the building
@@ -328,12 +332,12 @@ def madurai_npc(label, npc_id, display, who, rx, ry, yaw, wd, lx, side=1):
 
 # arrival: the Periyar bus stand road point of tools/build_city_life.py
 M_ARR = (5144261.0, 1744056.0, 72.54, 350.0)
-madurai_npc('NPC_Priya', 'Priya', 'Priya Dharshini', 'afi', M_ARR[0], M_ARR[1], M_ARR[2], M_ARR[3], 1500)
+madurai_npc('NPC_Priya', 'Priya', 'Kaviya', 'afi', M_ARR[0], M_ARR[1], M_ARR[2], M_ARR[3], 1500)
 # Sri Vengai Motors showroom (fictional)
 M_SHOW = (5160134.0, 1763067.0, -123.0, 900.0)
 madurai_site('Showroom', *M_SHOW[:2], M_SHOW[2], M_SHOW[3], 1500, 1800, 520, 'stone', 'teared')
 madurai_board('Showroom_Sign', M_SHOW[0], M_SHOW[1], M_SHOW[2], M_SHOW[3], 0, 640, 'Sri Vengai Motors (fictional)')
-madurai_npc('NPC_Raghavan', 'Raghavan', 'Manager Raghavan', 'ajay', M_SHOW[0], M_SHOW[1], M_SHOW[2], M_SHOW[3], -500)
+madurai_npc('NPC_Raghavan', 'Raghavan', 'Manager Vishwa', 'ajay', M_SHOW[0], M_SHOW[1], M_SHOW[2], M_SHOW[3], -500)
 lx_, ly_ = wp(M_SHOW[0], M_SHOW[1], M_SHOW[2], 700, M_SHOW[3] / 2.0 + 150.0)   # on the pavement strip between the road edge and the showroom wall
 ledger = eas.spawn_actor_from_class(unreal.TMSurveyStake, unreal.Vector(lx_, ly_, 85))
 ledger.set_actor_label('ShowroomLedger')
@@ -365,7 +369,7 @@ madurai_board('Market_Sign', M_MKT[0], M_MKT[1], M_MKT[2], M_MKT[3], 0, 420, 'Ni
 # the chase: this residential road is straight for 161 m and has no building on it; the pursuers start at its west end
 M_CHASE_SPAWN = (5197712.0, 1785986.0)
 M_SAFE = (5184417.0, 1794287.0, 149.0, 550.0)
-madurai_npc('NPC_PriyaSafe', 'PriyaSafe', 'Priya Dharshini', 'afi', M_SAFE[0], M_SAFE[1], M_SAFE[2], M_SAFE[3], 0)
+madurai_npc('NPC_PriyaSafe', 'PriyaSafe', 'Kaviya', 'afi', M_SAFE[0], M_SAFE[1], M_SAFE[2], M_SAFE[3], 0)
 
 # ---------------------------------------------------------------- Chapter 4 places (Nellai Chronicles, Tirunelveli)
 # Same method as Madurai: every site sits beside a REAL Tirunelveli road point (Content/World/tirunelveli_world.json, checked against the
@@ -390,27 +394,27 @@ def nellai_stake(label, tag, scene, photo, prompt, rx, ry, yaw, wd, lx, side=1):
 
 
 N_ARR = (-375088.0, 1974253.0, -29.0, 600.0)          # Nellai Junction road point
-madurai_npc('NPC_Kareem', 'Kareem', 'Abdul Kareem', 'ajay', N_ARR[0], N_ARR[1], N_ARR[2], N_ARR[3], 1500)
+madurai_npc('NPC_Kareem', 'Kareem', 'Prabakar', 'ajay', N_ARR[0], N_ARR[1], N_ARR[2], N_ARR[3], 1500)
 N_REC = (-342497.0, 2005874.0, 76.0, 550.0)           # Sub-Registrar office (fictional)
 madurai_site('Records', *N_REC[:2], N_REC[2], N_REC[3], 1400, 1500, 500, 'stone', 'teared')
 madurai_board('Records_Sign', N_REC[0], N_REC[1], N_REC[2], N_REC[3], 0, 560, 'Sub-Registrar Office (fictional)')
-madurai_npc('NPC_Gopal', 'Gopal', 'Record-keeper Gopal', 'ajay', N_REC[0], N_REC[1], N_REC[2], N_REC[3], -500)
+madurai_npc('NPC_Gopal', 'Gopal', 'Shyam', 'ajay', N_REC[0], N_REC[1], N_REC[2], N_REC[3], -500)
 nellai_stake('NellaiRegister', 'NellaiRegister', 'RegisterExamine', 'Photo_Register', 'Read the old register', N_REC[0], N_REC[1], N_REC[2], N_REC[3], 700)
 N_HOS = (-418246.0, 1978525.0, 157.0, 800.0)          # Government Hospital (fictional)
 madurai_site('Hospital', *N_HOS[:2], N_HOS[2], N_HOS[3], 2000, 2000, 900, 'stone', 'teared')
 madurai_board('Hospital_Sign', N_HOS[0], N_HOS[1], N_HOS[2], N_HOS[3], 0, 700, 'Government Hospital (fictional)')
-madurai_npc('NPC_Fathima', 'Fathima', 'Nurse Fathima', 'afi', N_HOS[0], N_HOS[1], N_HOS[2], N_HOS[3], -500)
+madurai_npc('NPC_Fathima', 'Fathima', 'Nurse Raakamma', 'afi', N_HOS[0], N_HOS[1], N_HOS[2], N_HOS[3], -500)
 nellai_stake('NellaiAdmission', 'NellaiAdmission', 'AdmissionExamine', 'Photo_Admission', 'Read the admission register', N_HOS[0], N_HOS[1], N_HOS[2], N_HOS[3], 700)
 N_COL = (-341509.0, 1948792.0, 165.0, 550.0)          # Collectorate (fictional)
 madurai_site('Collectorate', *N_COL[:2], N_COL[2], N_COL[3], 2000, 2000, 800, 'temple', 'gold')
 madurai_board('Collectorate_Sign', N_COL[0], N_COL[1], N_COL[2], N_COL[3], 0, 900, 'Collectorate (fictional)')
-madurai_npc('NPC_Subbiah', 'Subbiah', 'Deputy Collector Subbiah', 'ajay', N_COL[0], N_COL[1], N_COL[2], N_COL[3], -500)
+madurai_npc('NPC_Subbiah', 'Subbiah', 'Akilesh', 'ajay', N_COL[0], N_COL[1], N_COL[2], N_COL[3], -500)
 nellai_stake('NellaiVisitors', 'NellaiVisitors', 'VisitorsExamine', 'Photo_Visitors', "Read the visitors' register", N_COL[0], N_COL[1], N_COL[2], N_COL[3], 700)
 # the chase: this 220 m road has no building on it (0 of 101 samples blocked); the pursuers start at its west end, Kareem's auto waits at its east end
 N_ROAD = (-373271.0, 1993223.0)
 N_CHASE_SPAWN = (-376284.0, 1993191.0)
 N_SAFE = (-357414.0, 1998138.0, 23.3, 900.0)
-madurai_npc('NPC_KareemSafe', 'KareemSafe', 'Abdul Kareem', 'ajay', N_SAFE[0], N_SAFE[1], N_SAFE[2], N_SAFE[3], 0)
+madurai_npc('NPC_KareemSafe', 'KareemSafe', 'Prabakar', 'ajay', N_SAFE[0], N_SAFE[1], N_SAFE[2], N_SAFE[3], 0)
 
 # ---------------------------------------------------------------- Chapter 5 places (Nambikkai, Kalasalingam University)
 # Same method again: sites beside REAL road points of Content/World/kalasalingam_world.json, checked against the building footprints
@@ -428,7 +432,7 @@ madurai_board('Canteen_Sign', K_CANT[0], K_CANT[1], K_CANT[2], K_CANT[3], 0, 560
 nellai_stake('CampusBench', 'CampusBench', 'BenchExamine', 'Photo_Bench', 'Look at the old bench', K_CANT[0], K_CANT[1], K_CANT[2], K_CANT[3], 700)
 madurai_npc('NPC_AsviCanteen', 'AsviCanteen', 'ASVI', 'asvi', K_CANT[0], K_CANT[1], K_CANT[2], K_CANT[3], -500)
 K_AUD = (3117128.0, 438372.0, -66.3, 550.0)            # real auditorium stand-in is across the road (right side); people on the left side
-madurai_npc('NPC_Prof', 'Prof', 'Prof. Lakshmi Narayanan', 'afi', K_AUD[0], K_AUD[1], K_AUD[2], K_AUD[3], -500)
+madurai_npc('NPC_Prof', 'Prof', 'Prof. Gold King', 'afi', K_AUD[0], K_AUD[1], K_AUD[2], K_AUD[3], -500)
 madurai_npc('NPC_AsviAud', 'AsviAud', 'ASVI', 'asvi', K_AUD[0], K_AUD[1], K_AUD[2], K_AUD[3], 500)
 K_LAWN = (3119964.0, 479064.0, 121.8, 550.0)          # lawn (fictional): a bench, a lamp, ASVI
 rbox('Lawn_Bench_Seat', K_LAWN[0], K_LAWN[1], K_LAWN[2], 300, 360, K_LAWN[3] / 2.0 + 500, K_LAWN[3] / 2.0 + 1100, 45, 60, 'wood')
@@ -443,11 +447,11 @@ madurai_npc('NPC_AsviLawn', 'AsviLawn', 'ASVI', 'asvi', K_LAWN[0], K_LAWN[1], K_
 # lorries, lit house and every person are fictional stand-ins. Theni is not in the map and is not used.
 V_ARR = (3533712.0, 1758234.0, 171.9, 800.0)
 madurai_board('Veer_Junction_Sign', V_ARR[0], V_ARR[1], V_ARR[2], V_ARR[3], 0, 300, 'Veerankulam Junction (fictional)')
-madurai_npc('NPC_Mani', 'Mani', 'Lorry driver Mani', 'ajay', V_ARR[0], V_ARR[1], V_ARR[2], V_ARR[3], 1500)
+madurai_npc('NPC_Mani', 'Mani', 'Billa Ram', 'ajay', V_ARR[0], V_ARR[1], V_ARR[2], V_ARR[3], 1500)
 V_WARE = (3499326.0, 1761342.0, -152.9, 800.0)
 madurai_site('Warehouse', *V_WARE[:2], V_WARE[2], V_WARE[3], 2500, 1200, 700, 'stone', 'teared')
 madurai_board('Warehouse_Sign', V_WARE[0], V_WARE[1], V_WARE[2], V_WARE[3], 0, 760, 'Veerankulam Warehouse (fictional)')
-madurai_npc('NPC_Durai', 'Durai', 'Watchman Durai', 'ajay', V_WARE[0], V_WARE[1], V_WARE[2], V_WARE[3], -700)
+madurai_npc('NPC_Durai', 'Durai', 'Aandi Karuppan', 'ajay', V_WARE[0], V_WARE[1], V_WARE[2], V_WARE[3], -700)
 nellai_stake('VeerLedger', 'VeerLedger', 'WarehouseExamine', 'Photo_Warehouse', 'Read the account book', V_WARE[0], V_WARE[1], V_WARE[2], V_WARE[3], 700)
 V_YARD = (3489639.0, 1744691.0, -106.8, 800.0)
 madurai_site('Yard', *V_YARD[:2], V_YARD[2], V_YARD[3], 2000, 800, 450, 'shop4', 'teared')
@@ -455,7 +459,7 @@ for k_ in range(2):
     lx0 = -1700 + k_ * 1900
     rbox('Yard_Lorry_%d' % k_, V_YARD[0], V_YARD[1], V_YARD[2], lx0, lx0 + 900, -V_YARD[3] / 2.0 - 650, -V_YARD[3] / 2.0 - 250, 0, 300, 'bus2' if k_ else 'bus')
 madurai_board('Yard_Sign', V_YARD[0], V_YARD[1], V_YARD[2], V_YARD[3], 0, 520, 'Dispatch Yard (fictional)')
-madurai_npc('NPC_Raja', 'Raja', 'Dispatcher Raja', 'ajay', V_YARD[0], V_YARD[1], V_YARD[2], V_YARD[3], -700)
+madurai_npc('NPC_Raja', 'Raja', 'Dispatcher Juvan', 'ajay', V_YARD[0], V_YARD[1], V_YARD[2], V_YARD[3], -700)
 nellai_stake('VeerYardLog', 'VeerYardLog', 'YardExamine', 'Photo_Yard', 'Read the lorry log', V_YARD[0], V_YARD[1], V_YARD[2], V_YARD[3], 700)
 # the night road: the same road continues south; the pursuers start 30 m north of the player and Balan's lit house is 150 m south
 V_ROAD = (3487297.0, 1731951.0)
@@ -475,23 +479,27 @@ madurai_board('Kan_Stand_Sign', KN_ARR[0], KN_ARR[1], KN_ARR[2], KN_ARR[3], 0, 3
 KN_SCH = (-3330097.0, 2271917.0, -101.7, 350.0)
 madurai_site('HarbourSchool', *KN_SCH[:2], KN_SCH[2], KN_SCH[3], 1800, 1000, 450, 'shop4', 'teared')
 madurai_board('HarbourSchool_Sign', KN_SCH[0], KN_SCH[1], KN_SCH[2], KN_SCH[3], 0, 520, 'Harbour School (fictional)')
-madurai_npc('NPC_SisterClara', 'SisterClara', 'Sister Mary Clara', 'asvi', KN_SCH[0], KN_SCH[1], KN_SCH[2], KN_SCH[3], -500)
+madurai_npc('NPC_SisterClara', 'SisterClara', 'Sister Mahi', 'asvi', KN_SCH[0], KN_SCH[1], KN_SCH[2], KN_SCH[3], -500)
 KN_HAR = (-3325882.0, 2318768.0, -112.2, 350.0)
 madurai_site('NetShed', *KN_HAR[:2], KN_HAR[2], KN_HAR[3], 2000, 800, 450, 'shop4', 'teared')
 madurai_board('Harbour_Sign', KN_HAR[0], KN_HAR[1], KN_HAR[2], KN_HAR[3], 0, 520, 'Kadalpuram Harbour (fictional)')
-madurai_npc('NPC_Yesudas', 'Yesudas', 'Fisher leader Yesudas', 'ajay', KN_HAR[0], KN_HAR[1], KN_HAR[2], KN_HAR[3], -700)
+madurai_npc('NPC_Yesudas', 'Yesudas', 'Fisher leader Dr. Diwakar', 'ajay', KN_HAR[0], KN_HAR[1], KN_HAR[2], KN_HAR[3], -700)
 nellai_stake('HarbourLease', 'HarbourLease', 'LeaseExamine', 'Photo_Lease', 'Read the harbour lease', KN_HAR[0], KN_HAR[1], KN_HAR[2], KN_HAR[3], 700)
 for k_ in range(3):
     bx = -1400 + k_ * 1400
     rbox('Harbour_Boat_%d' % k_, KN_HAR[0], KN_HAR[1], KN_HAR[2], bx, bx + 900, -KN_HAR[3] / 2.0 - 450, -KN_HAR[3] / 2.0 - 250, 0, 120, 'wood')
 KN_SUNR = (-3318662.0, 2348474.0, 78.2, 350.0)
 madurai_board('Sunrise_Sign', KN_SUNR[0], KN_SUNR[1], KN_SUNR[2], KN_SUNR[3], 0, 300, 'Sunrise Point (real position)')
-madurai_npc('NPC_Varman', 'Varman', 'Rajendra Varman', 'ajay', KN_SUNR[0], KN_SUNR[1], KN_SUNR[2], KN_SUNR[3], 0)
-madurai_npc('NPC_Joseph', 'Joseph', 'Joseph Anthony', 'ajay', KN_SUNR[0], KN_SUNR[1], KN_SUNR[2], KN_SUNR[3], 900)
+madurai_npc('NPC_Varman', 'Varman', 'Mookaiyan', 'ajay', KN_SUNR[0], KN_SUNR[1], KN_SUNR[2], KN_SUNR[3], 0)
+# Mookaiyan's three henchmen stand behind him on the sunrise road (checked: 0 blocked)
+madurai_npc('NPC_Jill', 'Jill', 'Jill', 'ajay', KN_SUNR[0], KN_SUNR[1], KN_SUNR[2], KN_SUNR[3], -600)
+madurai_npc('NPC_Jung', 'Jung', 'Jung', 'ajay', KN_SUNR[0], KN_SUNR[1], KN_SUNR[2], KN_SUNR[3], -1200)
+madurai_npc('NPC_Jak', 'Jak', 'Jak', 'ajay', KN_SUNR[0], KN_SUNR[1], KN_SUNR[2], KN_SUNR[3], -1800)
+madurai_npc('NPC_Joseph', 'Joseph', 'Arunachalam', 'ajay', KN_SUNR[0], KN_SUNR[1], KN_SUNR[2], KN_SUNR[3], 900)
 KN_SUNS = (-3416814.0, 2152515.0, -105.0, 800.0)
 madurai_board('Sunset_Sign', KN_SUNS[0], KN_SUNS[1], KN_SUNS[2], KN_SUNS[3], 0, 300, 'Sunset Viewpoint (real position)')
 madurai_npc('NPC_AsviCoast', 'AsviCoast', 'ASVI', 'asvi', KN_SUNS[0], KN_SUNS[1], KN_SUNS[2], KN_SUNS[3], 0)
-madurai_npc('NPC_JosephSunset', 'JosephSunset', 'Joseph Anthony', 'ajay', KN_SUNS[0], KN_SUNS[1], KN_SUNS[2], KN_SUNS[3], 900)
+madurai_npc('NPC_JosephSunset', 'JosephSunset', 'Arunachalam', 'ajay', KN_SUNS[0], KN_SUNS[1], KN_SUNS[2], KN_SUNS[3], 900)
 
 # ---------------------------------------------------------------- destination and mission pads
 # Ids starting "M_" are mission-only pads shown only while a mission step uses them.

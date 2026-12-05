@@ -11,20 +11,31 @@ Names are compulsory: AJAY, ASVI, AFI. Everyone else below is **fictional** unle
 ## Original supporting cast (14)
 | # | Name | Role | Voice/personality | Link |
 |---|---|---|---|---|
-| 1 | Karthik | Childhood friend, mechanic's apprentice | jokey, loyal | AJAY |
+| 1 | Dhoni | Childhood friend, mechanic's apprentice | jokey, loyal | AJAY |
 | 2 | Meenakshi "Meenu" | College friend, photography club | cheerful, nosy | ASVI |
-| 3 | Joseph Anthony | Neighbour, church choir, taxi driver | gentle, wise-cracking | all |
-| 4 | Rahmath Begum | Tea-shop owner, Tenkasi | warm, no-nonsense | AFI |
-| 5 | Prof. Lakshmi Narayanan | Kalasalingam professor | strict, secretly kind | ASVI |
+| 3 | Arunachalam | Neighbour, church choir, taxi driver | gentle, wise-cracking | all |
+| 4 | Modi | Tea-shop owner, Tenkasi | warm, no-nonsense | AFI |
+| 5 | Prof. Gold King | Kalasalingam professor | strict, secretly kind | ASVI |
 | 6 | Dinesh | Comic college senior, "fan club president" | loud, dramatic | AJAY |
-| 7 | Abdul Kareem | Auto-rickshaw driver, Tirunelveli | talkative, knows every road | AJAY |
-| 8 | Sister Mary Clara | Coastal school teacher, Kanyakumari | calm, determined | ASVI |
+| 7 | Prabakar | Auto-rickshaw driver, Tirunelveli | talkative, knows every road | AJAY |
+| 8 | Sister Mahi | Coastal school teacher, Kanyakumari | calm, determined | ASVI |
 | 9 | Velusamy | Vellimalai farmer/panchayat head | proud, stubborn | Thaluk Mama |
-| 10 | Priya Dharshini | Madurai journalist (ally) | fast, sceptical | ASVI |
-| 11 | Selvam | Records-office clerk (nervous informant) | anxious, funny | AJAY |
-| 12 | Rajendra Varman | Developer front man (antagonist) | polished, persuasive | all |
-| 13 | K. Subbiah | Corrupt deputy collector | smooth, threatening | story |
-| 14 | Fathima | Hospital nurse, Tirunelveli, AFI's cousin | steady, caring | AFI |
+| 10 | Kaviya | Madurai journalist (ally) | fast, sceptical | ASVI |
+| 11 | Munisaami | Records-office clerk (nervous informant) | anxious, funny | AJAY |
+| 12 | Mookaiyan | Developer front man (antagonist) | polished, persuasive | all |
+| 13 | K. Akilesh | Corrupt deputy collector | smooth, threatening | story |
+| 14 | Raakamma | Hospital nurse, Tirunelveli, AFI's cousin | steady, caring | AFI |
+
+## Mookaiyan's crew and the pet (added on the user's request, 2026-12-05)
+| Name | Role | Where it exists in the game now |
+|---|---|---|
+| Jill | Mookaiyan's henchman, the talker | NPC at Sunrise Point (Ch. 7) and the Tenkasi festival (Ch. 8), one short line each |
+| Jung | Mookaiyan's henchman, counts the money | same |
+| Jak | Mookaiyan's henchman, the muscle | same |
+| Doom | Mookaiyan's MAIN boss; Mookaiyan answers to him | only mentioned by name (Jak at Sunrise Point, Jung and Jak at the festival). Never appears. His look, role and the ending link are not designed yet |
+| Rocky | The pet German Shepherd | only mentioned (festival arrival, True Friendship ending). No dog model, animation or companion behaviour exists yet |
+
+Billa Ram (the Veerankulam lorry driver) ends his lines with his signature "Namma dhaan!" (நம்ம தான்!). That is my reading of the request "namma dhaan dialogue at the last"; tell me if you meant a different line.
 
 Each gets: face design, outfits, voice profile, relationship values, 1 side-mission arc, progression stages (strangers → friend → confidant).
 

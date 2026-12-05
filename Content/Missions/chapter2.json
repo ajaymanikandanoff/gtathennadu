@@ -9,9 +9,9 @@
       "next": "M2_02",
       "reward": 100,
       "unlockClothing": ["Ajay_GreyTShirt", "Ajay_FestivalShirt", "Ajay_Shorts", "Asvi_MaroonTShirt", "Asvi_Shorts"],
-      "startMessage": "The temple festival is in three days! Rahmath akka needs help with the lights. Go and see her.",
+      "startMessage": "The temple festival is in three days! Modi akka needs help with the lights. Go and see her.",
       "steps": [
-        { "text": "Talk to Rahmath Begum about the festival (E)", "flag": "Festival_Briefed", "target": "Rahmath", "targetName": "Rahmath Begum" },
+        { "text": "Talk to Modi about the festival (E)", "flag": "Festival_Briefed", "target": "Rahmath", "targetName": "Modi" },
         { "text": "Collect the festival lights at the Old Bus Stand", "reach": "M_OldBusStand", "radius": 700, "targetName": "Old Bus Stand", "scene": "Lights_Collected", "notice": "The Old Bus Stand is north of the tea stall. Follow the yellow pad." },
         { "text": "Hang the lights at the Temple Gate", "reach": "M_TempleGate", "radius": 700, "targetName": "Temple Gate", "scene": "Lights_Hung" }
       ]
@@ -24,9 +24,9 @@
       "completeFlag": "Cricket_Played",
       "steps": [
         { "text": "Walk to the cricket ground on the west side of town", "reach": "M_CricketGround", "radius": 900, "targetName": "Cricket ground", "notice": "The ground is a farm field west of the tea stall." },
-        { "text": "Talk to Captain Karthik (E)", "flag": "Talked_Karthik", "target": "Karthik", "targetName": "Captain Karthik" },
+        { "text": "Talk to Captain Dhoni (E)", "flag": "Talked_Karthik", "target": "Karthik", "targetName": "Captain Dhoni" },
         { "text": "Decide how the match is played", "flag": "Choice_Cricket", "choice": {
-            "prompt": "The umpire is Sheru's cousin. Karthik says the other village will lose badly - unless someone has a word with the umpire first.",
+            "prompt": "The umpire is Sheru's cousin. Dhoni says the other village will lose badly - unless someone has a word with the umpire first.",
             "promptTamil": "அம்பயர் ஷேரு பாயின் தம்பி. முன்னாடியே யாராவது பேசினா நம்ம டீம் ஜெயிக்கும்.",
             "options": [
               { "label": "Play it fair. Let the best team win.", "tamil": "நியாயமா விளையாடுவோம். நல்ல டீம் ஜெயிக்கட்டும்.", "setFlag": "Cricket_Fair", "scores": { "Community": 1, "Truth": 1 }, "scene": "Cricket_Fair" },
@@ -42,14 +42,14 @@
       "completeFlag": "Water_Dispute_Handled",
       "steps": [
         { "text": "Go to the pump house by the river, north of town", "reach": "M_PumpHouse", "radius": 800, "targetName": "Pump house", "notice": "The taps in the lanes have been dry for two days." },
-        { "text": "Talk to Clerk Selvam at the pump house (E)", "flag": "Talked_Selvam", "target": "Selvam", "targetName": "Clerk Selvam" },
+        { "text": "Talk to Clerk Munisaami at the pump house (E)", "flag": "Talked_Selvam", "target": "Selvam", "targetName": "Clerk Munisaami" },
         { "text": "Decide what to do about the locked valve", "flag": "Choice_Water", "choice": {
-            "prompt": "The valve is locked on a 'company order'. Selvam looks scared. The whole town is waiting for water.",
-            "promptTamil": "வால்வு 'கம்பெனி உத்தரவு'ன்னு பூட்டி இருக்கு. செல்வம் பயப்படுறாரு. ஊரே தண்ணிக்கு காத்திருக்கு.",
+            "prompt": "The valve is locked on a 'company order'. Munisaami looks scared. The whole town is waiting for water.",
+            "promptTamil": "வால்வு 'கம்பெனி உத்தரவு'ன்னு பூட்டி இருக்கு. முனிசாமி பயப்படுறாரு. ஊரே தண்ணிக்கு காத்திருக்கு.",
             "options": [
               { "label": "Call the neighbours to the pump house together.", "tamil": "ஊர் மக்களை எல்லாம் கூட்டிட்டு வரலாம்.", "setFlag": "Water_Rallied", "scores": { "Community": 2 }, "scene": "Water_Rally" },
               { "label": "Photograph the order and keep it as evidence.", "tamil": "உத்தரவை போட்டோ எடுத்து ஆதாரமா வச்சுக்கலாம்.", "setFlag": "Water_OrderPhotographed", "scores": { "Truth": 2 }, "scene": "Water_Photo" },
-              { "label": "Slip Selvam a few rupees to open the valve.", "tamil": "செல்வத்துக்கு கொஞ்சம் பணம் கொடுத்து வால்வை திறக்க சொல்லலாம்.", "setFlag": "Water_Bribed", "scores": { "Profit": 1, "Law": -1 }, "scene": "Water_Bribe" }
+              { "label": "Slip Munisaami a few rupees to open the valve.", "tamil": "செல்வத்துக்கு கொஞ்சம் பணம் கொடுத்து வால்வை திறக்க சொல்லலாம்.", "setFlag": "Water_Bribed", "scores": { "Profit": 1, "Law": -1 }, "scene": "Water_Bribe" }
             ] } }
       ]
     },
@@ -57,13 +57,13 @@
       "id": "M2_04",
       "title": "The Notice",
       "next": "M2_05",
-      "_note": "Rahmath says the notice never reached Mama, so ASVI and AJAY go to ask him.",
+      "_note": "Modi says the notice never reached Mama, so ASVI and AJAY go to ask him.",
       "reward": 200,
       "completeFlag": "Clue_ForgedNotice",
       "steps": [
         { "text": "Read the new notice at the Old Bus Stand (E)", "flag": "Notice_Read", "target": "ForgedNotice", "targetName": "Notice board", "notice": "A fresh paper notice was pasted on the board at the Old Bus Stand this week." },
         { "text": "Photograph the notice with your phone camera", "flag": "Photo_Notice", "target": "ForgedNotice", "targetName": "Notice board", "notice": "Press P, open Camera, tap Take photo while you are near the board." },
-        { "text": "Show the photo to Rahmath Begum at the tea stall (E)", "flag": "Talked_Rahmath_Notice", "target": "Rahmath", "targetName": "Rahmath Begum" }
+        { "text": "Show the photo to Modi at the tea stall (E)", "flag": "Talked_Rahmath_Notice", "target": "Rahmath", "targetName": "Modi" }
       ]
     },
     {
@@ -74,7 +74,7 @@
       "sharedWithAsvi": true,
       "completeFlag": "Clue_OldPapers",
       "clearFlagsOnStart": ["Hangout_MamaField"],
-      "startMessage": "Rahmath akka says the notice never reached Mama. Come home and get me - let us ask him about his papers.",
+      "startMessage": "Modi akka says the notice never reached Mama. Come home and get me - let us ask him about his papers.",
       "steps": [
         { "text": "Go home and ask ASVI to come along (E)", "reach": "M_AsviMeet", "radius": 450, "target": "Asvi", "targetName": "ASVI", "notice": "Press E next to ASVI and choose Thaluk Mama's field. The car is in your garage." },
         { "text": "Drive ASVI to Thaluk Mama's field", "flag": "Hangout_MamaField", "target": "MamaField", "targetName": "Thaluk Mama's field", "notice": "Head east on Main Road to the end of town. Yellow pad = destination." },
@@ -90,8 +90,8 @@
       "reward": 100,
       "completeFlag": "Town_Reacted",
       "steps": [
-        { "text": "Talk to Captain Karthik at the cricket ground (E)", "flag": "Talked_Karthik_Again", "target": "Karthik", "targetName": "Captain Karthik", "notice": "People have been talking about how you handled things. Karthik is at the cricket ground." },
-        { "text": "Talk to Clerk Selvam at the pump house (E)", "flag": "Talked_Selvam_Again", "target": "Selvam", "targetName": "Clerk Selvam" }
+        { "text": "Talk to Captain Dhoni at the cricket ground (E)", "flag": "Talked_Karthik_Again", "target": "Karthik", "targetName": "Captain Dhoni", "notice": "People have been talking about how you handled things. Dhoni is at the cricket ground." },
+        { "text": "Talk to Clerk Munisaami at the pump house (E)", "flag": "Talked_Selvam_Again", "target": "Selvam", "targetName": "Clerk Munisaami" }
       ]
     },
     {
@@ -104,10 +104,10 @@
       "endObjective": "Chapter 2 is complete. Chapter 3 (Madurai Nights) is not built yet - explore the cities or hang out with ASVI.",
       "steps": [
         { "text": "Go to the Temple Gate for the festival night", "reach": "M_TempleGate", "radius": 900, "targetName": "Temple Gate", "scene": "FestivalNight" },
-        { "text": "Talk to Murugesan of Sri Vengai Developers (E)", "flag": "Talked_Murugesan", "target": "Murugesan", "targetName": "Murugesan" },
-        { "text": "Decide what to do with Murugesan", "flag": "Choice_Murugesan", "choice": {
-            "prompt": "Murugesan wants you to drop the matter and take an envelope. The whole festival crowd is a few steps away.",
-            "promptTamil": "முருகேசன் இந்த விஷயத்தை விட்டுடச் சொல்லி கவர் தரான். திருவிழா கூட்டம் பக்கத்துலேயே இருக்கு.",
+        { "text": "Talk to Aadithya of Sri Vengai Developers (E)", "flag": "Talked_Murugesan", "target": "Murugesan", "targetName": "Aadithya" },
+        { "text": "Decide what to do with Aadithya", "flag": "Choice_Murugesan", "choice": {
+            "prompt": "Aadithya wants you to drop the matter and take an envelope. The whole festival crowd is a few steps away.",
+            "promptTamil": "ஆதித்யா இந்த விஷயத்தை விட்டுடச் சொல்லி கவர் தரான். திருவிழா கூட்டம் பக்கத்துலேயே இருக்கு.",
             "options": [
               { "label": "Confront him in front of the crowd.", "tamil": "கூட்டத்துக்கு முன்னாடியே அவனை கேள்வி கேட்கலாம்.", "setFlag": "Murugesan_Confronted", "scores": { "Community": 2, "Truth": 1 }, "scene": "Murugesan_Confront" },
               { "label": "Keep him talking and record him on your phone.", "tamil": "அவன் பேசட்டும், போன்ல ரெக்கார்ட் பண்ணலாம்.", "setFlag": "Murugesan_Recorded", "scores": { "Law": 2, "Truth": 1 }, "scene": "Murugesan_Record" },

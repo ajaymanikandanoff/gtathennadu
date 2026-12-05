@@ -5,20 +5,20 @@
       "lines": [
         { "speaker": "ASVI", "tamil": "ஓ, ராஜா எழுந்துட்டாரா? மணி என்னன்னு தெரியுமா?", "english": "Oh, the king has woken up? Do you even know what time it is?" },
         { "speaker": "AJAY", "tamil": "சும்மா இரு அஸ்வி. முதல்ல ஒரு டீ வேணும்.", "english": "Be quiet, ASVI. First I need a tea." },
-        { "speaker": "ASVI", "tamil": "சரி சரி. ரஹ்மத் அக்கா கடைக்கு போ. நான் அப்புறம் வரேன்.", "english": "Fine, fine. Go to Rahmath akka's shop. I'll come later." }
+        { "speaker": "ASVI", "tamil": "சரி சரி. ரஹ்மத் அக்கா கடைக்கு போ. நான் அப்புறம் வரேன்.", "english": "Fine, fine. Go to Modi akka's shop. I'll come later." }
       ]
     },
     "Rahmath_Tea": {
       "setFlag": "Talked_Rahmath",
       "lines": [
-        { "speaker": "Rahmath Begum", "tamil": "வாப்பா அஜய்! காலைல டீ இல்லாம எங்க கிளம்பிட்ட?", "english": "Come, Ajay! Where are you off to without your morning tea?" },
+        { "speaker": "Modi", "tamil": "வாப்பா அஜய்! காலைல டீ இல்லாம எங்க கிளம்பிட்ட?", "english": "Come, Ajay! Where are you off to without your morning tea?" },
         { "speaker": "AJAY", "tamil": "ஒரு ஸ்ட்ராங் டீ அக்கா, சர்க்கரை கம்மியா.", "english": "One strong tea, akka, less sugar." },
-        { "speaker": "Rahmath Begum", "tamil": "இந்தா, சூடா இருக்கு. ஊருக்குள்ள புது ஆளுங்க சுத்துறாங்க, கவனமா இரு.", "english": "Here, it's hot. Some new people have been wandering around town. Be careful." }
+        { "speaker": "Modi", "tamil": "இந்தா, சூடா இருக்கு. ஊருக்குள்ள புது ஆளுங்க சுத்துறாங்க, கவனமா இரு.", "english": "Here, it's hot. Some new people have been wandering around town. Be careful." }
       ]
     },
     "Rahmath_Idle": {
       "lines": [
-        { "speaker": "Rahmath Begum", "tamil": "டீ வேணும்னா கவுண்டர்ல ஆர்டர் பண்ணு.", "english": "If you want tea, order at the counter." }
+        { "speaker": "Modi", "tamil": "டீ வேணும்னா கவுண்டர்ல ஆர்டர் பண்ணு.", "english": "If you want tea, order at the counter." }
       ]
     },
     "Sheru_Garage": {
@@ -62,7 +62,7 @@
   },
   "npcs": {
     "Rahmath": {
-      "name": "Rahmath Begum",
+      "name": "Modi",
       "talks": [
         { "requiresMission": "M1_02", "unlessFlag": "Talked_Rahmath", "scene": "Rahmath_Tea" },
         { "scene": "Rahmath_Idle" }

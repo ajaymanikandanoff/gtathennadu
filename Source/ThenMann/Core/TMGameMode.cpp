@@ -1745,19 +1745,19 @@ void ATMGameMode::RunMissionSelfTest()
 	ATMCharacter* RahmathNpc = FindNpc(World, TEXT("Rahmath"));
 	ATMCharacter* SheruNpc = FindNpc(World, TEXT("Sheru"));
 	ATMCharacter* MamaNpc = FindNpc(World, TEXT("Mama"));
-	MissionCheck(RahmathNpc && SheruNpc && MamaNpc, "Rahmath Begum, Sheru Bhai and Mama are placed on the real map");
+	MissionCheck(RahmathNpc && SheruNpc && MamaNpc, "Modi, Sheru Bhai and Mama are placed on the real map");
 	if (!RahmathNpc || !SheruNpc || !MamaNpc) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
 	PlacePlayer(Player, MarkerLoc(World, TEXT("TeaShop")) + FVector(0.f, 0.f, 94.f), 0.f);
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M1_02")) == 1, "reaching the Tea Shop completes step 1");
 	StandNear(Player, RahmathNpc->GetActorLocation(), RahmathNpc->GetActorForwardVector(), 130.f);
 	ATMCharacter* Talker = Player->FindTalker();
-	MissionCheck(Talker && Talker->NpcId == TEXT("Rahmath") && Player->GetInteractionPrompt().ToString() == TEXT("Talk to Rahmath Begum"), "Rahmath Begum is found and the prompt reads 'Talk to Rahmath Begum'");
-	MissionCheck(Player->TryInteract() && Mis->IsScenePlaying() && Hud && Hud->GetSubtitleSpeaker().ToString() == TEXT("Rahmath Begum"), "talking to her plays the tea scene");
+	MissionCheck(Talker && Talker->NpcId == TEXT("Rahmath") && Player->GetInteractionPrompt().ToString() == TEXT("Talk to Modi"), "Modi is found and the prompt reads 'Talk to Modi'");
+	MissionCheck(Player->TryInteract() && Mis->IsScenePlaying() && Hud && Hud->GetSubtitleSpeaker().ToString() == TEXT("Modi"), "talking to her plays the tea scene");
 	Mis->SkipScene();
 	MissionCheck(State->HasStoryFlag(TEXT("Talked_Rahmath")), "the scene sets Talked_Rahmath");
 	Pump();
-	MissionCheck(Mis->GetStepIndex(TEXT("M1_02")) == 2, "step 2 (talk to Rahmath) complete");
+	MissionCheck(Mis->GetStepIndex(TEXT("M1_02")) == 2, "step 2 (talk to Modi) complete");
 	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("order at the counter")), "talking again gives her idle line (pointing to the counter), not the scene again");
 	Mis->SkipScene();
 	StandNear(Player, SheruNpc->GetActorLocation(), SheruNpc->GetActorForwardVector(), 130.f);
@@ -1865,7 +1865,7 @@ void ATMGameMode::RunMissionPhaseB()
 	ATMCharacter* Murugesan = FindNpc(World, TEXT("Murugesan"));
 	ATMSurveyStake* NoticeBoard = nullptr;
 	for (TActorIterator<ATMSurveyStake> It(World); It; ++It) { if (It->ActorHasTag(TEXT("ForgedNotice"))) { NoticeBoard = *It; } }
-	MissionCheck(RahmathC2 && Karthik && Selvam && Murugesan && NoticeBoard, "Captain Karthik, Clerk Selvam, Murugesan and the forged notice board are placed on the real map");
+	MissionCheck(RahmathC2 && Karthik && Selvam && Murugesan && NoticeBoard, "Captain Dhoni, Clerk Munisaami, Aadithya and the forged notice board are placed on the real map");
 	if (!RahmathC2 || !Karthik || !Selvam || !Murugesan || !NoticeBoard) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
 	MissionCheck(Mis->GetStepCount(TEXT("M2_01")) == 3 && Mis->GetStepCount(TEXT("M2_02")) == 3 && Mis->GetStepCount(TEXT("M2_03")) == 3
 		&& Mis->GetStepCount(TEXT("M2_04")) == 3 && Mis->GetStepCount(TEXT("M2_05")) == 5 && Mis->GetStepCount(TEXT("M2_06")) == 2
@@ -1879,9 +1879,9 @@ void ATMGameMode::RunMissionPhaseB()
 		&& MarkerLoc(World, TEXT("M_CricketGround")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_PumpHouse")) != FVector::ZeroVector, "the four Chapter 2 mission pads exist");
 
 	// ---------- M2_01 Festival Ready
-	MissionCheck(Mis->GetCurrentStepText().ToString().StartsWith(TEXT("Talk to Rahmath")), "M2_01 starts by talking to Rahmath");
+	MissionCheck(Mis->GetCurrentStepText().ToString().StartsWith(TEXT("Talk to Modi")), "M2_01 starts by talking to Modi");
 	StandNear(Player, RahmathC2->GetActorLocation(), RahmathC2->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("festival")), "Rahmath talks about the temple festival");
+	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("festival")), "Modi talks about the temple festival");
 	Mis->SkipScene(); Pump();
 	MissionCheck(State->HasStoryFlag(TEXT("Festival_Briefed")) && Mis->GetStepIndex(TEXT("M2_01")) == 1, "the festival briefing completes step 1");
 	PlacePlayer(Player, MarkerLoc(World, TEXT("M_OldBusStand")) + FVector(0.f, 0.f, 94.f), 0.f);
@@ -1900,7 +1900,7 @@ void ATMGameMode::RunMissionPhaseB()
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M2_02")) == 1 && !Mis->IsChoicePending(), "reaching the cricket ground completes step 1; no decision yet");
 	StandNear(Player, Karthik->GetActorLocation(), Karthik->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Karthik")), "Captain Karthik explains the match");
+	MissionCheck(Mis->TalkTo(TEXT("Karthik")), "Captain Dhoni explains the match");
 	Pump();
 	MissionCheck(!Mis->IsChoicePending(), "the decision waits until the conversation is over");
 	Mis->SkipScene(); Pump();
@@ -1919,7 +1919,7 @@ void ATMGameMode::RunMissionPhaseB()
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M2_03")) == 1, "reaching the pump house completes step 1");
 	StandNear(Player, Selvam->GetActorLocation(), Selvam->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Selvam")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("company")), "Clerk Selvam says the valve is locked on the company's order");
+	MissionCheck(Mis->TalkTo(TEXT("Selvam")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("company")), "Clerk Munisaami says the valve is locked on the company's order");
 	Mis->SkipScene(); Pump(); Pump();
 	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the water decision appears with 3 answers");
 	MissionCheck(Mis->MakeChoice(0) && State->HasStoryFlag(TEXT("Water_Rallied")) && Score(TEXT("Community")) == 2, "answer 1 (rally the neighbours): Community +2");
@@ -1945,7 +1945,7 @@ void ATMGameMode::RunMissionPhaseB()
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M2_04")) == 2, "photographing the notice completes step 2");
 	StandNear(Player, RahmathC2->GetActorLocation(), RahmathC2->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("214/B")), "Rahmath recognises Survey 214/B as Mama's field");
+	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("214/B")), "Modi recognises Survey 214/B as Mama's field");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M2_04")) && State->HasStoryFlag(TEXT("Clue_ForgedNotice")) && State->CurrentSave->Money == 1850 && Mis->GetActiveMissionId() == TEXT("M2_05"), "M2_04 complete: Rs. 200, Clue_ForgedNotice, M2_05 starts");
 
@@ -1984,11 +1984,11 @@ void ATMGameMode::RunMissionPhaseB()
 	// ---------- M2_06 The Town Remembers (people react to the earlier decisions)
 	Pump();
 	StandNear(Player, Karthik->GetActorLocation(), Karthik->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Karthik")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("glaring")), "Karthik reacts to the rigged match (Cricket_Rigged): the other village is glaring");
+	MissionCheck(Mis->TalkTo(TEXT("Karthik")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("glaring")), "Dhoni reacts to the rigged match (Cricket_Rigged): the other village is glaring");
 	Mis->SkipScene(); Pump();
-	MissionCheck(State->HasStoryFlag(TEXT("Talked_Karthik_Again")) && Mis->GetStepIndex(TEXT("M2_06")) == 1, "talking to Karthik completes step 1");
+	MissionCheck(State->HasStoryFlag(TEXT("Talked_Karthik_Again")) && Mis->GetStepIndex(TEXT("M2_06")) == 1, "talking to Dhoni completes step 1");
 	StandNear(Player, Selvam->GetActorLocation(), Selvam->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Selvam")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("water has been coming")), "Selvam reacts to the neighbours' rally (Water_Rallied): the water is flowing");
+	MissionCheck(Mis->TalkTo(TEXT("Selvam")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("water has been coming")), "Munisaami reacts to the neighbours' rally (Water_Rallied): the water is flowing");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M2_06")) && State->HasStoryFlag(TEXT("Town_Reacted")) && State->CurrentSave->Money == 2100 && Mis->GetActiveMissionId() == TEXT("M2_07"), "M2_06 complete: Rs. 100, Town_Reacted, M2_07 starts");
 
@@ -1999,7 +1999,7 @@ void ATMGameMode::RunMissionPhaseB()
 	MissionCheck(Mis->GetStepIndex(TEXT("M2_07")) == 1 && Mis->IsScenePlaying(), "arriving at the festival plays the night scene");
 	Mis->SkipScene();
 	StandNear(Player, Murugesan->GetActorLocation(), Murugesan->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Murugesan")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Sri Vengai")), "Murugesan introduces himself as Sri Vengai's agent and offers an envelope");
+	MissionCheck(Mis->TalkTo(TEXT("Murugesan")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Sri Vengai")), "Aadithya introduces himself as Sri Vengai's agent and offers an envelope");
 	Mis->SkipScene(); Pump(); Pump();
 	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the final decision appears with 3 answers");
 	MissionCheck(Mis->MakeChoice(1) && State->HasStoryFlag(TEXT("Murugesan_Recorded")) && State->HasStoryFlag(TEXT("Clue_OldPapers")) && State->HasStoryFlag(TEXT("Town_Reacted")) && Score(TEXT("Law")) == 2 && Score(TEXT("Truth")) == 1, "answer 2 (record him): Law +2, Truth +1");
@@ -2019,13 +2019,13 @@ void ATMGameMode::RunMissionPhaseB()
 	ATMCharacter* PriyaSafe = FindNpc(World, TEXT("PriyaSafe"));
 	ATMSurveyStake* Ledger = nullptr;
 	for (TActorIterator<ATMSurveyStake> It(World); It; ++It) { if (It->ActorHasTag(TEXT("ShowroomLedger"))) { Ledger = *It; } }
-	MissionCheck(Priya && Raghavan && Balan && PriyaSafe && Ledger, "Priya, Raghavan, Balan, Priya at the safehouse and the dispatch ledger are placed in Madurai");
+	MissionCheck(Priya && Raghavan && Balan && PriyaSafe && Ledger, "Kaviya, Vishwa, Balan, Kaviya at the safehouse and the dispatch ledger are placed in Madurai");
 	if (!Priya || !Raghavan || !Balan || !PriyaSafe || !Ledger) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
 	MissionCheck(Mis->GetStepCount(TEXT("M3_01")) == 2 && Mis->GetStepCount(TEXT("M3_02")) == 5 && Mis->GetStepCount(TEXT("M3_03")) == 2
 		&& Mis->GetStepCount(TEXT("M3_04")) == 2 && Mis->GetStepCount(TEXT("M3_05")) == 4, "Chapter 3 step counts 2,5,2,2,4");
 	MissionCheck(MarkerLoc(World, TEXT("M_MaduraiArrival")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_Showroom")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_Theatre")) != FVector::ZeroVector
 		&& MarkerLoc(World, TEXT("M_Market")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_ChaseSpawn")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_Safehouse")) != FVector::ZeroVector, "the six Madurai mission pads exist");
-	MissionCheck(MarkerLoc(World, TEXT("M_MaduraiArrival")).X > 4000000.f && FVector::Dist2D(Priya->GetActorLocation(), MarkerLoc(World, TEXT("M_MaduraiArrival"))) < 3000.f, "Madurai places stand on the real Madurai map far from Tenkasi, Priya near the bus stand");
+	MissionCheck(MarkerLoc(World, TEXT("M_MaduraiArrival")).X > 4000000.f && FVector::Dist2D(Priya->GetActorLocation(), MarkerLoc(World, TEXT("M_MaduraiArrival"))) < 3000.f, "Madurai places stand on the real Madurai map far from Tenkasi, Kaviya near the bus stand");
 
 	// ---------- M3_01 The Night Bus (travel step)
 	PlacePlayer(Player, MarkerLoc(World, TEXT("M_OldBusStand")) + FVector(0.f, 0.f, 94.f), 0.f);
@@ -2034,7 +2034,7 @@ void ATMGameMode::RunMissionPhaseB()
 	MissionCheck(Mis->IsScenePlaying(), "the bus scene plays on arrival");
 	Mis->SkipScene();
 	StandNear(Player, Priya->GetActorLocation(), Priya->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Priya")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("journalist")), "Priya Dharshini introduces herself as a journalist");
+	MissionCheck(Mis->TalkTo(TEXT("Priya")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("journalist")), "Kaviya introduces herself as a journalist");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M3_01")) && State->CurrentSave->Money == 2500 && Mis->GetActiveMissionId() == TEXT("M3_02"), "M3_01 complete: Rs. 100, M3_02 starts");
 
@@ -2044,7 +2044,7 @@ void ATMGameMode::RunMissionPhaseB()
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M3_02")) == 1, "reaching the showroom completes step 1");
 	StandNear(Player, Raghavan->GetActorLocation(), Raghavan->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Raghavan")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Welcome")), "Manager Raghavan welcomes you");
+	MissionCheck(Mis->TalkTo(TEXT("Raghavan")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Welcome")), "Manager Vishwa welcomes you");
 	Mis->SkipScene(); Pump(); Pump();
 	const int32 TruthBefore = Score(TEXT("Truth")), LawBefore = Score(TEXT("Law"));
 	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the showroom decision appears with 3 answers");
@@ -2072,7 +2072,7 @@ void ATMGameMode::RunMissionPhaseB()
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M3_03")) == 1, "reaching the theatre completes step 1");
 	StandNear(Player, Balan->GetActorLocation(), Balan->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Balan")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("without Raghavan knowing")), "Clerk Balan reacts to the sneaky way you got the ledger (Showroom_Sneak)");
+	MissionCheck(Mis->TalkTo(TEXT("Balan")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("without Vishwa knowing")), "Clerk Balan reacts to the sneaky way you got the ledger (Showroom_Sneak)");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M3_03")) && State->HasStoryFlag(TEXT("Clue_Registry")) && State->CurrentSave->Money == 2850 && Mis->GetActiveMissionId() == TEXT("M3_04"), "M3_03 complete: Rs. 150, Clue_Registry, M3_04 starts");
 
@@ -2101,7 +2101,7 @@ void ATMGameMode::RunMissionPhaseB()
 	// ---------- M3_05 The Morning Edition (talk, decision, bus home, Rahmath reacts)
 	Pump();
 	StandNear(Player, PriyaSafe->GetActorLocation(), PriyaSafe->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("PriyaSafe")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("ledger photo")), "Priya talks about the evidence at the safehouse");
+	MissionCheck(Mis->TalkTo(TEXT("PriyaSafe")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("ledger photo")), "Kaviya talks about the evidence at the safehouse");
 	Mis->SkipScene(); Pump(); Pump();
 	const int32 CommBefore = Score(TEXT("Community"));
 	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the Chapter 3 decision appears with 3 answers");
@@ -2113,7 +2113,7 @@ void ATMGameMode::RunMissionPhaseB()
 	MissionCheck(Mis->GetStepIndex(TEXT("M3_05")) == 3 && FVector::Dist2D(Player->GetActorLocation(), MarkerLoc(World, TEXT("TeaShop"))) < 400.f, "the morning bus takes the player back to Tenkasi (tea shop)");
 	Mis->SkipScene();
 	StandNear(Player, RahmathC2->GetActorLocation(), RahmathC2->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Pazhani")), "Rahmath reacts to Priya's printed story (Priya_Print)");
+	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Pazhani")), "Modi reacts to Kaviya's printed story (Priya_Print)");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M3_05")) && State->HasStoryFlag(TEXT("Chapter3_Complete")) && State->CurrentSave->Money == 3350, "M3_05 complete: Rs. 300, Chapter3_Complete set");
 	MissionCheck(Mis->GetActiveMissionId() == TEXT("M4_01") && State->DoesSlotExist(0), "finishing Chapter 3 starts Chapter 4 (M4_01 Nellai Junction) and autosaves");
@@ -2136,14 +2136,14 @@ void ATMGameMode::RunMissionPhaseB()
 		if (It->ActorHasTag(TEXT("NellaiAdmission"))) { NAdmission = *It; }
 		if (It->ActorHasTag(TEXT("NellaiVisitors"))) { NVisitors = *It; }
 	}
-	MissionCheck(Kareem && Gopal && Fathima && Subbiah && KareemSafe && NRegister && NAdmission && NVisitors, "Kareem, Gopal, Fathima, Subbiah, Kareem's auto and the three registers are placed in Tirunelveli");
+	MissionCheck(Kareem && Gopal && Fathima && Subbiah && KareemSafe && NRegister && NAdmission && NVisitors, "Prabakar, Shyam, Raakamma, Akilesh, Prabakar's auto and the three registers are placed in Tirunelveli");
 	if (!Kareem || !Gopal || !Fathima || !Subbiah || !KareemSafe || !NRegister || !NAdmission || !NVisitors) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
 	MissionCheck(Mis->GetStepCount(TEXT("M4_01")) == 2 && Mis->GetStepCount(TEXT("M4_02")) == 5 && Mis->GetStepCount(TEXT("M4_03")) == 5
 		&& Mis->GetStepCount(TEXT("M4_04")) == 5 && Mis->GetStepCount(TEXT("M4_05")) == 5, "Chapter 4 step counts 2,5,5,5,5");
 	MissionCheck(MarkerLoc(World, TEXT("M_NellaiArrival")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_Records")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_Hospital")) != FVector::ZeroVector
 		&& MarkerLoc(World, TEXT("M_Collectorate")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_NellaiRoad")) != FVector::ZeroVector
 		&& MarkerLoc(World, TEXT("M_NellaiChaseSpawn")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_NellaiSafe")) != FVector::ZeroVector, "the seven Tirunelveli mission pads exist");
-	MissionCheck(MarkerLoc(World, TEXT("M_NellaiArrival")).X < -300000.f && FVector::Dist2D(Kareem->GetActorLocation(), MarkerLoc(World, TEXT("M_NellaiArrival"))) < 3000.f, "Tirunelveli places stand on the real Tirunelveli map, Kareem near the junction");
+	MissionCheck(MarkerLoc(World, TEXT("M_NellaiArrival")).X < -300000.f && FVector::Dist2D(Kareem->GetActorLocation(), MarkerLoc(World, TEXT("M_NellaiArrival"))) < 3000.f, "Tirunelveli places stand on the real Tirunelveli map, Prabakar near the junction");
 
 	// ---------- M4_01 Nellai Junction (travel step)
 	PlacePlayer(Player, MarkerLoc(World, TEXT("M_OldBusStand")) + FVector(0.f, 0.f, 94.f), 0.f);
@@ -2152,7 +2152,7 @@ void ATMGameMode::RunMissionPhaseB()
 	MissionCheck(Mis->IsScenePlaying(), "the bus scene plays on arrival");
 	Mis->SkipScene();
 	StandNear(Player, Kareem->GetActorLocation(), Kareem->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Kareem")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Madurai paper")), "Kareem has read Priya's printed story (Priya_Print)");
+	MissionCheck(Mis->TalkTo(TEXT("Kareem")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Madurai paper")), "Prabakar has read Kaviya's printed story (Priya_Print)");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M4_01")) && State->CurrentSave->Money == 3450 && Mis->GetActiveMissionId() == TEXT("M4_02"), "M4_01 complete: Rs. 100, M4_02 starts");
 
@@ -2162,7 +2162,7 @@ void ATMGameMode::RunMissionPhaseB()
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M4_02")) == 1, "reaching the Sub-Registrar office completes step 1");
 	StandNear(Player, Gopal->GetActorLocation(), Gopal->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Gopal")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Madurai story")), "Record-keeper Gopal recognises the Madurai story");
+	MissionCheck(Mis->TalkTo(TEXT("Gopal")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Madurai story")), "Record-keeper Shyam recognises the Madurai story");
 	Mis->SkipScene(); Pump(); Pump();
 	const int32 ProfitB = Score(TEXT("Profit")), LawB = Score(TEXT("Law"));
 	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the registry decision appears with 3 answers");
@@ -2190,7 +2190,7 @@ void ATMGameMode::RunMissionPhaseB()
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M4_03")) == 1, "reaching the hospital completes step 1");
 	StandNear(Player, Fathima->GetActorLocation(), Fathima->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Fathima")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("paid Gopal")), "Nurse Fathima reacts to the fee you paid (Register_Fee)");
+	MissionCheck(Mis->TalkTo(TEXT("Fathima")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("paid Shyam")), "Nurse Raakamma reacts to the fee you paid (Register_Fee)");
 	Mis->SkipScene(); Pump();
 	StandNear(Player, NAdmission->GetActorLocation(), FVector(0.f, 1.f, 0.f), 150.f);
 	MissionCheck(Player->TryInteract() && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("ICU")), "reading the admission register shows Hameed was in the ICU");
@@ -2201,7 +2201,7 @@ void ATMGameMode::RunMissionPhaseB()
 	MissionCheck(State->HasStoryFlag(TEXT("Photo_Admission")), "a photo taken next to the admission register counts (Photo_Admission)");
 	P6->ClosePhone(); Pump(); Pump();
 	const int32 LoyB = Score(TEXT("Loyalty"));
-	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "Fathima's decision appears with 3 answers");
+	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "Raakamma's decision appears with 3 answers");
 	MissionCheck(Mis->MakeChoice(1) && State->HasStoryFlag(TEXT("Fathima_Quiet")) && Score(TEXT("Loyalty")) == LoyB + 2, "answer 2 (keep her name out): Loyalty +2");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M4_03")) && State->HasStoryFlag(TEXT("Clue_Admission")) && State->CurrentSave->Money == 3800 && Mis->GetActiveMissionId() == TEXT("M4_04"), "M4_03 complete: Rs. 150, Clue_Admission, M4_04 starts");
@@ -2212,17 +2212,17 @@ void ATMGameMode::RunMissionPhaseB()
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M4_04")) == 1, "reaching the Collectorate completes step 1");
 	StandNear(Player, Subbiah->GetActorLocation(), Subbiah->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Subbiah")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("asking questions")), "Deputy Collector Subbiah brushes you off");
+	MissionCheck(Mis->TalkTo(TEXT("Subbiah")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("asking questions")), "Deputy Collector Akilesh brushes you off");
 	Mis->SkipScene(); Pump();
 	StandNear(Player, NVisitors->GetActorLocation(), FVector(0.f, 1.f, 0.f), 150.f);
-	MissionCheck(Player->TryInteract() && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Rajendra Varman")), "the visitors' register shows Varman and Pazhani visiting Subbiah");
+	MissionCheck(Player->TryInteract() && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Mookaiyan")), "the visitors' register shows Mookaiyan and Pazhani visiting Akilesh");
 	Mis->SkipScene(); Pump();
 	UTMPhoneWidget* P7 = PC->OpenPhone(ETMCharacterId::Ajay);
 	P7->TakePhoto();
 	MissionCheck(State->HasStoryFlag(TEXT("Photo_Visitors")), "a photo taken next to the visitors' register counts (Photo_Visitors)");
 	P7->ClosePhone(); Pump(); Pump();
 	const int32 LawB2 = Score(TEXT("Law")), TruthB2 = Score(TEXT("Truth"));
-	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the Subbiah decision appears with 3 answers");
+	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the Akilesh decision appears with 3 answers");
 	MissionCheck(Mis->MakeChoice(1) && State->HasStoryFlag(TEXT("Subbiah_Record")) && Score(TEXT("Law")) == LawB2 + 2 && Score(TEXT("Truth")) == TruthB2 + 1, "answer 2 (record him): Law +2, Truth +1");
 	Mis->SkipScene(); Pump();
 	MissionCheck(FVector::Dist2D(Player->GetActorLocation(), MarkerLoc(World, TEXT("M_NellaiRoad"))) < 400.f, "after the confrontation the player is on the Nellai chase road");
@@ -2244,17 +2244,17 @@ void ATMGameMode::RunMissionPhaseB()
 	MissionCheck(FVector::Dist2D(Mis->GetPursuerLocation(0), Player->GetActorLocation()) > 1000.f, "being caught puts the pursuers back at their start");
 	PlacePlayer(Player, MarkerLoc(World, TEXT("M_NellaiSafe")) + FVector(0.f, 0.f, 94.f), 0.f);
 	Pump();
-	MissionCheck(Mis->GetPursuerCount() == 0 && State->HasStoryFlag(TEXT("Escaped_Nellai")) && Mis->IsScenePlaying(), "reaching Kareem's auto ends the chase and plays the scene");
+	MissionCheck(Mis->GetPursuerCount() == 0 && State->HasStoryFlag(TEXT("Escaped_Nellai")) && Mis->IsScenePlaying(), "reaching Prabakar's auto ends the chase and plays the scene");
 	Mis->SkipScene(); Pump();
 	StandNear(Player, KareemSafe->GetActorLocation(), KareemSafe->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("KareemSafe")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("recorded him")), "Kareem reacts to the recording (Subbiah_Record)");
+	MissionCheck(Mis->TalkTo(TEXT("KareemSafe")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("recorded him")), "Prabakar reacts to the recording (Subbiah_Record)");
 	Mis->SkipScene(); Pump();
 	PlacePlayer(Player, MarkerLoc(World, TEXT("M_NellaiArrival")) + FVector(0.f, 0.f, 94.f), 0.f);
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M4_05")) == 4 && FVector::Dist2D(Player->GetActorLocation(), MarkerLoc(World, TEXT("TeaShop"))) < 400.f, "the last bus takes the player back to Tenkasi (tea shop)");
 	Mis->SkipScene();
 	StandNear(Player, RahmathC2->GetActorLocation(), RahmathC2->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Recording it")), "Rahmath reacts to the recording (Subbiah_Record)");
+	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Recording it")), "Modi reacts to the recording (Subbiah_Record)");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M4_05")) && State->HasStoryFlag(TEXT("Chapter4_Complete")) && State->CurrentSave->Money == 4350, "M4_05 complete: Rs. 300, Chapter4_Complete set");
 	MissionCheck(Mis->GetActiveMissionId() == TEXT("M5_01") && State->DoesSlotExist(0), "finishing Chapter 4 starts Chapter 5 (M5_01 A Good Piece of News) and autosaves");
@@ -2273,7 +2273,7 @@ void ATMGameMode::RunMissionPhaseB()
 	ATMCharacter* SheruC5 = FindNpc(World, TEXT("Sheru"));
 	ATMSurveyStake* Bench = nullptr;
 	for (TActorIterator<ATMSurveyStake> It(World); It; ++It) { if (It->ActorHasTag(TEXT("CampusBench"))) { Bench = *It; } }
-	MissionCheck(AsviCampus && AsviCanteen && Prof && AsviAud && AsviLawn && SheruC5 && Bench, "ASVI (four places), Prof. Lakshmi Narayanan, Sheru Bhai and the old bench are placed");
+	MissionCheck(AsviCampus && AsviCanteen && Prof && AsviAud && AsviLawn && SheruC5 && Bench, "ASVI (four places), Prof. Gold King, Sheru Bhai and the old bench are placed");
 	if (!AsviCampus || !AsviCanteen || !Prof || !AsviAud || !AsviLawn || !SheruC5 || !Bench) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
 	MissionCheck(Mis->GetStepCount(TEXT("M5_01")) == 3 && Mis->GetStepCount(TEXT("M5_02")) == 4 && Mis->GetStepCount(TEXT("M5_03")) == 4
 		&& Mis->GetStepCount(TEXT("M5_04")) == 3 && Mis->GetStepCount(TEXT("M5_05")) == 2, "Chapter 5 step counts 3,4,4,3,2");
@@ -2376,13 +2376,13 @@ void ATMGameMode::RunMissionPhaseB()
 		if (It->ActorHasTag(TEXT("VeerLedger"))) { VLedger = *It; }
 		if (It->ActorHasTag(TEXT("VeerYardLog"))) { VYardLog = *It; }
 	}
-	MissionCheck(Mani && Durai && Raja && BalanSafe && VLedger && VYardLog, "Mani, Durai, Raja, Balan at the lit house and the two books are placed in Veerankulam");
+	MissionCheck(Mani && Durai && Raja && BalanSafe && VLedger && VYardLog, "Billa Ram, Aandi Karuppan, Juvan, Balan at the lit house and the two books are placed in Veerankulam");
 	if (!Mani || !Durai || !Raja || !BalanSafe || !VLedger || !VYardLog) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
 	MissionCheck(Mis->GetStepCount(TEXT("M6_01")) == 3 && Mis->GetStepCount(TEXT("M6_02")) == 5 && Mis->GetStepCount(TEXT("M6_03")) == 4
 		&& Mis->GetStepCount(TEXT("M6_04")) == 2 && Mis->GetStepCount(TEXT("M6_05")) == 5, "Chapter 6 step counts 3,5,4,2,5");
 	MissionCheck(MarkerLoc(World, TEXT("M_VeerArrival")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_VeerWare")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_VeerYard")) != FVector::ZeroVector
 		&& MarkerLoc(World, TEXT("M_VeerRoad")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_VeerChaseSpawn")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_VeerSafe")) != FVector::ZeroVector, "the six Veerankulam mission pads exist");
-	MissionCheck(MarkerLoc(World, TEXT("M_VeerArrival")).X > 3400000.f && FVector::Dist2D(Mani->GetActorLocation(), MarkerLoc(World, TEXT("M_VeerArrival"))) < 3000.f, "Veerankulam stands on the Virudhunagar map, Mani near the junction");
+	MissionCheck(MarkerLoc(World, TEXT("M_VeerArrival")).X > 3400000.f && FVector::Dist2D(Mani->GetActorLocation(), MarkerLoc(World, TEXT("M_VeerArrival"))) < 3000.f, "Veerankulam stands on the Virudhunagar map, Billa Ram near the junction");
 
 	// ---------- M6_01 Trucks at Night
 	StandNear(Player, SheruC5->GetActorLocation(), SheruC5->GetActorForwardVector(), 130.f);
@@ -2393,7 +2393,7 @@ void ATMGameMode::RunMissionPhaseB()
 	MissionCheck(Mis->GetStepIndex(TEXT("M6_01")) == 2 && FVector::Dist2D(Player->GetActorLocation(), MarkerLoc(World, TEXT("M_VeerArrival"))) < 400.f, "the night bus takes the player to Veerankulam");
 	Mis->SkipScene();
 	StandNear(Player, Mani->GetActorLocation(), Mani->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Mani")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("three months")), "Mani describes the warehouse");
+	MissionCheck(Mis->TalkTo(TEXT("Mani")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("three months")), "Billa Ram describes the warehouse");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M6_01")) && State->CurrentSave->Money == 5300 && Mis->GetActiveMissionId() == TEXT("M6_02"), "M6_01 complete: Rs. 100, M6_02 starts");
 
@@ -2403,7 +2403,7 @@ void ATMGameMode::RunMissionPhaseB()
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M6_02")) == 1, "reaching the warehouse completes step 1");
 	StandNear(Player, Durai->GetActorLocation(), Durai->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Durai")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("private warehouse")), "Watchman Durai turns you away");
+	MissionCheck(Mis->TalkTo(TEXT("Durai")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("private warehouse")), "Watchman Aandi Karuppan turns you away");
 	Mis->SkipScene(); Pump(); Pump();
 	const int32 CommB7 = Score(TEXT("Community")), TruthB7 = Score(TEXT("Truth"));
 	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the warehouse decision appears with 3 answers");
@@ -2425,7 +2425,7 @@ void ATMGameMode::RunMissionPhaseB()
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M6_03")) == 1, "reaching the yard completes step 1");
 	StandNear(Player, Raja->GetActorLocation(), Raja->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Raja")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Who sent you")), "Dispatcher Raja is hostile");
+	MissionCheck(Mis->TalkTo(TEXT("Raja")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Who sent you")), "Dispatcher Juvan is hostile");
 	Mis->SkipScene(); Pump();
 	StandNear(Player, VYardLog->GetActorLocation(), FVector(0.f, 1.f, 0.f), 150.f);
 	MissionCheck(Player->TryInteract() && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Madurai friend")), "the lorry log says a Madurai friend (B.) confirmed your coming");
@@ -2474,7 +2474,7 @@ void ATMGameMode::RunMissionPhaseB()
 	MissionCheck(Mis->GetStepIndex(TEXT("M6_05")) >= 3 && FVector::Dist2D(Player->GetActorLocation(), MarkerLoc(World, TEXT("TeaShop"))) < 400.f, "the midnight bus takes the player back to Tenkasi (tea shop)");
 	Mis->SkipScene();
 	StandNear(Player, RahmathC2->GetActorLocation(), RahmathC2->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("forgave Balan")), "Rahmath reacts to you forgiving Balan (Betrayal_Forgive)");
+	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("forgave Balan")), "Modi reacts to you forgiving Balan (Betrayal_Forgive)");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M6_05")) && State->HasStoryFlag(TEXT("Chapter6_Complete")) && State->CurrentSave->Money == 6200, "M6_05 complete: Rs. 300, Chapter6_Complete set");
 	MissionCheck(Mis->GetActiveMissionId() == TEXT("M7_01"), "finishing Chapter 6 starts Chapter 7 (M7_01 The Coast)");
@@ -2496,17 +2496,28 @@ void ATMGameMode::RunMissionPhaseB()
 	{
 		if (It->ActorHasTag(TEXT("HarbourLease"))) { HarbourLease = *It; }
 	}
-	MissionCheck(Clara && Yesudas && Varman && Joseph && JosephSunset && AsviCoast && HarbourLease, "Sister Clara, Yesudas, Varman, Joseph (twice), ASVI at the coast and the harbour lease are placed in Kadalpuram");
+	MissionCheck(Clara && Yesudas && Varman && Joseph && JosephSunset && AsviCoast && HarbourLease, "Sister Mahi, Dr. Diwakar, Mookaiyan, Arunachalam (twice), ASVI at the coast and the harbour lease are placed in Kadalpuram");
 	if (!Clara || !Yesudas || !Varman || !Joseph || !JosephSunset || !AsviCoast || !HarbourLease) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
+	ATMCharacter* Jill = FindNpc(World, TEXT("Jill"));
+	ATMCharacter* Jung = FindNpc(World, TEXT("Jung"));
+	ATMCharacter* Jak = FindNpc(World, TEXT("Jak"));
+	MissionCheck(Jill && Jung && Jak, "Mookaiyan's henchmen Jill, Jung and Jak stand at Sunrise Point");
+	if (Jill && Jung && Jak)
+	{
+		MissionCheck(FVector::Dist2D(Jak->GetActorLocation(), Varman->GetActorLocation()) < 2500.f && FVector::Dist2D(Jill->GetActorLocation(), Jak->GetActorLocation()) > 300.f, "the three henchmen stand behind Mookaiyan, apart from each other");
+		StandNear(Player, Jak->GetActorLocation(), Jak->GetActorForwardVector(), 130.f);
+		MissionCheck(Mis->TalkTo(TEXT("Jak")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Doom")), "Jak names Doom, Mookaiyan's main boss (only a mention, Doom never appears)");
+		Mis->SkipScene(); Pump();
+	}
 	MissionCheck(Mis->GetStepCount(TEXT("M7_01")) == 4 && Mis->GetStepCount(TEXT("M7_02")) == 5 && Mis->GetStepCount(TEXT("M7_03")) == 3
 		&& Mis->GetStepCount(TEXT("M7_04")) == 3 && Mis->GetStepCount(TEXT("M7_05")) == 6, "Chapter 7 step counts 4,5,3,3,6");
 	MissionCheck(MarkerLoc(World, TEXT("M_KanArrival")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_KanSchool")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_KanHarbour")) != FVector::ZeroVector
 		&& MarkerLoc(World, TEXT("M_KanSunrise")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_KanSunset")) != FVector::ZeroVector, "the five Kanyakumari mission pads exist");
-	MissionCheck(MarkerLoc(World, TEXT("M_KanArrival")).X < -3000000.f && FVector::Dist2D(Clara->GetActorLocation(), MarkerLoc(World, TEXT("M_KanSchool"))) < 3000.f, "Kadalpuram stands on the Kanyakumari map, Sister Clara at the school");
+	MissionCheck(MarkerLoc(World, TEXT("M_KanArrival")).X < -3000000.f && FVector::Dist2D(Clara->GetActorLocation(), MarkerLoc(World, TEXT("M_KanSchool"))) < 3000.f, "Kadalpuram stands on the Kanyakumari map, Sister Mahi at the school");
 
 	// ---------- M7_01 The Coast
 	StandNear(Player, RahmathC2->GetActorLocation(), RahmathC2->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Balan's family safe")), "Rahmath asks after Balan's family (Betrayal_Forgive) and sends you to the coast");
+	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Balan's family safe")), "Modi asks after Balan's family (Betrayal_Forgive) and sends you to the coast");
 	Mis->SkipScene(); Pump();
 	PlacePlayer(Player, MarkerLoc(World, TEXT("M_OldBusStand")) + FVector(0.f, 0.f, 94.f), 0.f);
 	Pump();
@@ -2516,7 +2527,7 @@ void ATMGameMode::RunMissionPhaseB()
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M7_01")) == 3, "reaching the harbour school completes step 3");
 	StandNear(Player, Clara->GetActorLocation(), Clara->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("SisterClara")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Asvi once told me")), "Sister Mary Clara explains the harbour lease");
+	MissionCheck(Mis->TalkTo(TEXT("SisterClara")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Asvi once told me")), "Sister Mahi explains the harbour lease");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M7_01")) && State->CurrentSave->Money == 6300 && Mis->GetActiveMissionId() == TEXT("M7_02"), "M7_01 complete: Rs. 100, M7_02 starts");
 
@@ -2526,7 +2537,7 @@ void ATMGameMode::RunMissionPhaseB()
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M7_02")) == 1, "reaching the harbour completes step 1");
 	StandNear(Player, Yesudas->GetActorLocation(), Yesudas->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Yesudas")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("three generations")), "Yesudas tells you about the safety fence");
+	MissionCheck(Mis->TalkTo(TEXT("Yesudas")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("three generations")), "Dr. Diwakar tells you about the safety fence");
 	Mis->SkipScene(); Pump(); Pump();
 	const int32 CommC7 = Score(TEXT("Community"));
 	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the rally decision appears with 3 answers");
@@ -2534,7 +2545,7 @@ void ATMGameMode::RunMissionPhaseB()
 	Mis->SkipScene(); Pump();
 	StandNear(Player, HarbourLease->GetActorLocation(), FVector(0.f, 1.f, 0.f), 150.f);
 	MissionCheck(Player->GetInteractionPrompt().ToString() == TEXT("Read the harbour lease"), "the lease shows 'Read the harbour lease'");
-	MissionCheck(Player->TryInteract() && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("99 years")), "reading it shows the 99-year lease signed by Subbiah");
+	MissionCheck(Player->TryInteract() && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("99 years")), "reading it shows the 99-year lease signed by Akilesh");
 	Mis->SkipScene(); Pump();
 	UTMPhoneWidget* P11 = PC->OpenPhone(ETMCharacterId::Ajay);
 	P11->TakePhoto();
@@ -2548,10 +2559,10 @@ void ATMGameMode::RunMissionPhaseB()
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M7_03")) == 1, "reaching Sunrise Point completes step 1");
 	StandNear(Player, Varman->GetActorLocation(), Varman->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Varman")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("held the evidence")), "Varman mentions that you held the evidence back (Evidence_Protect)");
+	MissionCheck(Mis->TalkTo(TEXT("Varman")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("held the evidence")), "Mookaiyan mentions that you held the evidence back (Evidence_Protect)");
 	Mis->SkipScene(); Pump(); Pump();
 	const int32 CommV = Score(TEXT("Community")), LawV = Score(TEXT("Law"));
-	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the Varman decision appears with 3 answers");
+	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the Mookaiyan decision appears with 3 answers");
 	MissionCheck(Mis->MakeChoice(2) && State->HasStoryFlag(TEXT("Varman_Counter")) && Score(TEXT("Community")) == CommV + 1 && Score(TEXT("Law")) == LawV + 1, "answer 3 (half for the co-op): Community +1, Law +1");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M7_03")) && State->HasStoryFlag(TEXT("Clue_Varman")) && State->CurrentSave->Money == 6750 && Mis->GetActiveMissionId() == TEXT("M7_04"), "M7_03 complete: Rs. 250, Clue_Varman, M7_04 starts");
@@ -2559,7 +2570,7 @@ void ATMGameMode::RunMissionPhaseB()
 	// ---------- M7_04 Sunset (taxi, ASVI reacts to the Chapter 5 decision, farewell decision)
 	Pump();
 	StandNear(Player, Joseph->GetActorLocation(), Joseph->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Joseph")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("I drive a taxi")), "Joseph Anthony offers a taxi to the sunset viewpoint");
+	MissionCheck(Mis->TalkTo(TEXT("Joseph")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("I drive a taxi")), "Arunachalam offers a taxi to the sunset viewpoint");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M7_04")) == 1 && FVector::Dist2D(Player->GetActorLocation(), MarkerLoc(World, TEXT("M_KanSunset"))) < 400.f, "the taxi takes the player to the sunset viewpoint");
 	StandNear(Player, AsviCoast->GetActorLocation(), AsviCoast->GetActorForwardVector(), 130.f);
@@ -2576,24 +2587,24 @@ void ATMGameMode::RunMissionPhaseB()
 	// ---------- M7_05 Kadalpuram (everyone reacts to the Varman answer, night bus, Rahmath)
 	Pump();
 	StandNear(Player, JosephSunset->GetActorLocation(), JosephSunset->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("JosephSunset")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("before dark")), "Joseph offers to drive back to the harbour");
+	MissionCheck(Mis->TalkTo(TEXT("JosephSunset")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("before dark")), "Arunachalam offers to drive back to the harbour");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M7_05")) == 1 && FVector::Dist2D(Player->GetActorLocation(), MarkerLoc(World, TEXT("M_KanHarbour"))) < 400.f, "the taxi takes the player back to the harbour");
 	StandNear(Player, Yesudas->GetActorLocation(), Yesudas->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Yesudas")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("half for the cooperative")), "Yesudas reacts to the co-op counter-offer (Varman_Counter)");
+	MissionCheck(Mis->TalkTo(TEXT("Yesudas")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("half for the cooperative")), "Dr. Diwakar reacts to the co-op counter-offer (Varman_Counter)");
 	Mis->SkipScene(); Pump();
 	PlacePlayer(Player, MarkerLoc(World, TEXT("M_KanSchool")) + FVector(0.f, 0.f, 94.f), 0.f);
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M7_05")) == 3, "walking back to the school completes step 3");
 	StandNear(Player, Clara->GetActorLocation(), Clara->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("SisterClara")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Half a share")), "Sister Clara reacts to the counter-offer and points to Tenkasi");
+	MissionCheck(Mis->TalkTo(TEXT("SisterClara")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Half a share")), "Sister Mahi reacts to the counter-offer and points to Tenkasi");
 	Mis->SkipScene(); Pump();
 	PlacePlayer(Player, MarkerLoc(World, TEXT("M_KanArrival")) + FVector(0.f, 0.f, 94.f), 0.f);
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M7_05")) >= 5 && FVector::Dist2D(Player->GetActorLocation(), MarkerLoc(World, TEXT("TeaShop"))) < 400.f, "the night bus takes the player back to Tenkasi (tea shop)");
 	Mis->SkipScene();
 	StandNear(Player, RahmathC2->GetActorLocation(), RahmathC2->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("fishermen's co-op")), "Rahmath reacts to the co-op counter-offer (Varman_Counter)");
+	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("fishermen's co-op")), "Modi reacts to the co-op counter-offer (Varman_Counter)");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M7_05")) && State->HasStoryFlag(TEXT("Chapter7_Complete")) && State->CurrentSave->Money == 7200, "M7_05 complete: Rs. 300, Chapter7_Complete set");
 	MissionCheck(Mis->GetActiveMissionId() == TEXT("M8_01"), "finishing Chapter 7 starts Chapter 8 (M8_01 Festival Eve)");
@@ -2613,8 +2624,18 @@ void ATMGameMode::RunMissionPhaseB()
 	ATMCharacter* FMurugesan = FindNpc(World, TEXT("Murugesan"));
 	ATMCharacter* FKarthik = FindNpc(World, TEXT("Karthik"));
 	ATMCharacter* FSelvam = FindNpc(World, TEXT("Selvam"));
-	MissionCheck(FPriya && FYesudas && FBalan && FAsvi && FMama && FVarman && FMurugesan && FKarthik && FSelvam, "the festival guests (Priya, Yesudas, Balan, ASVI, Mama, Varman) stand at the Tenkasi temple gate");
+	MissionCheck(FPriya && FYesudas && FBalan && FAsvi && FMama && FVarman && FMurugesan && FKarthik && FSelvam, "the festival guests (Kaviya, Dr. Diwakar, Balan, ASVI, Mama, Mookaiyan) stand at the Tenkasi temple gate");
 	if (!FPriya || !FYesudas || !FBalan || !FAsvi || !FMama || !FVarman || !FMurugesan || !FKarthik || !FSelvam) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
+	ATMCharacter* FJill = FindNpc(World, TEXT("JillFest"));
+	ATMCharacter* FJung = FindNpc(World, TEXT("JungFest"));
+	ATMCharacter* FJak = FindNpc(World, TEXT("JakFest"));
+	MissionCheck(FJill && FJung && FJak, "Jill, Jung and Jak are at the Tenkasi festival too");
+	if (FJung)
+	{
+		StandNear(Player, FJung->GetActorLocation(), FJung->GetActorForwardVector(), 130.f);
+		MissionCheck(Mis->TalkTo(TEXT("JungFest")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Doom")), "Jung hints that Doom planned for the festival");
+		Mis->SkipScene(); Pump();
+	}
 	MissionCheck(Mis->GetStepCount(TEXT("M8_01")) == 3 && Mis->GetStepCount(TEXT("M8_02")) == 5 && Mis->GetStepCount(TEXT("M8_03")) == 5
 		&& Mis->GetStepCount(TEXT("M8_04")) == 3 && Mis->GetStepCount(TEXT("M8_05")) == 3, "Chapter 8 step counts 3,5,5,3,3");
 	MissionCheck(FVector::Dist2D(FVarman->GetActorLocation(), MarkerLoc(World, TEXT("M_TempleGate"))) < 6000.f && FVector::Dist2D(FPriya->GetActorLocation(), FVarman->GetActorLocation()) > 500.f, "the guests stand around the temple gate pad, apart from each other");
@@ -2624,7 +2645,7 @@ void ATMGameMode::RunMissionPhaseB()
 	MissionCheck(Mis->TalkTo(TEXT("Sheru")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("half for the fishermen")), "Sheru Bhai reacts to the co-op counter-offer (Varman_Counter)");
 	Mis->SkipScene(); Pump();
 	StandNear(Player, RahmathC2->GetActorLocation(), RahmathC2->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("whole town is coming home")), "Rahmath says everyone is coming home");
+	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("whole town is coming home")), "Modi says everyone is coming home");
 	Mis->SkipScene(); Pump();
 	PlacePlayer(Player, MarkerLoc(World, TEXT("M_TempleGate")) + FVector(0.f, 0.f, 94.f), 0.f);
 	Pump();
@@ -2633,16 +2654,16 @@ void ATMGameMode::RunMissionPhaseB()
 
 	// ---------- M8_02 Everyone Comes Home (each guest's line reads an earlier decision)
 	StandNear(Player, FPriya->GetActorLocation(), FPriya->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("PriyaFest")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("held the evidence back")), "Priya reacts to you holding the evidence back (Evidence_Protect)");
+	MissionCheck(Mis->TalkTo(TEXT("PriyaFest")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("held the evidence back")), "Kaviya reacts to you holding the evidence back (Evidence_Protect)");
 	Mis->SkipScene(); Pump();
 	StandNear(Player, FYesudas->GetActorLocation(), FYesudas->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("YesudasFest")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("half a share for the co-op")), "Yesudas reacts to the co-op demand (Varman_Counter)");
+	MissionCheck(Mis->TalkTo(TEXT("YesudasFest")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("half a share for the co-op")), "Dr. Diwakar reacts to the co-op demand (Varman_Counter)");
 	Mis->SkipScene(); Pump();
 	StandNear(Player, FBalan->GetActorLocation(), FBalan->GetActorForwardVector(), 130.f);
 	MissionCheck(Mis->TalkTo(TEXT("BalanFest")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("forgiving me")), "Balan thanks you for forgiving him (Betrayal_Forgive)");
 	Mis->SkipScene(); Pump();
 	StandNear(Player, FMurugesan->GetActorLocation(), FMurugesan->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Murugesan")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("admit my mistake")), "Murugesan will speak before the town");
+	MissionCheck(Mis->TalkTo(TEXT("Murugesan")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("admit my mistake")), "Aadithya will speak before the town");
 	Mis->SkipScene(); Pump();
 	StandNear(Player, FMama->GetActorLocation(), FMama->GetActorForwardVector(), 130.f);
 	MissionCheck(Mis->TalkTo(TEXT("MamaFest")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("field papers")), "Mama asks you to show his field papers");
@@ -2655,13 +2676,13 @@ void ATMGameMode::RunMissionPhaseB()
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M8_03")) == 1, "reaching the cricket ground completes step 1");
 	StandNear(Player, FKarthik->GetActorLocation(), FKarthik->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Karthik")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("know what happened in that match")), "Karthik remembers the rigged match (Cricket_Rigged)");
+	MissionCheck(Mis->TalkTo(TEXT("Karthik")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("know what happened in that match")), "Dhoni remembers the rigged match (Cricket_Rigged)");
 	Mis->SkipScene(); Pump();
 	PlacePlayer(Player, MarkerLoc(World, TEXT("M_PumpHouse")) + FVector(0.f, 0.f, 94.f), 0.f);
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M8_03")) == 3, "reaching the pump house completes step 3");
 	StandNear(Player, FSelvam->GetActorLocation(), FSelvam->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Selvam")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("rallied the neighbours")), "Selvam remembers the neighbours' rally (Water_Rallied)");
+	MissionCheck(Mis->TalkTo(TEXT("Selvam")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("rallied the neighbours")), "Munisaami remembers the neighbours' rally (Water_Rallied)");
 	Mis->SkipScene(); Pump();
 	PlacePlayer(Player, MarkerLoc(World, TEXT("M_TempleGate")) + FVector(0.f, 0.f, 94.f), 0.f);
 	Pump();
@@ -2670,7 +2691,7 @@ void ATMGameMode::RunMissionPhaseB()
 
 	// ---------- M8_04 The Festival Stage (the final decision)
 	StandNear(Player, FVarman->GetActorLocation(), FVarman->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("VarmanFest")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Half a share")), "Varman remembers the co-op demand (Varman_Counter) and makes his last offer");
+	MissionCheck(Mis->TalkTo(TEXT("VarmanFest")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Half a share")), "Mookaiyan remembers the co-op demand (Varman_Counter) and makes his last offer");
 	Mis->SkipScene(); Pump(); Pump();
 	const int32 ProfitF = Score(TEXT("Profit"));
 	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 4, "the festival decision appears with 4 answers");
@@ -2680,7 +2701,7 @@ void ATMGameMode::RunMissionPhaseB()
 		"with the co-op stake the settlement becomes a take-over (TookOverCompany, AcceptedPayoff, AlliesKept derived)");
 	Mis->SkipScene(); Pump();
 	StandNear(Player, FVarman->GetActorLocation(), FVarman->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("VarmanFest")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Take the keys")), "Varman hands over the company keys (TookOverCompany)");
+	MissionCheck(Mis->TalkTo(TEXT("VarmanFest")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Take the keys")), "Mookaiyan hands over the company keys (TookOverCompany)");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M8_04")) && State->HasStoryFlag(TEXT("Festival_Decided")) && State->CurrentSave->Money == 7900 && Mis->GetActiveMissionId() == TEXT("M8_05"), "M8_04 complete: Rs. 250, Festival_Decided, M8_05 starts");
 
@@ -2775,7 +2796,7 @@ void ATMGameMode::RunTeaShopSelfTest()
 	TeaCheck(Shop && Shop->IsInViewport() && PC->bShowMouseCursor, "the menu is on screen in UI mode");
 	if (!Shop) { UE_LOG(LogTemp, Display, TEXT("TM TEA RESULT: FAIL")); return; }
 	TeaCheck(Shop->WasMenuLoaded() && Shop->GetItemCount() == 4, "menu loaded from teashop.json: 4 items");
-	TeaCheck(Shop->GetShopName().ToString() == TEXT("RAHMATH BEGUM'S TEA STALL"), "the stall is named for Rahmath Begum");
+	TeaCheck(Shop->GetShopName().ToString() == TEXT("RAHMATH BEGUM'S TEA STALL"), "the stall is named for Modi");
 	TeaCheck(Shop->GetItemLabel(0).ToString().Contains(TEXT("Tea (chai)")) && Shop->GetItemLabel(0).ToString().Contains(TEXT("Rs. 10")) && !Shop->GetItemTamil(0).IsEmpty(), "item 1 shows name, price and a Tamil name");
 	TeaCheck(Shop->GetMoneyText().ToString() == TEXT("You have Rs. 500"), "the menu shows your money (Rs. 500)");
 
@@ -3173,7 +3194,7 @@ void ATMGameMode::RunRealismSelfTest()
 			RealismCheck(AsviChar->Outfit->GetPieceMeshName(TEXT("Top")) == TEXT("GM_Quinn_TShirt") && AsviChar->Outfit->GetPieceMeshName(TEXT("Bottom")) == TEXT("GM_Quinn_Jeans"), "ASVI wears the teal top and jeans cut for her body (Quinn set)");
 			RealismCheck(AsviChar->GetActorScale3D().X < 0.95f, "and she is still shorter than AJAY");
 		}
-		RealismCheck(RahmathChar && RahmathChar->Outfit && !RahmathChar->Outfit->IsWearing(TEXT("Top")), "Rahmath Begum (a story NPC) has no garment meshes");
+		RealismCheck(RahmathChar && RahmathChar->Outfit && !RahmathChar->Outfit->IsWearing(TEXT("Top")), "Modi (a story NPC) has no garment meshes");
 	}
 
 	// ---------- title screen

@@ -8,12 +8,12 @@
       "title": "The Coast",
       "next": "M7_02",
       "reward": 100,
-      "startMessage": "Rahmath Begum has news from the far south: Rajendra Varman is after a fishing harbour called Kadalpuram, near Kanyakumari. Talk to her, then take the bus.",
+      "startMessage": "Modi has news from the far south: Mookaiyan is after a fishing harbour called Kadalpuram, near Kanyakumari. Talk to her, then take the bus.",
       "steps": [
-        { "text": "Talk to Rahmath Begum at the tea shop (E)", "flag": "Talked_Rahmath_Ch7", "target": "Rahmath", "targetName": "Rahmath Begum" },
+        { "text": "Talk to Modi at the tea shop (E)", "flag": "Talked_Rahmath_Ch7", "target": "Rahmath", "targetName": "Modi" },
         { "text": "Catch the morning bus to Kanyakumari at the Old Bus Stand", "reach": "M_OldBusStand", "radius": 700, "targetName": "Old Bus Stand", "teleportTo": "M_KanArrival", "scene": "Bus_To_Kanyakumari", "notice": "Walk onto the yellow pad at the Old Bus Stand. The ride to Kanyakumari is a bus (a short cut; no driving)." },
-        { "text": "Walk to the harbour school", "reach": "M_KanSchool", "radius": 900, "targetName": "Harbour school", "notice": "Sister Mary Clara runs the school beside the harbour. Follow the yellow pad." },
-        { "text": "Talk to Sister Mary Clara (E)", "flag": "Talked_Clara", "target": "SisterClara", "targetName": "Sister Mary Clara" }
+        { "text": "Walk to the harbour school", "reach": "M_KanSchool", "radius": 900, "targetName": "Harbour school", "notice": "Sister Mahi runs the school beside the harbour. Follow the yellow pad." },
+        { "text": "Talk to Sister Mahi (E)", "flag": "Talked_Clara", "target": "SisterClara", "targetName": "Sister Mahi" }
       ]
     },
     {
@@ -23,15 +23,15 @@
       "reward": 200,
       "completeFlag": "Clue_Lease",
       "steps": [
-        { "text": "Walk to Kadalpuram harbour", "reach": "M_KanHarbour", "radius": 900, "targetName": "Kadalpuram harbour", "notice": "Yesudas leads the fishermen. He waits at the harbour. Follow the yellow pad." },
-        { "text": "Talk to fisher leader Yesudas (E)", "flag": "Talked_Yesudas", "target": "Yesudas", "targetName": "Fisher leader Yesudas" },
+        { "text": "Walk to Kadalpuram harbour", "reach": "M_KanHarbour", "radius": 900, "targetName": "Kadalpuram harbour", "notice": "Dr. Diwakar leads the fishermen. He waits at the harbour. Follow the yellow pad." },
+        { "text": "Talk to fisher leader Dr. Diwakar (E)", "flag": "Talked_Yesudas", "target": "Yesudas", "targetName": "Fisher leader Dr. Diwakar" },
         { "text": "Decide how to rally the fishermen", "flag": "Choice_Rally", "choice": {
-            "prompt": "Varman's company wants to fence the shore and lease the harbour. Yesudas waits for your advice.",
-            "promptTamil": "வர்மன் நிறுவனம் கடற்கரையை வேலி போட்டு துறைமுகத்தை குத்தகைக்கு எடுக்க நினைக்குது. யேசுதாஸ் உங்க ஆலோசனைக்கு காத்திருக்கார்.",
+            "prompt": "Mookaiyan's company wants to fence the shore and lease the harbour. Dr. Diwakar waits for your advice.",
+            "promptTamil": "மூக்கையன் நிறுவனம் கடற்கரையை வேலி போட்டு துறைமுகத்தை குத்தகைக்கு எடுக்க நினைக்குது. டாக்டர் திவாகர் உங்க ஆலோசனைக்கு காத்திருக்கார்.",
             "options": [
               { "label": "Gather every boat owner on the shore tonight.", "tamil": "எல்லா படகு உரிமையாளர்களையும் இன்னைக்கு இரவு கடற்கரையில கூட்டலாம்.", "setFlag": "Rally_Gather", "scores": { "Community": 2 }, "scene": "Harbour_Rally" },
-              { "label": "Quietly talk to Varman's agent first.", "tamil": "முதல்ல வர்மனோட ஏஜென்ட் கிட்ட ரகசியமா பேசலாம்.", "setFlag": "Rally_Quiet", "scores": { "Profit": 1, "Loyalty": -1 }, "scene": "Harbour_Quiet" },
-              { "label": "Take the story to Priya's newspaper.", "tamil": "பிரியாவோட பத்திரிகைக்கு செய்தியை கொண்டு போகலாம்.", "setFlag": "Rally_Press", "scores": { "Truth": 2 }, "scene": "Harbour_Press" }
+              { "label": "Quietly talk to Mookaiyan's agent first.", "tamil": "முதல்ல மூக்கையனோட ஏஜென்ட் கிட்ட ரகசியமா பேசலாம்.", "setFlag": "Rally_Quiet", "scores": { "Profit": 1, "Loyalty": -1 }, "scene": "Harbour_Quiet" },
+              { "label": "Take the story to Kaviya's newspaper.", "tamil": "காவியாவோட பத்திரிகைக்கு செய்தியை கொண்டு போகலாம்.", "setFlag": "Rally_Press", "scores": { "Truth": 2 }, "scene": "Harbour_Press" }
             ] } },
         { "text": "Read the harbour lease pinned at the net shed (E)", "flag": "Lease_Read", "target": "HarbourLease", "targetName": "Harbour lease" },
         { "text": "Photograph the harbour lease with your phone camera", "flag": "Photo_Lease", "target": "HarbourLease", "targetName": "Harbour lease", "notice": "Press P, open Camera, tap Take photo while you are next to the lease." }
@@ -44,11 +44,11 @@
       "reward": 250,
       "completeFlag": "Clue_Varman",
       "steps": [
-        { "text": "Walk to Sunrise Point at first light", "reach": "M_KanSunrise", "radius": 900, "targetName": "Sunrise Point", "notice": "Varman asked to meet you at dawn. Follow the yellow pad." },
-        { "text": "Talk to Rajendra Varman (E)", "flag": "Talked_Varman", "target": "Varman", "targetName": "Rajendra Varman" },
-        { "text": "Decide how to answer Varman", "flag": "Choice_Varman", "choice": {
-            "prompt": "Varman offers a deal over the harbour. The sea is quiet. Every answer will be remembered.",
-            "promptTamil": "வர்மன் துறைமுகத்துக்கு ஒரு ஒப்பந்தம் முன்வைக்கிறார். கடல் அமைதி. நீங்க என்ன பதில் சொன்னாலும் நினைவில் இருக்கும்.",
+        { "text": "Walk to Sunrise Point at first light", "reach": "M_KanSunrise", "radius": 900, "targetName": "Sunrise Point", "notice": "Mookaiyan asked to meet you at dawn. Follow the yellow pad." },
+        { "text": "Talk to Mookaiyan (E)", "flag": "Talked_Varman", "target": "Varman", "targetName": "Mookaiyan" },
+        { "text": "Decide how to answer Mookaiyan", "flag": "Choice_Varman", "choice": {
+            "prompt": "Mookaiyan offers a deal over the harbour. The sea is quiet. Every answer will be remembered.",
+            "promptTamil": "மூக்கையன் துறைமுகத்துக்கு ஒரு ஒப்பந்தம் முன்வைக்கிறார். கடல் அமைதி. நீங்க என்ன பதில் சொன்னாலும் நினைவில் இருக்கும்.",
             "options": [
               { "label": "Refuse. The harbour belongs to the fishermen.", "tamil": "மறுக்கலாம். துறைமுகம் மீனவர்களுக்கு சொந்தம்.", "setFlag": "Varman_Reject", "scores": { "Community": 2, "Truth": 1 }, "scene": "Varman_Reject" },
               { "label": "Take his two crore and sign.", "tamil": "அவர் இரண்டு கோடியை வாங்கிட்டு கையெழுத்து போடலாம்.", "setFlag": "Varman_Deal", "scores": { "Profit": 3, "Loyalty": -2 }, "scene": "Varman_Deal" },
@@ -62,7 +62,7 @@
       "next": "M7_05",
       "reward": 150,
       "steps": [
-        { "text": "Find Joseph Anthony's taxi near Sunrise Point (E)", "flag": "Talked_Joseph", "target": "Joseph", "targetName": "Joseph Anthony", "teleportTo": "M_KanSunset", "notice": "Joseph drives you to the sunset viewpoint (a short cut; no driving)." },
+        { "text": "Find Arunachalam's taxi near Sunrise Point (E)", "flag": "Talked_Joseph", "target": "Joseph", "targetName": "Arunachalam", "teleportTo": "M_KanSunset", "notice": "Arunachalam drives you to the sunset viewpoint (a short cut; no driving)." },
         { "text": "Talk to ASVI at the sunset viewpoint (E)", "flag": "Talked_AsviCoast", "target": "AsviCoast", "targetName": "ASVI" },
         { "text": "Decide what to tell ASVI as the sun goes down", "flag": "Choice_Sunset", "choice": {
             "prompt": "ASVI may soon be far away. What do you say as the sun goes down?",
@@ -82,12 +82,12 @@
       "saveSlot": 0,
       "completeFlag": "Chapter7_Complete",
       "steps": [
-        { "text": "Get back to the harbour in Joseph's taxi (E)", "flag": "Talked_Joseph_Back", "target": "JosephSunset", "targetName": "Joseph Anthony", "teleportTo": "M_KanHarbour", "notice": "Joseph drives you back to the harbour (a short cut; no driving)." },
-        { "text": "Talk to fisher leader Yesudas (E)", "flag": "Talked_Yesudas_Final", "target": "Yesudas", "targetName": "Fisher leader Yesudas" },
+        { "text": "Get back to the harbour in Arunachalam's taxi (E)", "flag": "Talked_Joseph_Back", "target": "JosephSunset", "targetName": "Arunachalam", "teleportTo": "M_KanHarbour", "notice": "Arunachalam drives you back to the harbour (a short cut; no driving)." },
+        { "text": "Talk to fisher leader Dr. Diwakar (E)", "flag": "Talked_Yesudas_Final", "target": "Yesudas", "targetName": "Fisher leader Dr. Diwakar" },
         { "text": "Walk back to the harbour school", "reach": "M_KanSchool", "radius": 900, "targetName": "Harbour school" },
-        { "text": "Talk to Sister Mary Clara (E)", "flag": "Talked_Clara_Final", "target": "SisterClara", "targetName": "Sister Mary Clara" },
+        { "text": "Talk to Sister Mahi (E)", "flag": "Talked_Clara_Final", "target": "SisterClara", "targetName": "Sister Mahi" },
         { "text": "Catch the night bus home from the Kanyakumari bus stand", "reach": "M_KanArrival", "radius": 700, "targetName": "Kanyakumari bus stand", "teleportTo": "TeaShop", "scene": "Bus_Home_Ch7" },
-        { "text": "Tell Rahmath Begum what happened at the coast (E)", "flag": "Talked_Rahmath_Ch7b", "target": "Rahmath", "targetName": "Rahmath Begum" }
+        { "text": "Tell Modi what happened at the coast (E)", "flag": "Talked_Rahmath_Ch7b", "target": "Rahmath", "targetName": "Modi" }
       ]
     }
   ]

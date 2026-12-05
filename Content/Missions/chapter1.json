@@ -23,7 +23,7 @@
       "steps": [
         { "text": "Walk to the Tea Shop on Main Road", "reach": "TeaShop",
      "cutscene": "C02", "radius": 800, "targetName": "Tea Shop", "notice": "Out the gate, down the lane, then east along Main Road." },
-        { "text": "Talk to Rahmath Begum (E)", "flag": "Talked_Rahmath", "target": "Rahmath", "targetName": "Rahmath Begum" },
+        { "text": "Talk to Modi (E)", "flag": "Talked_Rahmath", "target": "Rahmath", "targetName": "Modi" },
         { "text": "Talk to Sheru Bhai (E)", "flag": "Talked_Sheru", "target": "Sheru", "targetName": "Sheru Bhai" }
       ]
     },

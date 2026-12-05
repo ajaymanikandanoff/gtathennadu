@@ -5,8 +5,8 @@ Full scripts are written per chapter during Phase 11; this is the structure ever
 AJAY and ASVI live together in Tenkasi, enjoying ordinary life. A "Then Mann Heritage & Industrial Corridor" project (fictional, backed by the fictional company **Sri Vengai Developers**) starts buying land cheaply, forging records and bribing officials across the south. Water sources near Courtallam, village farmland (Vellimalai), a coastal harbour (Kadalpuram) and an industrial town (Veerankulam) are all being quietly taken. Our friends follow the paper trail.
 
 ## Antagonist structure (individuals, not communities)
-- **Rajendra Varman** – developer/front man, charming, believes he is "building the future".
-- **Deputy Collector K. Subbiah** – corrupt official, Tirunelveli.
+- **Mookaiyan** – developer/front man, charming, believes he is "building the future".
+- **Deputy Collector K. Akilesh** – corrupt official, Tirunelveli.
 - **"Madurai" Pazhani** – fixer and logistics boss.
 - **A betrayal from within** (an ally, decided in Ch. 6) so choices carry weight.
 
@@ -14,7 +14,7 @@ AJAY and ASVI live together in Tenkasi, enjoying ordinary life. A "Then Mann Her
 1. **A New Beginning (Tenkasi)** – morning at the shared house, routines, meeting Sheru Bhai, AFI, Thaluk Pulak Thallaki Mama. A land-survey stake appears on Thaluk Mama's field; first mystery. *Tutorial: movement, phone, wardrobe, bike.*
 2. **Namma Ooru (Tenkasi & villages)** – festival prep, cricket match, a water-supply dispute; a forged land notice found. Community choices begin.
 3. **Madurai Nights** – tracing the company to Madurai; showroom, theatre, market; first chase; meet journalist and clerk allies.
-4. **Nellai Chronicles (Tirunelveli)** – records office, hospital, family link revealed (a relative's land signed away). Major revelation about Subbiah.
+4. **Nellai Chronicles (Tirunelveli)** – records office, hospital, family link revealed (a relative's land signed away). Major revelation about Akilesh.
 5. **Nambikkai (Tenkasi, Krishnankoil, Kalasalingam)** – breathing chapter: college memories, Swapn Point evenings, ASVI's own storyline (her research/ambition), friendship test and reconciliation.
 6. **The Hidden Network (Veerankulam & Theni)** – warehouses, ledgers, forest-road pursuit; the betrayal; a hard decision (evidence vs. protecting someone).
 7. **Kadalpuram (Kanyakumari)** – harbour deal, fishing community, sunrise/sunset missions; consequences of earlier choices.

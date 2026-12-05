@@ -8,10 +8,10 @@
       "title": "The Night Bus",
       "next": "M3_02",
       "reward": 100,
-      "startMessage": "Rahmath akka showed me the notice seal again. It is the same seal Sri Vengai uses in Madurai. My friend Priya Dharshini is a journalist there. Catch the night bus from the Old Bus Stand and meet her.",
+      "startMessage": "Modi akka showed me the notice seal again. It is the same seal Sri Vengai uses in Madurai. My friend Kaviya is a journalist there. Catch the night bus from the Old Bus Stand and meet her.",
       "steps": [
         { "text": "Catch the night bus at the Old Bus Stand", "reach": "M_OldBusStand", "radius": 700, "targetName": "Old Bus Stand", "teleportTo": "M_MaduraiArrival", "scene": "Night_Bus", "notice": "Walk onto the yellow pad at the Old Bus Stand. The ride to Madurai is a bus (a short cut; no driving)." },
-        { "text": "Talk to journalist Priya Dharshini outside Periyar Bus Stand (E)", "flag": "Talked_Priya", "target": "Priya", "targetName": "Priya Dharshini" }
+        { "text": "Talk to journalist Kaviya outside Periyar Bus Stand (E)", "flag": "Talked_Priya", "target": "Priya", "targetName": "Kaviya" }
       ]
     },
     {
@@ -21,11 +21,11 @@
       "reward": 200,
       "completeFlag": "Clue_Ledger",
       "steps": [
-        { "text": "Walk to the Sri Vengai Motors showroom", "reach": "M_Showroom", "radius": 900, "targetName": "Sri Vengai Motors", "notice": "Priya says the showroom is the company's front in Madurai. Follow the yellow pad." },
-        { "text": "Talk to Manager Raghavan at the showroom (E)", "flag": "Talked_Raghavan", "target": "Raghavan", "targetName": "Manager Raghavan" },
+        { "text": "Walk to the Sri Vengai Motors showroom", "reach": "M_Showroom", "radius": 900, "targetName": "Sri Vengai Motors", "notice": "Kaviya says the showroom is the company's front in Madurai. Follow the yellow pad." },
+        { "text": "Talk to Manager Vishwa at the showroom (E)", "flag": "Talked_Raghavan", "target": "Raghavan", "targetName": "Manager Vishwa" },
         { "text": "Decide how to get a look at the dispatch ledger", "flag": "Choice_Showroom", "choice": {
-            "prompt": "Raghavan guards the dispatch ledger on the counter outside. It lists land bought in the last month.",
-            "promptTamil": "ராகவன் வெளியே கவுண்டர்ல இருக்கற அனுப்பு பதிவேட்டை காவல் காக்கறார். கடந்த மாசம் வாங்கின நிலங்கள் அதுல இருக்கு.",
+            "prompt": "Vishwa guards the dispatch ledger on the counter outside. It lists land bought in the last month.",
+            "promptTamil": "விஷ்வா வெளியே கவுண்டர்ல இருக்கற அனுப்பு பதிவேட்டை காவல் காக்கறார். கடந்த மாசம் வாங்கின நிலங்கள் அதுல இருக்கு.",
             "options": [
               { "label": "Pretend to be a land buyer and flatter him.", "tamil": "நிலம் வாங்க வந்தவன் மாதிரி நடிச்சு அவரை புகழலாம்.", "setFlag": "Showroom_Pretend", "scores": { "Profit": 1, "Truth": -1 }, "scene": "Showroom_Pretend" },
               { "label": "Ask him straight about the forged notice.", "tamil": "போலி நோட்டீஸ் பத்தி நேரா கேட்கலாம்.", "setFlag": "Showroom_Direct", "scores": { "Truth": 1, "Community": 1 }, "scene": "Showroom_Direct" },
@@ -42,7 +42,7 @@
       "reward": 150,
       "completeFlag": "Clue_Registry",
       "steps": [
-        { "text": "Go to Vengai Talkies, the theatre Priya named", "reach": "M_Theatre", "radius": 900, "targetName": "Vengai Talkies", "notice": "Priya says her informant, a records clerk, will only talk during the interval." },
+        { "text": "Go to Vengai Talkies, the theatre Kaviya named", "reach": "M_Theatre", "radius": 900, "targetName": "Vengai Talkies", "notice": "Kaviya says her informant, a records clerk, will only talk during the interval." },
         { "text": "Talk to Clerk Balan outside the theatre (E)", "flag": "Talked_Balan", "target": "Balan", "targetName": "Clerk Balan" }
       ]
     },
@@ -53,7 +53,7 @@
       "reward": 200,
       "completeFlag": "Chase_Survived",
       "steps": [
-        { "text": "Walk to the night market where Priya is waiting", "reach": "M_Market", "radius": 900, "targetName": "Night market", "scene": "Market_Spotted", "notice": "Follow the yellow pad to the night market." },
+        { "text": "Walk to the night market where Kaviya is waiting", "reach": "M_Market", "radius": 900, "targetName": "Night market", "scene": "Market_Spotted", "notice": "Follow the yellow pad to the night market." },
         { "text": "RUN! Sprint (hold Shift) to the safehouse before they catch you", "reach": "M_Safehouse", "radius": 800, "targetName": "Safehouse", "chase": { "pursuers": 2, "spawn": "M_ChaseSpawn", "speed": 480 }, "scene": "Safehouse_Arrive", "setFlag": "Escaped_Market", "notice": "Two of Pazhani's men are after you. Sprint with Shift: you are faster than they are. If they catch you, you start again." }
       ]
     },
@@ -65,17 +65,17 @@
       "saveSlot": 0,
       "completeFlag": "Chapter3_Complete",
       "steps": [
-        { "text": "Talk to Priya at the safehouse (E)", "flag": "Talked_Priya_Night", "target": "PriyaSafe", "targetName": "Priya Dharshini" },
-        { "text": "Decide what Priya's morning edition should say", "flag": "Choice_Priya", "choice": {
-            "prompt": "Priya can print by dawn. You have the ledger photos and Balan's registry copy. Pazhani's men know your faces now.",
-            "promptTamil": "பிரியா விடியற்காலைக்குள் அச்சிட முடியும். உங்க கிட்ட பதிவேட்டு போட்டோவும் பாலனோட பதிவு நகலும் இருக்கு. பழனியோட ஆளுங்களுக்கு உங்க முகம் தெரிஞ்சிடுச்சு.",
+        { "text": "Talk to Kaviya at the safehouse (E)", "flag": "Talked_Priya_Night", "target": "PriyaSafe", "targetName": "Kaviya" },
+        { "text": "Decide what Kaviya's morning edition should say", "flag": "Choice_Priya", "choice": {
+            "prompt": "Kaviya can print by dawn. You have the ledger photos and Balan's registry copy. Pazhani's men know your faces now.",
+            "promptTamil": "காவியா விடியற்காலைக்குள் அச்சிட முடியும். உங்க கிட்ட பதிவேட்டு போட்டோவும் பாலனோட பதிவு நகலும் இருக்கு. பழனியோட ஆளுங்களுக்கு உங்க முகம் தெரிஞ்சிடுச்சு.",
             "options": [
               { "label": "Print everything, names included.", "tamil": "பெயர்களோட எல்லாத்தையும் அச்சிடுங்க.", "setFlag": "Priya_Print", "scores": { "Truth": 2, "Community": 1 }, "scene": "Priya_Print" },
               { "label": "Hold the names until the Tirunelveli records are checked.", "tamil": "திருநெல்வேலி ஆவணங்கள் சரிபார்க்கற வரை பெயர்களை நிறுத்தி வைங்க.", "setFlag": "Priya_Hold", "scores": { "Law": 2 }, "scene": "Priya_Hold" },
               { "label": "Print nothing yet. Protect Balan first.", "tamil": "இப்போ எதுவும் வேண்டாம். பாலனை முதல்ல பாதுகாக்கணும்.", "setFlag": "Priya_Protect", "scores": { "Loyalty": 2 }, "scene": "Priya_Protect" }
             ] } },
         { "text": "Catch the morning bus home from Periyar Bus Stand", "reach": "M_MaduraiArrival", "radius": 700, "targetName": "Periyar Bus Stand", "teleportTo": "TeaShop", "scene": "Morning_Bus" },
-        { "text": "Tell Rahmath Begum what happened in Madurai (E)", "flag": "Talked_Rahmath_Madurai", "target": "Rahmath", "targetName": "Rahmath Begum" }
+        { "text": "Tell Modi what happened in Madurai (E)", "flag": "Talked_Rahmath_Madurai", "target": "Rahmath", "targetName": "Modi" }
       ]
     }
   ]

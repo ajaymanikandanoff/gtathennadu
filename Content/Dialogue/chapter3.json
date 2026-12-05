@@ -1,5 +1,5 @@
 {
-  "_note": "DRAFT Tamil lines for Chapter 3 (Madurai Nights). Written by an AI assistant: MUST be reviewed and corrected by a fluent Tamil speaker before release. English is the subtitle. Priya Dharshini, Raghavan, Balan, Pazhani and the showroom, theatre and market are fictional.",
+  "_note": "DRAFT Tamil lines for Chapter 3 (Madurai Nights). Written by an AI assistant: MUST be reviewed and corrected by a fluent Tamil speaker before release. English is the subtitle. Kaviya, Vishwa, Balan, Pazhani and the showroom, theatre and market are fictional.",
   "scenes": {
     "Night_Bus": {
       "notice": "Madurai. The bus is a short cut: it carried you across the whole region.",
@@ -11,8 +11,8 @@
         },
         {
           "speaker": "ASVI (phone)",
-          "tamil": "அஜய், பிரியா பெரியார் பஸ் ஸ்டாண்ட் வெளியே காத்திருப்பா. கவனமா போ.",
-          "english": "Ajay, Priya will wait outside Periyar Bus Stand. Be careful."
+          "tamil": "அஜய், காவியா பெரியார் பஸ் ஸ்டாண்ட் வெளியே காத்திருப்பா. கவனமா போ.",
+          "english": "Ajay, Kaviya will wait outside Periyar Bus Stand. Be careful."
         },
         {
           "speaker": "Narrator",
@@ -25,9 +25,9 @@
       "setFlag": "Talked_Priya",
       "lines": [
         {
-          "speaker": "Priya Dharshini",
-          "tamil": "நீ தான் அஜயா? அஸ்வி சொன்னா. நான் பிரியா தர்ஷினி, இங்க பத்திரிகையாளர்.",
-          "english": "You must be Ajay. Asvi told me. I am Priya Dharshini, a journalist here."
+          "speaker": "Kaviya",
+          "tamil": "நீ தான் அஜயா? அஸ்வி சொன்னா. நான் காவியா தர்ஷினி, இங்க பத்திரிகையாளர்.",
+          "english": "You must be Ajay. Asvi told me. I am Kaviya, a journalist here."
         },
         {
           "speaker": "AJAY",
@@ -35,7 +35,7 @@
           "english": "The seal on that notice is the one Sri Vengai Developers uses. What do they have in Madurai?"
         },
         {
-          "speaker": "Priya Dharshini",
+          "speaker": "Kaviya",
           "tamil": "ஸ்ரீ வேங்கை மோட்டார்ஸ் ஷோரூம். வெளிய கார் விக்கறாங்க, உள்ள நிலம் வாங்கறாங்க. அங்க போ, ஆனா கவனமா.",
           "english": "Sri Vengai Motors, a showroom. Outside they sell cars, inside they buy land. Go there, but carefully."
         }
@@ -44,7 +44,7 @@
     "Priya_Idle": {
       "lines": [
         {
-          "speaker": "Priya Dharshini",
+          "speaker": "Kaviya",
           "tamil": "செய்தி எப்பவும் காத்திருக்காது அஜய். போங்க.",
           "english": "News never waits, Ajay. Go."
         }
@@ -54,7 +54,7 @@
       "setFlag": "Talked_Raghavan",
       "lines": [
         {
-          "speaker": "Manager Raghavan",
+          "speaker": "Manager Vishwa",
           "tamil": "வாங்க சார். கார் வேணுமா, நிலம் வேணுமா? எங்க கிட்ட ரெண்டும் இருக்கு.",
           "english": "Welcome, sir. A car or some land? We have both."
         },
@@ -64,7 +64,7 @@
           "english": "I want to know a little about land."
         },
         {
-          "speaker": "Manager Raghavan",
+          "speaker": "Manager Vishwa",
           "tamil": "அப்படியா... வெளியே கவுண்டர்ல கடந்த மாசம் அனுப்பின பதிவேடு இருக்கு. யாரும் தொடக்கூடாது.",
           "english": "Is that so... The dispatch ledger from last month is on the counter outside. Nobody may touch it."
         }
@@ -73,7 +73,7 @@
     "Raghavan_Idle": {
       "lines": [
         {
-          "speaker": "Manager Raghavan",
+          "speaker": "Manager Vishwa",
           "tamil": "ஷோரூம் எல்லாருக்கும் திறந்திருக்கு. ஆனா பதிவேட்டை தொடாதீங்க.",
           "english": "The showroom is open to everyone. But do not touch the ledger."
         }
@@ -87,7 +87,7 @@
           "english": "Sir, I want to buy a big plot in my village. There is nobody like your company!"
         },
         {
-          "speaker": "Manager Raghavan",
+          "speaker": "Manager Vishwa",
           "tamil": "சரியா சொன்னீங்க! வாங்க, பதிவேட்டை காட்டறேன். நம்ம நிலம் எல்லாம் அங்க இருக்கு.",
           "english": "Well said! Come, I will show you the ledger. All our land is listed there."
         },
@@ -106,7 +106,7 @@
           "english": "The notice for Survey 214/B came with your seal. That is my uncle's land. How?"
         },
         {
-          "speaker": "Manager Raghavan",
+          "speaker": "Manager Vishwa",
           "tamil": "எனக்கு எதுவும் தெரியாது! வெளிய போங்க!",
           "english": "I know nothing! Get out!"
         },
@@ -121,8 +121,8 @@
       "lines": [
         {
           "speaker": "Narrator",
-          "tamil": "ராகவன் ஒரு வாடிக்கையாளரோட பேசிட்டு இருக்காரு. இது தான் சமயம்.",
-          "english": "Raghavan is busy with a customer. This is the moment."
+          "tamil": "விஷ்வா ஒரு வாடிக்கையாளரோட பேசிட்டு இருக்காரு. இது தான் சமயம்.",
+          "english": "Vishwa is busy with a customer. This is the moment."
         },
         {
           "speaker": "AJAY",
@@ -162,8 +162,8 @@
       "lines": [
         {
           "speaker": "Clerk Balan",
-          "tamil": "நீங்க ஷோரூம்ல நடிச்சு பதிவேட்டை பார்த்தீங்கன்னு பிரியா சொன்னாங்க. புத்திசாலித்தனம்.",
-          "english": "Priya says you acted your way to the ledger in the showroom. Clever."
+          "tamil": "நீங்க ஷோரூம்ல நடிச்சு பதிவேட்டை பார்த்தீங்கன்னு காவியா சொன்னாங்க. புத்திசாலித்தனம்.",
+          "english": "Kaviya says you acted your way to the ledger in the showroom. Clever."
         },
         {
           "speaker": "Clerk Balan",
@@ -187,8 +187,8 @@
       "lines": [
         {
           "speaker": "Clerk Balan",
-          "tamil": "ராகவனை நேரா கேட்டீங்களாமே! தைரியம் தான். அவர் இப்போ பழனி கிட்ட சொல்லிட்டிருப்பார்.",
-          "english": "You asked Raghavan straight! That takes courage. He is surely telling Pazhani by now."
+          "tamil": "விஷ்வாவை நேரா கேட்டீங்களாமே! தைரியம் தான். அவர் இப்போ பழனி கிட்ட சொல்லிட்டிருப்பார்.",
+          "english": "You asked Vishwa straight! That takes courage. He is surely telling Pazhani by now."
         },
         {
           "speaker": "Clerk Balan",
@@ -212,8 +212,8 @@
       "lines": [
         {
           "speaker": "Clerk Balan",
-          "tamil": "ராகவன் தெரியாம பதிவேட்டை பார்த்தீங்கன்னு கேள்விப்பட்டேன். அது சட்டப்படி சிக்கல் ஆகலாம், கவனமா இருங்க.",
-          "english": "I heard you looked at the ledger without Raghavan knowing. That could become legally tricky; be careful."
+          "tamil": "விஷ்வா தெரியாம பதிவேட்டை பார்த்தீங்கன்னு கேள்விப்பட்டேன். அது சட்டப்படி சிக்கல் ஆகலாம், கவனமா இருங்க.",
+          "english": "I heard you looked at the ledger without Vishwa knowing. That could become legally tricky; be careful."
         },
         {
           "speaker": "Clerk Balan",
@@ -255,8 +255,8 @@
         },
         {
           "speaker": "Pazhani's man",
-          "tamil": "அவன் தான்! ராகவன் சொன்ன பையன்! பிடிங்க!",
-          "english": "That is him! The boy Raghavan told us about! Catch him!"
+          "tamil": "அவன் தான்! விஷ்வா சொன்ன பையன்! பிடிங்க!",
+          "english": "That is him! The boy Vishwa told us about! Catch him!"
         },
         {
           "speaker": "AJAY",
@@ -268,7 +268,7 @@
     "Safehouse_Arrive": {
       "lines": [
         {
-          "speaker": "Priya Dharshini",
+          "speaker": "Kaviya",
           "tamil": "உள்ள வா! கதவை மூடு!",
           "english": "Get in! Close the door!"
         },
@@ -278,12 +278,12 @@
           "english": "Pazhani's men... they know my face now."
         },
         {
-          "speaker": "Priya Dharshini",
-          "tamil": "ஆனா விசித்திரம்... ராகவனுக்கு உங்க முகம் தான் தெரியும், சந்தை பத்தி தெரியாது. இன்னைக்கு சந்தைக்கு வர்றது நீங்க, நான், பாலன் மூணு பேருக்கு தான் தெரியும்.",
-          "english": "But strange... Raghavan knew your face, not the market. Only you, I and Balan knew we were coming to the market tonight."
+          "speaker": "Kaviya",
+          "tamil": "ஆனா விசித்திரம்... விஷ்வாவுக்கு உங்க முகம் தான் தெரியும், சந்தை பத்தி தெரியாது. இன்னைக்கு சந்தைக்கு வர்றது நீங்க, நான், பாலன் மூணு பேருக்கு தான் தெரியும்.",
+          "english": "But strange... Vishwa knew your face, not the market. Only you, I and Balan knew we were coming to the market tonight."
         },
         {
-          "speaker": "Priya Dharshini",
+          "speaker": "Kaviya",
           "tamil": "அதனால தான் இந்த செய்தி இன்னைக்கே முடியணும். உட்காரு, பேசலாம்.",
           "english": "That is why this story has to be finished today. Sit, let us talk."
         }
@@ -293,12 +293,12 @@
       "setFlag": "Talked_Priya_Night",
       "lines": [
         {
-          "speaker": "Priya Dharshini",
+          "speaker": "Kaviya",
           "tamil": "பதிவேடு போட்டோ, பாலனோட நகல், நீ பார்த்தது. இது போதும் ஒரு பெரிய செய்திக்கு.",
           "english": "The ledger photo, Balan's copy, what you saw. That is enough for a big story."
         },
         {
-          "speaker": "Priya Dharshini",
+          "speaker": "Kaviya",
           "tamil": "விடியற்காலைக்குள் அச்சுக்கு போகணும். என்ன எழுதலாம்னு நீயே சொல்லு.",
           "english": "It has to go to print by dawn. You tell me what to write."
         }
@@ -307,7 +307,7 @@
     "PriyaSafe_Idle": {
       "lines": [
         {
-          "speaker": "Priya Dharshini",
+          "speaker": "Kaviya",
           "tamil": "அஜய், இங்கேயே இரு. வெளியே போகாதே.",
           "english": "Ajay, stay here. Do not go outside."
         }
@@ -321,7 +321,7 @@
           "english": "Print everything, names included. Let the people know."
         },
         {
-          "speaker": "Priya Dharshini",
+          "speaker": "Kaviya",
           "tamil": "சரி. நாளைக்கு மதுரை முழுக்க இது தான் பேச்சு. ஆபத்து இருக்கு, ஆனா உண்மை வெளியே வரணும்.",
           "english": "Right. Tomorrow all of Madurai will talk about this. There is risk, but the truth must come out."
         }
@@ -335,7 +335,7 @@
           "english": "No names yet. After we see the Tirunelveli records."
         },
         {
-          "speaker": "Priya Dharshini",
+          "speaker": "Kaviya",
           "tamil": "சட்டப்படி பாதுகாப்பான வழி. மெதுவா, ஆனா உறுதியா. சரி, காத்திருக்கேன்.",
           "english": "The legally safe way. Slow, but firm. All right, I will wait."
         }
@@ -349,7 +349,7 @@
           "english": "Print nothing yet. We must protect Balan first."
         },
         {
-          "speaker": "Priya Dharshini",
+          "speaker": "Kaviya",
           "tamil": "நல்ல மனசு அஜய். பாலனை வேற இடத்துக்கு மாத்தறேன். செய்தி கொஞ்சம் தாமதமாகும்.",
           "english": "A kind heart, Ajay. I will move Balan elsewhere. The story will be a little late."
         }
@@ -374,12 +374,12 @@
       "setFlag": "Talked_Rahmath_Madurai",
       "lines": [
         {
-          "speaker": "Rahmath Begum",
+          "speaker": "Modi",
           "tamil": "மதுரைல நடந்தது இங்கேயும் தெரியுது. பத்திரிகையில பழனி பேரு வந்திருக்கு!",
           "english": "What happened in Madurai is known here too. Pazhani's name is in the paper!"
         },
         {
-          "speaker": "Rahmath Begum",
+          "speaker": "Modi",
           "tamil": "ஊரே பேசுது. ஆனா அவங்க பழி வாங்குவாங்க அஜய். கவனமா இரு.",
           "english": "The whole town is talking. But they will take revenge, Ajay. Be careful."
         }
@@ -389,12 +389,12 @@
       "setFlag": "Talked_Rahmath_Madurai",
       "lines": [
         {
-          "speaker": "Rahmath Begum",
+          "speaker": "Modi",
           "tamil": "பெயர்களை நிறுத்தி வச்சது சரியான முடிவு. சட்டத்தோட நாம பேசலாம்.",
           "english": "Holding the names was the right call. We can speak to the law now."
         },
         {
-          "speaker": "Rahmath Begum",
+          "speaker": "Modi",
           "tamil": "அடுத்து திருநெல்வேலி போகணும் அஜய். அங்க தான் ஆவணங்கள் இருக்கு.",
           "english": "Next you must go to Tirunelveli, Ajay. The records are there."
         }
@@ -404,12 +404,12 @@
       "setFlag": "Talked_Rahmath_Madurai",
       "lines": [
         {
-          "speaker": "Rahmath Begum",
+          "speaker": "Modi",
           "tamil": "பாலனை காப்பாத்தினது நல்ல காரியம். ஆனா செய்தி இன்னும் வரலையே...",
           "english": "You did well protecting Balan. But the story has not come out yet..."
         },
         {
-          "speaker": "Rahmath Begum",
+          "speaker": "Modi",
           "tamil": "நமக்கு நேரம் இல்லை அஜய். அவங்க இன்னும் நெருங்கறாங்க.",
           "english": "We are running out of time, Ajay. They are getting closer."
         }
@@ -418,7 +418,7 @@
   },
   "npcs": {
     "Priya": {
-      "name": "Priya Dharshini",
+      "name": "Kaviya",
       "talks": [
         {
           "requiresMission": "M3_01",
@@ -431,7 +431,7 @@
       ]
     },
     "Raghavan": {
-      "name": "Manager Raghavan",
+      "name": "Manager Vishwa",
       "talks": [
         {
           "requiresMission": "M3_02",
@@ -470,7 +470,7 @@
       ]
     },
     "PriyaSafe": {
-      "name": "Priya Dharshini",
+      "name": "Kaviya",
       "talks": [
         {
           "requiresMission": "M3_05",
@@ -483,7 +483,7 @@
       ]
     },
     "Rahmath": {
-      "name": "Rahmath Begum",
+      "name": "Modi",
       "talks": [
         {
           "requiresMission": "M3_05",
