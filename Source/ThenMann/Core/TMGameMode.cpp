@@ -1,5 +1,6 @@
 #include "Core/TMGameMode.h"
 #include "Characters/TMAmbientNpc.h"
+#include "Camera/CameraActor.h"
 #include "EngineUtils.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformMisc.h"
@@ -158,6 +159,9 @@ namespace
 		{ FVector(0, 0, 92),         0.f, -3.f, TEXT("47_city_person_walking"), 2.0f },
 		{ FVector(0, 0, 92),         0.f, 6.f,  TEXT("48_city_landmark_Kalasalingam_University"), 2.0f },
 		{ FVector(0, 0, 92),         0.f, 8.f,  TEXT("49_city_landmark_Thiruvalluvar"), 2.0f },
+		// Getting in: AJAY walks up to the car on the real road, gets in; a side camera shows him mid-slide and then seated
+		{ FVector(1010, -1290, 92),  90.f, -3.f, TEXT("50_car_boarding_side"), 0.5f },
+		{ FVector(0, 0, 92),          0.f, 0.f,  TEXT("51_car_seated_side"), 1.3f },
 	};
 
 	// ---- poses that depend on where the real-map places are ----
@@ -272,6 +276,12 @@ namespace
 
 void ATMGameMode::TourStep()
 {
+	// The "seated" stop only takes another picture of the previous stop (the player is still in the car, a side camera is still on it).
+	if (TourIndex < UE_ARRAY_COUNT(GTourStops) && FCString::Strstr(GTourStops[TourIndex].Name, TEXT("seated_side")))
+	{
+		GetWorldTimerManager().SetTimer(TourTimer, this, &ATMGameMode::TourShoot, GTourStops[TourIndex].Delay, false);
+		return;
+	}
 	// If the previous stop left the player driving, get out first so the tour can place the character.
 	if (ATMVehicle* Driving = Cast<ATMVehicle>(UGameplayStatics::GetPlayerPawn(this, 0)))
 	{
@@ -362,6 +372,24 @@ void ATMGameMode::TourStep()
 			{
 				UE_LOG(LogTemp, Display, TEXT("TM CARWHEEL %s meshBoxExtent=%s relRot=%s"), *W->GetName(), W->GetStaticMesh() ? *W->GetStaticMesh()->GetBounds().BoxExtent.ToCompactString() : TEXT("none"), *W->GetRelativeRotation().ToCompactString());
 			}
+		}
+	}
+	if (FCString::Strstr(Stop.Name, TEXT("boarding_side")))
+	{
+		for (TActorIterator<ATMVehicle> CarIt(GetWorld()); CarIt; ++CarIt)
+		{
+			const FVector CarLoc(1010.f, -1050.f, 40.f);
+			CarIt->SetActorTransform(FTransform(FRotator(0.f, 0.f, 0.f), CarLoc), false, nullptr, ETeleportType::TeleportPhysics);
+			CarIt->GetMesh()->WakeAllRigidBodies();
+			const bool bIn = Player->TryInteract();
+			UE_LOG(LogTemp, Display, TEXT("TM TOUR boarding stop: entered car = %d"), bIn ? 1 : 0);
+			CarIt->DoHandbrake(true);   // hold the car still so the side camera keeps it in frame
+			const FVector CamLoc = CarLoc + FVector(0.f, -650.f, 110.f);
+			if (ACameraActor* Cam = GetWorld()->SpawnActor<ACameraActor>(CamLoc, (CarLoc + FVector(0, 0, 60) - CamLoc).Rotation()))
+			{
+				PC->SetViewTarget(Cam);
+			}
+			break;
 		}
 	}
 	if (FCString::Strstr(Stop.Name, TEXT("tea_menu")))
@@ -699,7 +727,7 @@ void ATMGameMode::VehiclePhase1()
 
 	VehicleCheck(Player->TryInteract(), "Interact gets into the car");
 	VehicleCheck(PC->GetPawn() == TestCar && TestCar->IsOccupied(), "controller now possesses the car");
-	VehicleCheck(Player->IsHidden(), "driver is hidden while inside");
+	VehicleCheck(!Player->IsHidden() && TestCar->IsBoarding() && TestCar->GetDriver() == Player && Player->GetAttachParentActor() == TestCar && Player->IsOffstage(), "the driver is still visible, sliding into the seat (attached to the car, off stage)");
 	if (Hud)
 	{
 		Hud->Refresh();
@@ -778,6 +806,13 @@ void ATMGameMode::VehiclePhase2()
 	UE_LOG(LogTemp, Display, TEXT("TM VEHICLE measured: after 1s full throttle speed=%.1f km/h travelled=%.0f cm (x=%.0f)"), TestCar->GetSpeedKmh(), Dist, TestCar->GetActorLocation().X);
 	VehicleCheck(TestCar->GetSpeedKmh() > 10.f, "full throttle gains speed");
 	VehicleCheck(Dist > 100.f, "car actually travels forward");
+	{
+		// the get-in slide has finished: the driver sits at the driver's seat, in the car's own frame, facing forward
+		ATMCharacter* Drv = TestCar->GetDriver();
+		const FVector Rel = Drv ? Drv->GetRootComponent()->GetRelativeLocation() : FVector(9999.f);
+		UE_LOG(LogTemp, Display, TEXT("TM VEHICLE measured: driver seat offset %s (wanted %s), boarding=%d, seated at rest=%d"), *Rel.ToCompactString(), *TestCar->DriverSeat.ToCompactString(), TestCar->IsBoarding() ? 1 : 0, TestCar->IsSeatedAtRest(Drv) ? 1 : 0);
+		VehicleCheck(Drv && !TestCar->IsBoarding() && TestCar->IsSeatedAtRest(Drv) && FVector::Dist(Rel, TestCar->DriverSeat) < 3.f && Drv->IsHidden(), "the driver finished sliding into the driver's seat while the car moved off, and is then not drawn (opaque windows, no seated pose)");
+	}
 	TestYaw = TestCar->GetActorRotation().Yaw;
 	TestCar->DoThrottle(0.5f);      // keep some speed while steering so the turn is measured at speed
 	TestCar->DoSteering(1.f);
@@ -894,7 +929,7 @@ void ATMGameMode::RunHangoutSelfTest()
 	HangoutCheck(Menu->ChooseDestination(TEXT("TeaShop")), "choosing Tea Shop starts the hangout");
 	HangoutCheck(Hang->IsHangoutActive() && Hang->GetActiveDestinationId() == TEXT("TeaShop"), "hangout is active for Tea Shop");
 	HangoutCheck(PC->GetPawn() == HangoutCar && HangoutCar->IsOccupied(), "AJAY is now driving the car");
-	HangoutCheck(HangoutCar->GetPassenger() == HangoutAsvi && HangoutAsvi->IsHidden(), "ASVI is in the passenger seat (hidden: no seated pose yet)");
+	HangoutCheck(HangoutCar->GetPassenger() == HangoutAsvi && HangoutAsvi->IsOffstage(), "ASVI is in the passenger seat (attached to the car, off stage)");
 	HangoutCheck(!Menu->IsInViewport() && !PC->bShowMouseCursor, "menu closed and controls back to gameplay");
 	HangoutCheck(State->CurrentSave->CurrentObjective.ToString().Contains(TEXT("Tea Shop")), "objective says to drive ASVI to the Tea Shop");
 	if (UTMHudWidget* Hud = PC->GetHudWidget())

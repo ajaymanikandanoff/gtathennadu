@@ -173,10 +173,16 @@ ATMVehicle* ATMCharacter::FindVehicle() const
 	return Best;
 }
 
+bool ATMCharacter::IsOffstage() const
+{
+	const AActor* Parent = GetAttachParentActor();
+	return IsHidden() || (Parent && Parent->IsA<ATMVehicle>());
+}
+
 bool ATMCharacter::IsHangoutPartner() const
 {
 	// A non-player ASVI can be asked to hang out.
-	return CharacterId == ETMCharacterId::Asvi && !IsPlayerControlled() && !IsHidden();
+	return CharacterId == ETMCharacterId::Asvi && !IsPlayerControlled() && !IsOffstage();
 }
 
 ATMCharacter* ATMCharacter::FindCompanion() const

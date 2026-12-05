@@ -77,3 +77,6 @@ Honest status: **an early vertical slice exists and runs (greybox safehouse, pla
 
 ## Risks
 16 GB RAM / 6 GB VRAM; photo-accurate faces need manual work; Tamil voice acting needs real recordings (placeholder TTS/temp lines until then); Tenkasi/KARE need reference research; very large scope — expect the slice to take many sessions.
+
+### Car boarding (2026-12-05)
+Getting into the car is now visible: the character stays drawn, attaches to the car and slides into the driver's (left) or passenger's (right) seat over 0.75 s, ducking over the sill (ATMVehicle::Tick, DriverSeat/PassengerSeat/BoardingSeconds). Once settled the occupant is hidden, because this car's windows are opaque and the mannequins have no seated pose (a standing figure sticks out of the low roof; tried at three heights). ASVI does the same into the passenger seat at the start of a hangout. Getting out is still an instant step to a free spot beside the car (passenger prefers the right side). New ATMCharacter::IsOffstage (hidden or in a car) replaces IsHidden for talk/hangout checks. NOT done: a door that opens (the body is one mesh), a walk-to-door route when starting far from the car, a real seated pose, an exit animation.

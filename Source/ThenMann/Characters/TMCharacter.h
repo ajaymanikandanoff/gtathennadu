@@ -47,7 +47,9 @@ public:
 	/** Set for story NPCs you can talk to (Rahmath, Sheru, Mama...). Dialogue comes from Content/Dialogue/chapter1.json. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Character") FName NpcId;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Character") FText NpcName;
-	UFUNCTION(BlueprintPure, Category = "Interaction") bool IsTalkNpc() const { return !NpcId.IsNone() && !IsPlayerControlled() && !IsHidden(); }
+	/** True while hidden or sitting in a car (seated people are visible but cannot be talked to or asked to hang out). */
+	UFUNCTION(BlueprintPure, Category = "Interaction") bool IsOffstage() const;
+	UFUNCTION(BlueprintPure, Category = "Interaction") bool IsTalkNpc() const { return !NpcId.IsNone() && !IsPlayerControlled() && !IsOffstage(); }
 	/** Nearest story NPC within talking distance, or null. */
 	UFUNCTION(BlueprintCallable, Category = "Interaction") ATMCharacter* FindTalker() const;
 

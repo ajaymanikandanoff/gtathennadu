@@ -274,7 +274,7 @@ bool UTMMissionSubsystem::ResolveTarget(FName TargetId, FVector& OutLocation) co
 	for (TActorIterator<ATMCharacter> It(W); It; ++It)
 	{
 		if (It->IsPlayerControlled()) { continue; }
-		if (It->NpcId == TargetId || (TargetId == TEXT("Asvi") && It->CharacterId == ETMCharacterId::Asvi && !It->IsHidden()))
+		if (It->NpcId == TargetId || (TargetId == TEXT("Asvi") && It->CharacterId == ETMCharacterId::Asvi && !It->IsOffstage()))
 		{
 			OutLocation = It->GetActorLocation(); return true;
 		}

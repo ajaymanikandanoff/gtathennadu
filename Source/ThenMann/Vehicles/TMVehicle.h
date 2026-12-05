@@ -28,6 +28,17 @@ public:
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 	virtual void UnPossessed() override;
+	virtual void Tick(float DeltaSeconds) override;
+
+	/** Seat positions in the car's own frame (cm). Driver on the left, passenger on the right; the occupant slides in over the sill and is then hidden (opaque windows, no seated pose). */
+	UPROPERTY(EditAnywhere, Category = "Seats") FVector DriverSeat = FVector(-10.f, -42.f, 14.f);
+	UPROPERTY(EditAnywhere, Category = "Seats") FVector PassengerSeat = FVector(-10.f, 42.f, 14.f);
+	/** Seconds the get-in slide takes. */
+	UPROPERTY(EditAnywhere, Category = "Seats") float BoardingSeconds = 0.75f;
+	/** True while someone is still sliding into a seat (for tests and the tour). */
+	UFUNCTION(BlueprintPure, Category = "Vehicle") bool IsBoarding() const { return Boarders.Num() > 0; }
+	/** True when the occupant is at rest in their seat (visible, attached). */
+	UFUNCTION(BlueprintPure, Category = "Vehicle") bool IsSeatedAtRest(const ATMCharacter* Who) const;
 
 	UFUNCTION(BlueprintPure, Category = "Vehicle") FText GetPrompt() const;
 	UFUNCTION(BlueprintPure, Category = "Vehicle") bool IsOccupied() const { return Driver != nullptr; }
@@ -66,7 +77,7 @@ protected:
 	void OnResetPressed();
 
 	bool FindExitSpot(FVector& OutSpot) const;
-	bool FindExitSpotFor(const ATMCharacter* Who, float StandZ, FVector& OutSpot) const;
+	bool FindExitSpotFor(const ATMCharacter* Who, float StandZ, FVector& OutSpot, bool bPreferRight = false) const;
 	void FlipCheck();
 	void WakeUp();
 
@@ -86,6 +97,12 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, Category = "Camera") TObjectPtr<USpringArmComponent> ChaseArm;
 	UPROPERTY(VisibleAnywhere, Category = "Camera") TObjectPtr<UCameraComponent> ChaseCamera;
+
+	/** One person sliding from where they stood into a seat (car-relative positions). */
+	struct FBoarder { TWeakObjectPtr<ATMCharacter> Who; FVector From; FQuat FromRot; FVector To; float Elapsed = 0.f; };
+	TArray<FBoarder> Boarders;
+	void BeginBoarding(ATMCharacter* Who, const FVector& SeatRel);
+	void LeaveSeat(ATMCharacter* Who);
 
 	UPROPERTY(Transient) TObjectPtr<ATMCharacter> Driver;
 	float DriverEntryZ = 0.f;

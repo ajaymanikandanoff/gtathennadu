@@ -216,9 +216,8 @@ bool ATMVehicle::EnterVehicle(ATMCharacter* NewDriver)
 	NewDriver->LockedInteractable = nullptr;
 	NewDriver->GetCharacterMovement()->StopMovementImmediately();
 	NewDriver->GetCharacterMovement()->DisableMovement();
-	NewDriver->SetActorHiddenInGame(true);
 	NewDriver->SetActorEnableCollision(false);
-	NewDriver->AttachToActor(this, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+	BeginBoarding(NewDriver, DriverSeat);   // stays visible: slides into the driver's seat
 
 	Movement()->SetHandbrakeInput(false);
 	C->Possess(this);
@@ -230,12 +229,62 @@ bool ATMVehicle::FindExitSpot(FVector& OutSpot) const
 	return FindExitSpotFor(Driver, DriverEntryZ, OutSpot);
 }
 
-bool ATMVehicle::FindExitSpotFor(const ATMCharacter* Who, float StandZ, FVector& OutSpot) const
+void ATMVehicle::BeginBoarding(ATMCharacter* Who, const FVector& SeatRel)
+{
+	Who->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+	USceneComponent* Root = Who->GetRootComponent();
+	FBoarder B;
+	B.Who = Who;
+	B.From = Root->GetRelativeLocation();
+	B.FromRot = Root->GetRelativeRotation().Quaternion();
+	B.To = SeatRel;
+	Boarders.Add(B);
+}
+
+void ATMVehicle::LeaveSeat(ATMCharacter* Who)
+{
+	Boarders.RemoveAll([Who](const FBoarder& B) { return B.Who.Get() == Who; });
+	if (Who) { Who->SetActorHiddenInGame(false); }
+}
+
+bool ATMVehicle::IsSeatedAtRest(const ATMCharacter* Who) const
+{
+	if (!Who || Who->GetAttachParentActor() != this) { return false; }
+	for (const FBoarder& B : Boarders) { if (B.Who.Get() == Who) { return false; } }
+	return true;
+}
+
+void ATMVehicle::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	for (int32 i = Boarders.Num() - 1; i >= 0; --i)
+	{
+		FBoarder& B = Boarders[i];
+		ATMCharacter* Who = B.Who.Get();
+		if (!Who || Who->GetAttachParentActor() != this) { Boarders.RemoveAt(i); continue; }
+		B.Elapsed += DeltaSeconds;
+		const float T = FMath::Clamp(B.Elapsed / FMath::Max(0.05f, BoardingSeconds), 0.f, 1.f);
+		const float A = FMath::SmoothStep(0.f, 1.f, T);
+		FVector Loc = FMath::Lerp(B.From, B.To, A);
+		Loc.Z += FMath::Sin(PI * A) * 25.f;   // ducks in over the sill
+		Who->GetRootComponent()->SetRelativeLocationAndRotation(Loc, FQuat::Slerp(B.FromRot, FQuat::Identity, A));
+		if (T >= 1.f)
+		{
+			// Settled in. This car's windows are opaque and the mannequins have no seated pose, so once inside they are not drawn
+			// (a standing figure would stick out of the low roof).
+			Who->SetActorHiddenInGame(true);
+			Boarders.RemoveAt(i);
+		}
+	}
+}
+
+bool ATMVehicle::FindExitSpotFor(const ATMCharacter* Who, float StandZ, FVector& OutSpot, bool bPreferRight) const
 {
 	const FVector Loc = GetActorLocation();
 	const FVector Right = GetActorRightVector();
 	const FVector Fwd = GetActorForwardVector();
-	const FVector Candidates[] = { Loc - Right * 260.f, Loc + Right * 260.f, Loc - Fwd * 330.f, Loc + Fwd * 330.f };
+	const float S = bPreferRight ? 1.f : -1.f;
+	const FVector Candidates[] = { Loc + Right * 260.f * S, Loc - Right * 260.f * S, Loc - Fwd * 330.f, Loc + Fwd * 330.f };
 
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(TMExitSpot), false, this);
 	if (Driver) { Params.AddIgnoredActor(Driver); }
@@ -272,6 +321,7 @@ bool ATMVehicle::ExitVehicle()
 
 	FVector Spot;
 	FindExitSpot(Spot);
+	LeaveSeat(D);
 	D->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 	D->SetActorLocationAndRotation(Spot, FRotator(0.f, GetActorRotation().Yaw, 0.f), false, nullptr, ETeleportType::ResetPhysics);
 	D->SetActorHiddenInGame(false);
@@ -289,9 +339,8 @@ bool ATMVehicle::SeatPassenger(ATMCharacter* NewPassenger)
 	PassengerEntryZ = NewPassenger->GetActorLocation().Z;
 	NewPassenger->GetCharacterMovement()->StopMovementImmediately();
 	NewPassenger->GetCharacterMovement()->DisableMovement();
-	NewPassenger->SetActorHiddenInGame(true);        // no seated pose or passenger mesh yet
 	NewPassenger->SetActorEnableCollision(false);
-	NewPassenger->AttachToActor(this, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+	BeginBoarding(NewPassenger, PassengerSeat);      // stays visible: slides into the passenger seat
 	return true;
 }
 
@@ -300,8 +349,9 @@ bool ATMVehicle::UnseatPassenger()
 	if (!Passenger) { return false; }
 	ATMCharacter* P = Passenger;
 	FVector Spot;
-	FindExitSpotFor(P, PassengerEntryZ, Spot);
+	FindExitSpotFor(P, PassengerEntryZ, Spot, /*bPreferRight*/ true);
 	Passenger = nullptr;
+	LeaveSeat(P);
 	P->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 	P->SetActorLocationAndRotation(Spot, FRotator(0.f, GetActorRotation().Yaw + 90.f, 0.f), false, nullptr, ETeleportType::ResetPhysics);
 	P->SetActorHiddenInGame(false);
