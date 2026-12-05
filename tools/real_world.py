@@ -229,12 +229,54 @@ try:
 except Exception as e:
     unreal.log_warning('STAKE_MATERIAL_SKIPPED: %s' % e)
 
+# ---------------------------------------------------------------- Chapter 2 places (Namma Ooru): cricket ground, pump house, notice board, festival gate
+# Positions come from the real map: the cricket ground is a real farm outline 520 m west of the tea stall with no buildings in
+# its map square; the pump house stands on open land beside the real river 580 m north of the tea stall. All stand-ins are simple boxes.
+CRICKET = (-102623.0, -19503.0)
+rbox('Cricket_Pitch', CRICKET[0], CRICKET[1], 0, -1100, 1100, -150, 150, 0, 4, 'dirt')
+for sx_ in (-1100, 1100):
+    for k_ in (-30, 0, 30):
+        rbox('Cricket_Stump_%d_%d' % (sx_, k_), CRICKET[0], CRICKET[1], 0, sx_ - 4, sx_ + 4, k_ - 3, k_ + 3, 0, 70, 'wood')
+npc('NPC_Karthik', 'Karthik', 'Captain Karthik', 'ajay', CRICKET[0] - 700, CRICKET[1] - 450, 0)
+
+PUMP = (-39500.0, -80000.0)
+rbox('PumpHouse_Walls', PUMP[0], PUMP[1], 0, -300, 300, -250, 250, 0, 300, 'shop4')
+rbox('PumpHouse_Roof', PUMP[0], PUMP[1], 0, -340, 340, -290, 290, 300, 330, 'teared')
+rbox('PumpHouse_Pipe', PUMP[0], PUMP[1], 0, 300, 1200, -20, 20, 120, 160, 'pole')
+rbox('PumpHouse_Valve', PUMP[0], PUMP[1], 0, 1100, 1180, -60, 60, 100, 200, 'stakered')
+npc('NPC_Selvam', 'Selvam', 'Clerk Selvam', 'ajay', PUMP[0] + 500, PUMP[1] + 550, 180)
+
+nbx, nby = A['oldBusStand']
+nyaw = road_tangent_yaw(nbx, nby)
+nb_x, nb_y = wp(nbx, nby, nyaw, 0, 450)
+board = eas.spawn_actor_from_class(unreal.TMSurveyStake, unreal.Vector(nb_x, nb_y, 120))
+board.set_actor_label('ForgedNoticeBoard')
+board.set_actor_scale3d(unreal.Vector(1.6, 0.08, 1.3))   # wide along the road, facing it
+board.set_actor_rotation(unreal.Rotator(0, 0, nyaw), False)
+board.set_editor_property('tags', [unreal.Name('ForgedNotice')])
+board.set_editor_property('scene_id', unreal.Name('NoticeExamine'))
+board.set_editor_property('photo_flag', unreal.Name('Photo_Notice'))
+board.set_editor_property('prompt_text', unreal.Text('Read the notice'))
+try:
+    bm = mat('templelight')
+    if bm:
+        board.get_editor_property('mesh').set_material(0, bm)
+except Exception as e:
+    unreal.log_warning('NOTICE_MATERIAL_SKIPPED: %s' % e)
+rbox('NoticeBoard_PostL', nb_x, nb_y, nyaw, -90, -80, -4, 4, 0, 60, 'pole')
+rbox('NoticeBoard_PostR', nb_x, nb_y, nyaw, 80, 90, -4, 4, 0, 60, 'pole')
+
+gate_x, gate_y = em[0] + ox * 1000, em[1] + oy * 1000
+npc('NPC_Murugesan', 'Murugesan', 'Murugesan', 'ajay', em[0] + ox * 1800 - oy * 500, em[1] + oy * 1800 + ox * 500, gyaw + 180)
+
 # ---------------------------------------------------------------- destination and mission pads
 # Ids starting "M_" are mission-only pads shown only while a mission step uses them.
 for dest_id, x, y, radius in (('TeaShop', A['teaRoad'][0], A['teaRoad'][1], 500.0),
                               ('Courtallam', A['courtallamRoad'][0], A['courtallamRoad'][1], 600.0),
                               ('MamaField', A['fieldMarker'][0], A['fieldMarker'][1], 600.0),
-                              ('M_AsviMeet', 600, 330, 450.0), ('M_GarageParking', -250, 300, 320.0)):
+                              ('M_AsviMeet', 600, 330, 450.0), ('M_GarageParking', -250, 300, 320.0),
+                              ('M_OldBusStand', nbx, nby, 600.0), ('M_TempleGate', gate_x, gate_y, 700.0),
+                              ('M_CricketGround', CRICKET[0] - 1500, CRICKET[1], 800.0), ('M_PumpHouse', PUMP[0] + 800, PUMP[1], 700.0)):
     marker = eas.spawn_actor_from_class(unreal.TMDestinationMarker, unreal.Vector(x, y, 1))
     marker.set_actor_label('Destination_' + dest_id)
     marker.set_editor_property('destination_id', dest_id)

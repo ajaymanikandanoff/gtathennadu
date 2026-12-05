@@ -651,7 +651,7 @@ FString UTMPhoneWidget::TakePhoto()
 	{
 		for (TActorIterator<ATMSurveyStake> It(GetWorld()); It; ++It)
 		{
-			if (FVector::Dist(It->GetActorLocation(), Pawn->GetActorLocation()) <= It->PhotoRange) { State->SetStoryFlag(TEXT("Photo_Stake")); break; }
+			if (FVector::Dist(It->GetActorLocation(), Pawn->GetActorLocation()) <= It->PhotoRange) { State->SetStoryFlag(It->PhotoFlag); break; }
 		}
 	}
 	if (CameraStatusBlock) { CameraStatusBlock->SetText(FText::FromString(FString::Printf(TEXT("Photo saved (%d total)."), State->CurrentSave->PhotoFiles.Num()))); }

@@ -213,7 +213,7 @@ void ATMTeaCounter::OnInteract(ATMCharacter* Who)
 
 FText ATMSurveyStake::GetPrompt() const
 {
-	return NSLOCTEXT("TMInteraction", "ExamineStake", "Examine survey stake");
+	return PromptText.IsEmpty() ? NSLOCTEXT("TMInteraction", "ExamineStake", "Examine survey stake") : PromptText;
 }
 
 void ATMSurveyStake::OnInteract(ATMCharacter* Who)

@@ -3,6 +3,8 @@
 
 #include "Characters/TMCharacter.h"
 #include "Core/TMPlayerController.h"
+#include "GameFramework/PlayerController.h"
+#include "Blueprint/UserWidget.h"
 #include "Dom/JsonObject.h"
 #include "EngineUtils.h"
 #include "Engine/GameInstance.h"
@@ -16,6 +18,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "TimerManager.h"
+#include "UI/TMChoiceWidget.h"
 #include "UI/TMHudWidget.h"
 #include "Vehicles/TMVehicle.h"
 
@@ -70,7 +73,9 @@ void UTMMissionSubsystem::LoadData()
 {
 	Missions.Reset(); Scenes.Reset(); Npcs.Reset(); bLoaded = false;
 
-	if (TSharedPtr<FJsonObject> Root = LoadJsonFile(TEXT("Missions/chapter1.json")))
+	for (const TCHAR* Chapter : { TEXT("chapter1"), TEXT("chapter2") })
+	{
+	if (TSharedPtr<FJsonObject> Root = LoadJsonFile(FString::Printf(TEXT("Missions/%s.json"), Chapter)))
 	{
 		const TArray<TSharedPtr<FJsonValue>>* Arr = nullptr;
 		if (Root->TryGetArrayField(TEXT("missions"), Arr))
@@ -110,6 +115,33 @@ void UTMMissionSubsystem::LoadData()
 						S.SetFlag = FName(*Str(SO, TEXT("setFlag")));
 						S.Notice = Str(SO, TEXT("notice"));
 						S.Cutscene = FName(*Str(SO, TEXT("cutscene")));
+						const TSharedPtr<FJsonObject>* ChoiceObj = nullptr;
+						if (SO->TryGetObjectField(TEXT("choice"), ChoiceObj))
+						{
+							S.bHasChoice = true;
+							S.Choice.Prompt = FText::FromString(Str(*ChoiceObj, TEXT("prompt")));
+							S.Choice.PromptTamil = FText::FromString(Str(*ChoiceObj, TEXT("promptTamil")));
+							const TArray<TSharedPtr<FJsonValue>>* Opts = nullptr;
+							if ((*ChoiceObj)->TryGetArrayField(TEXT("options"), Opts))
+							{
+								for (const TSharedPtr<FJsonValue>& OV : *Opts)
+								{
+									const TSharedPtr<FJsonObject> OO = OV->AsObject();
+									if (!OO.IsValid()) { continue; }
+									FTMChoiceOption Opt;
+									Opt.Label = FText::FromString(Str(OO, TEXT("label")));
+									Opt.Tamil = FText::FromString(Str(OO, TEXT("tamil")));
+									Opt.SetFlag = FName(*Str(OO, TEXT("setFlag")));
+									Opt.SceneId = FName(*Str(OO, TEXT("scene")));
+									const TSharedPtr<FJsonObject>* Sc = nullptr;
+									if (OO->TryGetObjectField(TEXT("scores"), Sc))
+									{
+										for (const auto& KV : (*Sc)->Values) { Opt.Scores.Add(FName(*KV.Key), (int32)KV.Value->AsNumber()); }
+									}
+									S.Choice.Options.Add(Opt);
+								}
+							}
+						}
 						M.Steps.Add(S);
 					}
 				}
@@ -118,7 +150,7 @@ void UTMMissionSubsystem::LoadData()
 		}
 	}
 
-	if (TSharedPtr<FJsonObject> Root = LoadJsonFile(TEXT("Dialogue/chapter1.json")))
+	if (TSharedPtr<FJsonObject> Root = LoadJsonFile(FString::Printf(TEXT("Dialogue/%s.json"), Chapter)))
 	{
 		const TSharedPtr<FJsonObject>* SceneObj = nullptr;
 		if (Root->TryGetObjectField(TEXT("scenes"), SceneObj))
@@ -170,9 +202,15 @@ void UTMMissionSubsystem::LoadData()
 						N.Talks.Add(T);
 					}
 				}
-				Npcs.Add(FName(*Pair.Key), N);
+				if (FTMNpcDef* Old = Npcs.Find(FName(*Pair.Key)))
+				{
+					N.Talks.Append(Old->Talks);   // a later chapter's conversations come first; the earlier idle lines stay as the fallback
+					*Old = N;
+				}
+				else { Npcs.Add(FName(*Pair.Key), N); }
 			}
 		}
+	}
 	}
 
 	bLoaded = Missions.Num() > 0 && Scenes.Num() > 0;
@@ -331,7 +369,68 @@ void UTMMissionSubsystem::Evaluate()
 	bool bDone = false;
 	if (!S.Flag.IsNone()) { bDone = State->HasStoryFlag(S.Flag); }
 	else if (!S.ReachMarker.IsNone()) { bDone = ReachedMarker(S); }
+	if (S.bHasChoice && !bDone) { OpenChoiceIfDue(); }
+	if (bDone && S.bHasChoice && bScenePlaying) { return; }   // let the answer's scene finish before the mission moves on
 	if (bDone) { FinishStep(*M, S, Index); }
+}
+
+const FTMChoice* UTMMissionSubsystem::PendingChoiceDef() const
+{
+	const FTMMissionDef* M = ActiveDef();
+	if (!M) { return nullptr; }
+	const int32 I = GetStepIndex(M->Id);
+	return (M->Steps.IsValidIndex(I) && M->Steps[I].bHasChoice) ? &M->Steps[I].Choice : nullptr;
+}
+
+void UTMMissionSubsystem::OpenChoiceIfDue()
+{
+	if (ChoiceWidget && ChoiceWidget->IsInViewport()) { return; }
+	if (bScenePlaying) { return; }   // the conversation before the decision finishes first
+	const FTMChoice* C = PendingChoiceDef();
+	ATMPlayerController* PC = Cast<ATMPlayerController>(UGameplayStatics::GetPlayerController(GetWorld(), 0));
+	if (!C || !PC || C->Options.IsEmpty()) { return; }
+	if (UTMCutsceneSubsystem* Cs = GetWorld()->GetSubsystem<UTMCutsceneSubsystem>()) { if (Cs->IsPlaying()) { return; } }
+	ChoiceWidget = CreateWidget<UTMChoiceWidget>(PC, UTMChoiceWidget::StaticClass());
+	if (!ChoiceWidget) { return; }
+	ChoiceWidget->ShowChoice(*C);
+	ChoiceWidget->AddToViewport(30);
+	PC->EnterUIMode();
+	FInputModeGameAndUI Mode;
+	Mode.SetWidgetToFocus(ChoiceWidget->TakeWidget());
+	Mode.SetHideCursorDuringCapture(false);
+	PC->SetInputMode(Mode);
+	UE_LOG(LogTemp, Display, TEXT("TM: choice shown: %s (%d options)"), *C->Prompt.ToString(), C->Options.Num());
+}
+
+void UTMMissionSubsystem::CloseChoice()
+{
+	if (ChoiceWidget)
+	{
+		ChoiceWidget->RemoveFromParent();
+		ChoiceWidget = nullptr;
+		if (ATMPlayerController* PC = Cast<ATMPlayerController>(UGameplayStatics::GetPlayerController(GetWorld(), 0))) { PC->ExitUIMode(); }
+	}
+}
+
+bool UTMMissionSubsystem::IsChoicePending() const { return ChoiceWidget && ChoiceWidget->IsInViewport(); }
+int32 UTMMissionSubsystem::GetChoiceOptionCount() const { const FTMChoice* C = PendingChoiceDef(); return C ? C->Options.Num() : 0; }
+FText UTMMissionSubsystem::GetChoicePrompt() const { const FTMChoice* C = PendingChoiceDef(); return C ? C->Prompt : FText::GetEmpty(); }
+
+bool UTMMissionSubsystem::MakeChoice(int32 Index)
+{
+	const FTMMissionDef* M = ActiveDef();
+	const FTMChoice* C = PendingChoiceDef();
+	UTMGameStateSubsystem* State = MissionStateOf(GetWorld());
+	if (!M || !C || !State || !C->Options.IsValidIndex(Index)) { return false; }
+	const FTMMissionStep& S = M->Steps[GetStepIndex(M->Id)];
+	const FTMChoiceOption& Opt = C->Options[Index];
+	CloseChoice();
+	for (const TPair<FName, int32>& KV : Opt.Scores) { State->AddStoryScore(KV.Key, KV.Value); }
+	if (!Opt.SetFlag.IsNone()) { State->SetStoryFlag(Opt.SetFlag); }
+	if (!S.Flag.IsNone()) { State->SetStoryFlag(S.Flag); }   // "the decision is made"
+	UE_LOG(LogTemp, Display, TEXT("TM: choice made in %s: option %d (%s)"), *M->Id.ToString(), Index + 1, *Opt.Label.ToString());
+	if (!Opt.SceneId.IsNone()) { PlayScene(Opt.SceneId); }
+	return true;
 }
 
 void UTMMissionSubsystem::FinishStep(const FTMMissionDef& M, const FTMMissionStep& S, int32 Index)
@@ -357,16 +456,21 @@ void UTMMissionSubsystem::CompleteMission(const FTMMissionDef& M)
 	if (!M.CompleteFlag.IsNone()) { State->SetStoryFlag(M.CompleteFlag); }
 	UpdateMissionMarkers(NAME_None);
 	FString Notice = FString::Printf(TEXT("Mission complete: %s  (+Rs. %d)"), *M.Title.ToString(), M.Reward);
-	if (M.SaveSlot >= 0 && State->SaveToSlot(M.SaveSlot)) { Notice += TEXT("  Game saved."); }
-	ShowNotice(Notice, 5.f);
 	UE_LOG(LogTemp, Display, TEXT("TM: mission complete: %s (%s)"), *M.Id.ToString(), *M.Title.ToString());
 	BegunKey.Reset();
-	if (!M.Next.IsNone() && FindMission(M.Next)) { StartMission(M.Next); }
+	if (!M.Next.IsNone() && FindMission(M.Next))
+	{
+		StartMission(M.Next);
+		if (const FTMMissionDef* N = FindMission(M.Next)) { Notice += FString::Printf(TEXT("  Next: %s"), *N->Title.ToString()); }
+	}
 	else
 	{
 		State->SetObjective(FText::FromString(M.EndObjective.IsEmpty() ? TEXT("No more missions yet.") : M.EndObjective));
 		State->ClearWaypoint();
 	}
+	// Saved after the next mission has started, so loading the slot continues where the player was.
+	if (M.SaveSlot >= 0 && State->SaveToSlot(M.SaveSlot)) { Notice += TEXT("  Game saved."); }
+	ShowNotice(Notice, 5.f);
 }
 
 bool UTMMissionSubsystem::TalkTo(FName NpcId)

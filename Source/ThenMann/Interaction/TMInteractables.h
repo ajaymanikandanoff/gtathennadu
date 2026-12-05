@@ -150,6 +150,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mission") FName SceneId = TEXT("StakeExamine");
 	/** How close (cm) the camera must be for a photo to count as a photo of the stake. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mission") float PhotoRange = 1500.f;
+	/** Story flag set when it is photographed (default: the Chapter 1 stake). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mission") FName PhotoFlag = TEXT("Photo_Stake");
+	/** Prompt shown near it; empty = "Examine survey stake". The Chapter 2 forged notice board reuses this class. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mission") FText PromptText;
 
 protected:
 	virtual void OnInteract(ATMCharacter* Who) override;

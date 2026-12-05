@@ -20,6 +20,24 @@ struct FTMScene
 	FString Notice;
 };
 
+/** One answer in a story choice. Sets a flag, changes story scores (Community, Law, Profit, Truth, Loyalty) and may play a scene. */
+struct FTMChoiceOption
+{
+	FText Label;
+	FText Tamil;
+	FName SetFlag;
+	TMap<FName, int32> Scores;
+	FName SceneId;
+};
+
+/** A decision the player makes (shown as buttons, keys 1-4). Chapter 2 onwards. */
+struct FTMChoice
+{
+	FText Prompt;
+	FText PromptTamil;
+	TArray<FTMChoiceOption> Options;
+};
+
 /** One objective. It completes when its story flag is set or when the player reaches its marker. */
 struct FTMMissionStep
 {
@@ -34,6 +52,8 @@ struct FTMMissionStep
 	FName SetFlag;            // flag set when the step completes
 	FString Notice;           // short hint shown when the step begins
 	FName Cutscene;           // video (C01..C05) played when the step completes
+	bool bHasChoice = false;  // the step shows a decision when it begins; "flag" is set by whichever answer is picked
+	FTMChoice Choice;
 };
 
 struct FTMMissionDef
@@ -65,8 +85,8 @@ struct FTMNpcDef
 };
 
 /**
- * Chapter 1 missions. Data lives in Content/Missions/chapter1.json (missions and steps) and
- * Content/Dialogue/chapter1.json (scenes and NPC conversations). Progress is saved in the game state
+ * Story missions. Data lives in Content/Missions/chapterN.json (missions and steps) and
+ * Content/Dialogue/chapterN.json (scenes and NPC conversations); chapters 1 and 2 are loaded. Progress is saved in the game state
  * (mission states, story flags, and a "Step_<id>" score for the current step).
  * The subsystem checks the active mission every 0.25 s, sets the HUD objective and waypoint, plays scenes and rewards.
  */
@@ -102,6 +122,13 @@ public:
 	/** Finishes the current scene at once (sets its flag). Used by tests and to skip dialogue. */
 	UFUNCTION(BlueprintCallable, Category = "Missions") void SkipScene();
 
+	/** True while the decision of the current step is on screen, waiting for an answer. */
+	UFUNCTION(BlueprintPure, Category = "Missions") bool IsChoicePending() const;
+	UFUNCTION(BlueprintPure, Category = "Missions") int32 GetChoiceOptionCount() const;
+	UFUNCTION(BlueprintPure, Category = "Missions") FText GetChoicePrompt() const;
+	/** Picks an answer (0-based) of the pending choice: sets its flag and scores, plays its scene, completes the step. */
+	UFUNCTION(BlueprintCallable, Category = "Missions") bool MakeChoice(int32 Index);
+
 	/** One evaluation pass (also runs on a 0.25 s timer). */
 	UFUNCTION(BlueprintCallable, Category = "Missions") void Evaluate();
 
@@ -125,6 +152,11 @@ private:
 	TMap<FName, FTMScene> Scenes;
 	TMap<FName, FTMNpcDef> Npcs;
 	bool bLoaded = false;
+
+	const FTMChoice* PendingChoiceDef() const;
+	void OpenChoiceIfDue();
+	void CloseChoice();
+	UPROPERTY() TObjectPtr<class UTMChoiceWidget> ChoiceWidget;
 
 	FTimerHandle EvalTimer;
 	FString BegunKey;

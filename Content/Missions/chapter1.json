@@ -56,7 +56,7 @@
       "id": "M1_05",
    "cutsceneOnStart": "C05",
       "title": "Garage Day",
-      "next": "",
+      "next": "M2_01",
       "reward": 250,
       "saveSlot": 0,
       "completeFlag": "Chapter1_Complete",

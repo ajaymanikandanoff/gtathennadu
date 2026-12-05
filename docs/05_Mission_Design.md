@@ -40,3 +40,15 @@ Races, car challenges, village cricket, college sports, photography, delivery, t
 
 ## Choice tracking
 Flags + scores: Community, Law, Profit, Truth, Loyalty, and per-character trust. Ending resolver reads all of them plus 3 key-mission outcomes (never a single final choice).
+
+## Chapter 2 "Namma Ooru" - vertical slice (2026-12-05)
+Five of the planned ~9 missions are built (data: `Content/Missions/chapter2.json`, `Content/Dialogue/chapter2.json`; chapter 1's last mission now leads into it):
+1. **M2_01 Festival Ready** - Rahmath briefs you, collect the festival lights at the Old Bus Stand, hang them at the Temple Gate (Rs. 100).
+2. **M2_02 Cricket at Dusk** - walk to the cricket ground (a real farm outline west of town), talk to Captain Karthik, then DECIDE: play fair (Community +1, Truth +1) or have Sheru Bhai "have a word" with the umpire (Loyalty +1, Profit +1). The match itself is only told, not played (Rs. 150).
+3. **M2_03 Dry Taps** - the pump house by the river north of town; Clerk Selvam says the valve is locked on a Sri Vengai "company order"; DECIDE: rally the neighbours (Community +2), photograph the order (Truth +2) or slip him money (Profit +1, Law -1) (Rs. 150).
+4. **M2_04 The Notice** - read the fresh notice at the Old Bus Stand (Survey 214/B, Mama's field; the date and seal look wrong), photograph it with the phone, show Rahmath (flag Clue_ForgedNotice) (Rs. 200).
+5. **M2_05 Namma Ooru** - festival night at the Temple Gate; Murugesan (Sri Vengai's agent, fictional) offers an envelope; DECIDE: confront him publicly (Community +2, Truth +1), record him quietly (Law +2, Truth +1) or take the envelope (Profit +2, Loyalty -1). Autosaves to slot 0, sets Chapter2_Complete (Rs. 300).
+
+Decisions are a new step type (`choice` in the mission JSON, up to 4 answers, buttons or keys 1-4, `UTMChoiceWidget`). Each answer sets its own story flag and scores; the step's flag marks "decided". The mission waits for the answer's scene to finish before moving on. Scores feed the ending resolver (Community, Law, Profit, Truth, Loyalty).
+
+NOT done / honest limits: only 5 of ~9 missions; the cricket match and the pump-house confrontation are scenes, not gameplay; no decision changes the world afterwards yet (the flags and scores are recorded and saved, nothing reads them except the future ending resolver); the cricket captain, Clerk Selvam, Murugesan and the shopkeeper are fictional stand-ins (AFI is NOT used in this chapter because her role is still waiting for the owner); all Tamil text is an AI draft that needs a fluent speaker's review; no voice acting; ASVI is only in the scene text (she is not walked to the festival); the places are simple boxes on real map positions (the pump house sits on open ground 29 m west of the real river, heights and layout are guesses).
