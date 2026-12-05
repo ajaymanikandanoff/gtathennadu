@@ -5,16 +5,16 @@
 #include "TMRealWorld.generated.h"
 
 class UProceduralMeshComponent;
-class UMaterialInterface;
+class UMaterialInstanceDynamic;
 
 /**
  * The real Tenkasi - Courtallam map, built at run time from Content/World/tenkasi_world.json
- * (made by tools/process_osm.py from OpenStreetMap, (c) OpenStreetMap contributors, ODbL).
+ * (made by tools/process_osm.py from OpenStreetMap and Google Open Buildings; see docs/ASSET_LICENSES.md).
  *
- * REAL data: road centre lines and classes, water, farmland / orchard / wood outlines, the 43 building outlines
- * OpenStreetMap has for this area. GENERATED (not real): filler houses along roads, because OpenStreetMap has almost
- * no building outlines here. Roads and ground cover are flat and have no collision (the ground plane is the floor);
- * buildings are solid.
+ * Roads, water, farmland, orchards and woods are flat layers (no collision; the ground plane is the floor).
+ * Buildings are real outlines (OpenStreetMap, plus Google Open Buildings footprints detected from satellite images),
+ * extruded to a guessed height, and STREAMED: only the 300 m squares near the player exist; others are unloaded.
+ * Building heights are guesses (the data has none). If the file has no footprints, generated filler houses are used.
  */
 UCLASS()
 class THENMANN_API ATMRealWorld : public AActor
@@ -24,40 +24,64 @@ class THENMANN_API ATMRealWorld : public AActor
 public:
 	ATMRealWorld();
 	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
 
 	/** File relative to Content. */
 	UPROPERTY(EditAnywhere, Category = "RealWorld") FString DataFile = TEXT("World/tenkasi_world.json");
 	/** Set if surfaces turn out inside-out. */
 	UPROPERTY(EditAnywhere, Category = "RealWorld") bool bFlipWinding = false;
+	/** Buildings within this distance (cm) of the player are loaded. */
+	UPROPERTY(EditAnywhere, Category = "RealWorld") float LoadRadius = 90000.f;
 
 	UFUNCTION(BlueprintPure, Category = "RealWorld") bool IsBuilt() const { return bBuilt; }
 	UFUNCTION(BlueprintPure, Category = "RealWorld") int32 GetRoadCount() const { return RoadCount; }
 	UFUNCTION(BlueprintPure, Category = "RealWorld") int32 GetRoadSegmentCount() const { return SegmentCount; }
-	UFUNCTION(BlueprintPure, Category = "RealWorld") int32 GetRealBuildingCount() const { return RealBuildings; }
-	UFUNCTION(BlueprintPure, Category = "RealWorld") int32 GetFillerHouseCount() const { return FillerHouses; }
 	UFUNCTION(BlueprintPure, Category = "RealWorld") int32 GetAreaCount() const { return AreaCount; }
+	/** Real outlines in the data file (OpenStreetMap + satellite footprints). */
+	UFUNCTION(BlueprintPure, Category = "RealWorld") int32 GetFootprintCount() const { return Footprints.Num(); }
+	UFUNCTION(BlueprintPure, Category = "RealWorld") int32 GetOsmBuildingCount() const { return OsmBuildings; }
+	UFUNCTION(BlueprintPure, Category = "RealWorld") int32 GetFillerHouseCount() const { return FillerHouses; }
+	UFUNCTION(BlueprintPure, Category = "RealWorld") int32 GetLoadedCellCount() const { return Loaded.Num(); }
+	UFUNCTION(BlueprintPure, Category = "RealWorld") int32 GetLoadedBuildingCount() const { return LoadedBuildings; }
 	UFUNCTION(BlueprintPure, Category = "RealWorld") float GetBuildMilliseconds() const { return BuildMs; }
+	/** Loads every cell within Radius of Where right now (used at start-up, by tests and by the tour after a jump). */
+	UFUNCTION(BlueprintCallable, Category = "RealWorld") void EnsureLoadedAround(FVector Where, float Radius);
+	/** True if the 300 m square containing this point is currently loaded. */
+	bool IsLoadedAt(const FVector2D& P) const { return Loaded.Contains(CellOf(P)); }
+	/** A point inside the Index-th building outline (for tests). */
+	bool GetFootprintCentre(int32 Index, FVector2D& Out) const;
 	/** A named anchor from the data file (tea stall, field, falls...). */
 	bool GetAnchor(const FString& Name, FVector2D& Out) const;
 	/** A drive route (list of road points, cm) from the safehouse gate road to a named place. */
 	TArray<FVector2D> GetRoute(const FString& Name) const;
 
 private:
+	struct FFootprint { int32 Cls = 1; float Height = 400.f; TArray<FVector2D> P; FVector2D Centre = FVector2D::ZeroVector; };
+	struct FBuf { TArray<FVector> V; TArray<int32> I; TArray<FVector> N; TArray<FVector2D> UV; };
+
 	void Build();
 	void AddRibbon(const TArray<FVector2D>& Pts, float Width, float Z, int32 Section);
 	void AddPolygon(const TArray<FVector2D>& Poly, float Z, int32 Section);
-	void AddPrism(const TArray<FVector2D>& Poly, float Height, int32 Section);
-	void AddBox(FVector2D Centre, float W, float D, float YawDeg, float Height, int32 Section);
-	void Commit();
+	void AddPrismTo(TMap<int32, FBuf>& Into, const TArray<FVector2D>& Poly, float Height, int32 Section);
+	void AddBoxTo(TMap<int32, FBuf>& Into, FVector2D Centre, float W, float D, float YawDeg, float Height, int32 Section);
+	void CommitFlat();
+	void LoadCell(FIntPoint Cell);
+	void UnloadCell(FIntPoint Cell);
+	static FIntPoint CellOf(const FVector2D& P) { return FIntPoint(FMath::FloorToInt(P.X / CellSize), FMath::FloorToInt(P.Y / CellSize)); }
+
+	static constexpr float CellSize = 30000.f;   // 300 m squares
+	static constexpr int32 SolidSections = 7;
 
 	UPROPERTY() TObjectPtr<UProceduralMeshComponent> Flat;
-	UPROPERTY() TObjectPtr<UProceduralMeshComponent> Solid;
+	UPROPERTY() TMap<FIntPoint, TObjectPtr<UProceduralMeshComponent>> Loaded;
+	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> SolidMaterials;
 
-	struct FBuf { TArray<FVector> V; TArray<int32> I; TArray<FVector> N; TArray<FVector2D> UV; };
-	TMap<int32, FBuf> FlatBuf, SolidBuf;
+	TMap<int32, FBuf> FlatBuf;
+	TArray<FFootprint> Footprints;
+	TMap<FIntPoint, TArray<int32>> CellFootprints;
 	TMap<FString, FVector2D> Anchors;
 	TMap<FString, TArray<FVector2D>> Routes;
 	bool bBuilt = false;
-	int32 RoadCount = 0, SegmentCount = 0, RealBuildings = 0, FillerHouses = 0, AreaCount = 0;
+	int32 RoadCount = 0, SegmentCount = 0, AreaCount = 0, OsmBuildings = 0, FillerHouses = 0, LoadedBuildings = 0;
 	float BuildMs = 0.f;
 };

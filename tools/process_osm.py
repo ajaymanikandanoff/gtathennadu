@@ -352,6 +352,97 @@ for r in g_roads:
                 occ.setdefault((int(px // 1500), int(py // 1500)), []).append((px, py, rad * 0.9))
 print('real building outlines:', len(g_real), ' generated filler houses:', len(fillers))
 
+# ------------------------------------------------------------------ real footprints (Google Open Buildings, detected from satellite images)
+footprints = []
+fp_stats = {}
+GOB = sys.argv[3] if len(sys.argv) > 3 else None
+if GOB and os.path.exists(GOB):
+    with open(GOB, encoding='utf-8') as f:
+        gob = json.load(f)
+    fp_rng = random.Random(77)
+    osm_polys = g_real
+    ax, ay = A_hill = (hx, hy)
+    def in_hill_zone(p):
+        dx, dy = p[0] - fg[0], p[1] - fg[1]
+        along = dx * hx + dy * hy; perp = -dx * hy + dy * hx
+        return 2000 <= along <= 32000 and abs(perp) <= 32000
+    zones = [((600, 200), 2300), (tuple(tea_centre), 3500), (tuple(G(old_bus)), 2500), (tuple(G(new_bus)), 2500), (tuple(stake_pt), 2500), (tuple(mama_pt), 2500)]
+    cnt = {'in': 0, 'tiny': 0, 'zone': 0, 'osm_overlap': 0, 'road': 0, 'water': 0, 'temple': 0, 'hill': 0, 'ok': 0, 'complex': 0}
+    # road lookup grid (drivable roads and footpaths alike block a house)
+    rgrid = {}
+    for r in g_roads:
+        for a, b in zip(r['p'], r['p'][1:]):
+            for cx in range(int(min(a[0], b[0]) // 3000) - 0, int(max(a[0], b[0]) // 3000) + 1):
+                for cy in range(int(min(a[1], b[1]) // 3000) - 0, int(max(a[1], b[1]) // 3000) + 1):
+                    rgrid.setdefault((cx, cy), []).append((a, b, r['w'] if r['c'] in DRIVABLE else 120))
+    def hits_road(pt, scale, extra=0.0):
+        # real lanes are narrower than the drawn ribbons and houses stand right at the edge, so only a building
+        # whose outline is clearly ON the road centre line (inside 'scale' x the half width) is dropped
+        gx, gy = int(pt[0] // 3000), int(pt[1] // 3000)
+        for ix in (gx - 1, gx, gx + 1):
+            for iy in (gy - 1, gy, gy + 1):
+                for a, b, w in rgrid.get((ix, iy), []):
+                    if seg_dist(pt, a, b)[0] < (w / 2) * scale + extra: return True
+        return False
+    def poly_dist(p, poly):
+        best = 1e18
+        for i in range(len(poly)):
+            d = seg_dist(p, poly[i], poly[(i + 1) % len(poly)])[0]
+            if d < best: best = d
+        return best
+    def blocks_road(poly, margin_drive=200.0, margin_foot=40.0):
+        """True if a drivable road (with room for a car) or a footpath runs through or too close to the building outline."""
+        xs = [p[0] for p in poly]; ys = [p[1] for p in poly]
+        x0, x1, y0, y1 = min(xs) - 300, max(xs) + 300, min(ys) - 300, max(ys) + 300
+        seen = set()
+        for cx in range(int(x0 // 3000), int(x1 // 3000) + 1):
+            for cy in range(int(y0 // 3000), int(y1 // 3000) + 1):
+                for a, b, w in rgrid.get((cx, cy), []):
+                    if id(a) in seen and id(b) in seen: continue
+                    if max(a[0], b[0]) < x0 or min(a[0], b[0]) > x1 or max(a[1], b[1]) < y0 or min(a[1], b[1]) > y1: continue
+                    seen.add(id(a)); seen.add(id(b))
+                    margin = margin_drive if w > 200 else margin_foot
+                    L = math.dist(a, b)
+                    n = max(1, int(L // 70))
+                    for k in range(n + 1):
+                        t = k / n; p = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+                        if p[0] < x0 or p[0] > x1 or p[1] < y0 or p[1] > y1: continue
+                        if inside(p, poly) or poly_dist(p, poly) < margin: return True
+        return False
+    for b in gob['buildings']:
+        cnt['in'] += 1
+        ring = b['r'][:-1] if b['r'][0] == b['r'][-1] else b['r']
+        if len(ring) < 3: continue
+        if len(ring) > 40: cnt['complex'] += 1; continue
+        poly = [G(proj(p[1], p[0])) for p in ring]
+        c = centroid(poly)
+        a_m2 = b['a']
+        if a_m2 < 8: cnt['tiny'] += 1; continue
+        if any(math.hypot(c[0] - zc[0], c[1] - zc[1]) < zr for zc, zr in zones): cnt['zone'] += 1; continue
+        if in_hill_zone(c): cnt['hill'] += 1; continue
+        if inside(c, g_temple): cnt['temple'] += 1; continue
+        if any(inside(c, w) for w in g_water): cnt['water'] += 1; continue
+        if any(inside(c, o) for o in osm_polys): cnt['osm_overlap'] += 1; continue
+        if blocks_road(poly): cnt['road'] += 1; continue
+        # height is a GUESS from the footprint area (the data has no heights)
+        if a_m2 < 25: h = 300
+        elif a_m2 < 60: h = fp_rng.choice([300, 350, 350, 400])
+        elif a_m2 < 150: h = fp_rng.choice([350, 400, 650, 650])
+        elif a_m2 < 400: h = fp_rng.choice([650, 650, 1000])
+        else: h = fp_rng.choice([700, 1000, 1000])
+        footprints.append([1 + fp_rng.randrange(6), h] + [int(v) for p in poly for v in p])
+        cnt['ok'] += 1
+    # OpenStreetMap outlines (class 0) are added too, unless a road runs through them
+    osm_added = 0
+    for poly in g_real:
+        if blocks_road(poly): cnt['road'] += 1; continue
+        footprints.append([0, 700] + [int(c) for p in poly for c in p]); osm_added += 1
+    cnt['osm_added'] = osm_added
+    fp_stats = cnt
+    print('satellite footprints: scanned %(in)d, kept %(ok)d; dropped: tiny %(tiny)d, near story places %(zone)d, behind the falls %(hill)d, inside temple %(temple)d, in water %(water)d, on OSM outlines %(osm_overlap)d, overlapping roads %(road)d, too complex %(complex)d' % cnt)
+    fillers = []     # the generated houses are replaced by the real outlines
+    g_real = []
+
 # ------------------------------------------------------------------ write
 world = {
     '_note': 'Generated by tools/process_osm.py from OpenStreetMap (c) OpenStreetMap contributors, ODbL. Units cm. '
@@ -359,6 +450,7 @@ world = {
     'source': {'lat0': LAT0, 'lon0': LON0, 'anchorRoad': anchor_road['id'], 'rotationDeg': round(math.degrees(ANG), 2)},
     'roads': g_roads, 'streams': g_streams, 'water': g_water, 'farm': g_farm, 'orchard': g_orchard, 'wood': g_wood,
     'realBuildings': g_real, 'fillerHouses': fillers,
+    **({'footprints': footprints, 'footprintNote': 'class 0 = OpenStreetMap outline, 1-6 = Google Open Buildings v3 (satellite-detected, confidence >= 0.65); heights are guesses from the footprint area'} if footprints else {}),
     'temple': {'poly': g_temple, 'centre': [round(tc[0]), round(tc[1])], 'entranceMid': [round(ent_mid[0]), round(ent_mid[1])],
                'outwardX': round(nx, 4), 'outwardY': round(ny, 4)},
     'anchors': {

@@ -2,7 +2,9 @@
 
 #include "Algo/Reverse.h"
 #include "Dom/JsonObject.h"
+#include "GameFramework/Pawn.h"
 #include "HAL/PlatformTime.h"
+#include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -12,9 +14,7 @@
 
 namespace
 {
-	// Mesh sections (flat, no collision) and (solid, collision).
 	enum EFlat : int32 { F_Road, F_Footpath, F_Water, F_Farm, F_Orchard, F_Wood, F_Count };
-	enum ESolid : int32 { S_Real, S_House0, S_House1, S_House2, S_House3, S_House4, S_House5, S_Count };
 
 	FLinearColor FlatColor(int32 S)
 	{
@@ -28,12 +28,13 @@ namespace
 		default: return FLinearColor(0.04f, 0.17f, 0.05f);
 		}
 	}
+	// Section 0 = outlines from OpenStreetMap, 1..6 = satellite-detected outlines in six pastel colours.
 	FLinearColor SolidColor(int32 S)
 	{
-		static const FLinearColor C[S_Count] = {
+		static const FLinearColor C[7] = {
 			FLinearColor(0.62f, 0.60f, 0.56f), FLinearColor(0.80f, 0.70f, 0.45f), FLinearColor(0.55f, 0.75f, 0.80f), FLinearColor(0.85f, 0.55f, 0.55f),
 			FLinearColor(0.60f, 0.80f, 0.50f), FLinearColor(0.85f, 0.80f, 0.55f), FLinearColor(0.75f, 0.60f, 0.80f) };
-		return C[FMath::Clamp(S, 0, S_Count - 1)];
+		return C[FMath::Clamp(S, 0, 6)];
 	}
 
 	bool ReadPts(const TSharedPtr<FJsonValue>& V, TArray<FVector2D>& Out)
@@ -92,17 +93,13 @@ namespace
 
 ATMRealWorld::ATMRealWorld()
 {
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.TickInterval = 0.25f;
 	Flat = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("FlatLayers"));
 	RootComponent = Flat;
 	Flat->bUseAsyncCooking = false;
 	Flat->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Flat->SetCastShadow(false);
-	Solid = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("Buildings"));
-	Solid->SetupAttachment(Flat);
-	Solid->bUseAsyncCooking = true;
-	Solid->bUseComplexAsSimpleCollision = true;
-	Solid->SetCollisionProfileName(FName("BlockAll"));
 }
 
 bool ATMRealWorld::GetAnchor(const FString& Name, FVector2D& Out) const
@@ -117,10 +114,22 @@ TArray<FVector2D> ATMRealWorld::GetRoute(const FString& Name) const
 	return R ? *R : TArray<FVector2D>();
 }
 
+bool ATMRealWorld::GetFootprintCentre(int32 Index, FVector2D& Out) const
+{
+	if (!Footprints.IsValidIndex(Index)) { return false; }
+	Out = Footprints[Index].Centre;
+	return true;
+}
+
 void ATMRealWorld::BeginPlay()
 {
 	Super::BeginPlay();
 	Build();
+	if (bBuilt)
+	{
+		const APawn* Pawn = UGameplayStatics::GetPlayerPawn(this, 0);
+		EnsureLoadedAround(Pawn ? Pawn->GetActorLocation() : FVector::ZeroVector, 60000.f);   // the surroundings are solid from the first frame
+	}
 }
 
 // ------------------------------------------------------------------ geometry builders
@@ -143,7 +152,6 @@ void ATMRealWorld::AddRibbon(const TArray<FVector2D>& Pts, float Width, float Z,
 		const float L = Dir.Size();
 		if (L < 1.f) { continue; }
 		const FVector2D N(-Dir.Y / L * H, Dir.X / L * H);
-		// Order chosen so the top face points up in this X-east / Y-south frame.
 		Quad(FVector(Pts[i] - N, Z), FVector(Pts[i + 1] - N, Z), FVector(Pts[i + 1] + N, Z), FVector(Pts[i] + N, Z));
 		++SegmentCount;
 	}
@@ -181,13 +189,12 @@ void ATMRealWorld::AddPolygon(const TArray<FVector2D>& InPoly, float Z, int32 Se
 	}
 }
 
-void ATMRealWorld::AddPrism(const TArray<FVector2D>& InPoly, float Height, int32 Section)
+void ATMRealWorld::AddPrismTo(TMap<int32, FBuf>& Into, const TArray<FVector2D>& InPoly, float Height, int32 Section)
 {
 	if (InPoly.Num() < 3) { return; }
 	TArray<FVector2D> P = InPoly;
 	if (SignedArea(P) < 0.f) { Algo::Reverse(P); }
-	FBuf& B = SolidBuf.FindOrAdd(Section);
-	// roof
+	FBuf& B = Into.FindOrAdd(Section);
 	{
 		TArray<int32> Tri; EarClip(P, Tri);
 		const int32 Base = B.V.Num();
@@ -198,7 +205,6 @@ void ATMRealWorld::AddPrism(const TArray<FVector2D>& InPoly, float Height, int32
 			else { B.I.Append({ Base + Tri[t], Base + Tri[t + 2], Base + Tri[t + 1] }); }
 		}
 	}
-	// walls (outward normal for a positively oriented outline is (dy, -dx))
 	for (int32 i = 0; i < P.Num(); ++i)
 	{
 		const FVector2D a = P[i], b = P[(i + 1) % P.Num()];
@@ -212,25 +218,20 @@ void ATMRealWorld::AddPrism(const TArray<FVector2D>& InPoly, float Height, int32
 	}
 }
 
-void ATMRealWorld::AddBox(FVector2D C, float W, float D, float YawDeg, float Height, int32 Section)
+void ATMRealWorld::AddBoxTo(TMap<int32, FBuf>& Into, FVector2D C, float W, float D, float YawDeg, float Height, int32 Section)
 {
 	const float Y = FMath::DegreesToRadians(YawDeg), c = FMath::Cos(Y), s = FMath::Sin(Y);
 	auto Corner = [&](float lx, float ly) { return FVector2D(C.X + lx * c - ly * s, C.Y + lx * s + ly * c); };
 	TArray<FVector2D> P = { Corner(-W / 2, -D / 2), Corner(W / 2, -D / 2), Corner(W / 2, D / 2), Corner(-W / 2, D / 2) };
-	AddPrism(P, Height, Section);
+	AddPrismTo(Into, P, Height, Section);
 }
 
-void ATMRealWorld::Commit()
+void ATMRealWorld::CommitFlat()
 {
 	for (auto& KV : FlatBuf)
 	{
 		FBuf& B = KV.Value; if (B.V.IsEmpty()) { continue; }
 		Flat->CreateMeshSection(KV.Key, B.V, B.I, B.N, B.UV, TArray<FColor>(), TArray<FProcMeshTangent>(), false);
-	}
-	for (auto& KV : SolidBuf)
-	{
-		FBuf& B = KV.Value; if (B.V.IsEmpty()) { continue; }
-		Solid->CreateMeshSection(KV.Key, B.V, B.I, B.N, B.UV, TArray<FColor>(), TArray<FProcMeshTangent>(), true);
 	}
 	UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
 	if (!Base) { return; }
@@ -240,14 +241,100 @@ void ATMRealWorld::Commit()
 		M->SetVectorParameterValue(TEXT("Color"), FlatColor(s));
 		Flat->SetMaterial(s, M);
 	}
-	for (int32 s = 0; s < S_Count; ++s)
+	for (int32 s = 0; s < SolidSections; ++s)
 	{
 		UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(Base, this);
 		M->SetVectorParameterValue(TEXT("Color"), SolidColor(s));
-		Solid->SetMaterial(s, M);
+		SolidMaterials.Add(M);
 	}
 }
 
+// ------------------------------------------------------------------ building streaming
+void ATMRealWorld::LoadCell(FIntPoint Cell)
+{
+	if (Loaded.Contains(Cell)) { return; }
+	const TArray<int32>* List = CellFootprints.Find(Cell);
+	if (!List || List->IsEmpty()) { return; }
+	TMap<int32, FBuf> Buf;
+	for (int32 Idx : *List)
+	{
+		const FFootprint& F = Footprints[Idx];
+		AddPrismTo(Buf, F.P, F.Height, F.Cls);
+	}
+	UProceduralMeshComponent* C = NewObject<UProceduralMeshComponent>(this);
+	C->bUseAsyncCooking = false;               // solid at once: a car may be driving towards this cell
+	C->bUseComplexAsSimpleCollision = true;
+	C->SetCollisionProfileName(FName("BlockAll"));
+	C->SetupAttachment(Flat);
+	C->RegisterComponent();
+	for (auto& KV : Buf)
+	{
+		FBuf& B = KV.Value; if (B.V.IsEmpty()) { continue; }
+		C->CreateMeshSection(KV.Key, B.V, B.I, B.N, B.UV, TArray<FColor>(), TArray<FProcMeshTangent>(), true);
+		if (SolidMaterials.IsValidIndex(KV.Key)) { C->SetMaterial(KV.Key, SolidMaterials[KV.Key]); }
+	}
+	Loaded.Add(Cell, C);
+	LoadedBuildings += List->Num();
+}
+
+void ATMRealWorld::UnloadCell(FIntPoint Cell)
+{
+	if (TObjectPtr<UProceduralMeshComponent>* C = Loaded.Find(Cell))
+	{
+		if (const TArray<int32>* List = CellFootprints.Find(Cell)) { LoadedBuildings -= List->Num(); }
+		if (*C) { (*C)->DestroyComponent(); }
+		Loaded.Remove(Cell);
+	}
+}
+
+void ATMRealWorld::EnsureLoadedAround(FVector Where, float Radius)
+{
+	const FVector2D P(Where.X, Where.Y);
+	const FIntPoint Lo = CellOf(P - FVector2D(Radius, Radius)), Hi = CellOf(P + FVector2D(Radius, Radius));
+	for (int32 cx = Lo.X; cx <= Hi.X; ++cx)
+	{
+		for (int32 cy = Lo.Y; cy <= Hi.Y; ++cy)
+		{
+			const FVector2D Centre((cx + 0.5f) * CellSize, (cy + 0.5f) * CellSize);
+			if (FVector2D::Distance(Centre, P) <= Radius + CellSize * 0.7f) { LoadCell(FIntPoint(cx, cy)); }
+		}
+	}
+}
+
+void ATMRealWorld::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (!bBuilt) { return; }
+	const APawn* Pawn = UGameplayStatics::GetPlayerPawn(this, 0);
+	if (!Pawn) { return; }
+	const FVector2D P(Pawn->GetActorLocation().X, Pawn->GetActorLocation().Y);
+
+	// load the nearest missing cells (a few per tick), unload the ones that are well out of range
+	TArray<TPair<float, FIntPoint>> Missing;
+	const FIntPoint Lo = CellOf(P - FVector2D(LoadRadius, LoadRadius)), Hi = CellOf(P + FVector2D(LoadRadius, LoadRadius));
+	for (int32 cx = Lo.X; cx <= Hi.X; ++cx)
+	{
+		for (int32 cy = Lo.Y; cy <= Hi.Y; ++cy)
+		{
+			const FIntPoint Cell(cx, cy);
+			if (Loaded.Contains(Cell) || !CellFootprints.Contains(Cell)) { continue; }
+			const float D = FVector2D::Distance(FVector2D((cx + 0.5f) * CellSize, (cy + 0.5f) * CellSize), P);
+			if (D <= LoadRadius + CellSize * 0.7f) { Missing.Emplace(D, Cell); }
+		}
+	}
+	Missing.Sort([](const TPair<float, FIntPoint>& A, const TPair<float, FIntPoint>& B) { return A.Key < B.Key; });
+	for (int32 i = 0; i < FMath::Min(3, Missing.Num()); ++i) { LoadCell(Missing[i].Value); }
+
+	TArray<FIntPoint> Far;
+	for (const auto& KV : Loaded)
+	{
+		const FVector2D Centre((KV.Key.X + 0.5f) * CellSize, (KV.Key.Y + 0.5f) * CellSize);
+		if (FVector2D::Distance(Centre, P) > LoadRadius * 1.4f + CellSize) { Far.Add(KV.Key); }
+	}
+	for (const FIntPoint& C : Far) { UnloadCell(C); }
+}
+
+// ------------------------------------------------------------------ building the world from the data file
 void ATMRealWorld::Build()
 {
 	const double T0 = FPlatformTime::Seconds();
@@ -261,7 +348,6 @@ void ATMRealWorld::Build()
 	}
 	TArray<FVector2D> Pts;
 
-	// flat ground cover first (lowest), then water, then roads on top
 	auto Areas = [&](const TCHAR* Key, float Z, int32 Section)
 	{
 		const TArray<TSharedPtr<FJsonValue>>* Arr = nullptr;
@@ -295,24 +381,59 @@ void ATMRealWorld::Build()
 		}
 	}
 
-	// solid buildings: the real outlines, then the generated filler houses
-	if (Root->TryGetArrayField(TEXT("realBuildings"), Arr))
+	// building outlines: [class, height, x0, y0, x1, y1, ...]; class 0 = OpenStreetMap, 1..6 = satellite-detected
+	auto AddFootprint = [&](int32 Cls, float Height, const TArray<FVector2D>& P)
 	{
-		for (const TSharedPtr<FJsonValue>& V : *Arr) { if (ReadPts(V, Pts)) { AddPrism(Pts, 700.f, S_Real); ++RealBuildings; } }
-	}
-	if (Root->TryGetArrayField(TEXT("fillerHouses"), Arr))
+		if (P.Num() < 3) { return; }
+		FFootprint F; F.Cls = FMath::Clamp(Cls, 0, 6); F.Height = Height; F.P = P;
+		// Centre = the middle of the largest triangle of the outline, which is always INSIDE it (a plain average can
+		// fall outside an L-shaped building).
+		TArray<FVector2D> Q = P; if (SignedArea(Q) < 0.f) { Algo::Reverse(Q); }
+		TArray<int32> Tri; EarClip(Q, Tri);
+		FVector2D Sum = FVector2D::ZeroVector; for (const FVector2D& p : P) { Sum += p; }
+		F.Centre = Sum / (double)P.Num();
+		double BestArea = 0.0;
+		for (int32 t = 0; t + 2 < Tri.Num(); t += 3)
+		{
+			const FVector2D &A = Q[Tri[t]], &B = Q[Tri[t + 1]], &C = Q[Tri[t + 2]];
+			const double Area = FMath::Abs((B.X - A.X) * (C.Y - A.Y) - (B.Y - A.Y) * (C.X - A.X)) * 0.5;
+			if (Area > BestArea) { BestArea = Area; F.Centre = (A + B + C) / 3.0; }
+		}
+		const int32 Index = Footprints.Add(MoveTemp(F));
+		CellFootprints.FindOrAdd(CellOf(Footprints[Index].Centre)).Add(Index);
+	};
+	if (Root->TryGetArrayField(TEXT("footprints"), Arr))
 	{
 		for (const TSharedPtr<FJsonValue>& V : *Arr)
 		{
-			const TArray<TSharedPtr<FJsonValue>>* H = nullptr;
-			if (!V->TryGetArray(H) || H->Num() < 7) { continue; }
-			AddBox(FVector2D((*H)[0]->AsNumber(), (*H)[1]->AsNumber()), (*H)[2]->AsNumber(), (*H)[3]->AsNumber(), (*H)[4]->AsNumber(), (*H)[5]->AsNumber(),
-				S_House0 + FMath::Clamp((int32)(*H)[6]->AsNumber(), 0, 5));
-			++FillerHouses;
+			const TArray<TSharedPtr<FJsonValue>>* F = nullptr;
+			if (!V->TryGetArray(F) || F->Num() < 8) { continue; }
+			TArray<FVector2D> P;
+			for (int32 i = 2; i + 1 < F->Num(); i += 2) { P.Add(FVector2D((*F)[i]->AsNumber(), (*F)[i + 1]->AsNumber())); }
+			const int32 Cls = (int32)(*F)[0]->AsNumber();
+			AddFootprint(Cls, (float)(*F)[1]->AsNumber(), P);
+			if (Cls == 0) { ++OsmBuildings; }
+		}
+	}
+	else
+	{
+		// older data files: OpenStreetMap outlines plus generated filler boxes
+		if (Root->TryGetArrayField(TEXT("realBuildings"), Arr)) { for (const TSharedPtr<FJsonValue>& V : *Arr) { if (ReadPts(V, Pts)) { AddFootprint(0, 700.f, Pts); ++OsmBuildings; } } }
+		if (Root->TryGetArrayField(TEXT("fillerHouses"), Arr))
+		{
+			for (const TSharedPtr<FJsonValue>& V : *Arr)
+			{
+				const TArray<TSharedPtr<FJsonValue>>* H = nullptr;
+				if (!V->TryGetArray(H) || H->Num() < 7) { continue; }
+				const FVector2D C((*H)[0]->AsNumber(), (*H)[1]->AsNumber());
+				const float W = (*H)[2]->AsNumber(), D = (*H)[3]->AsNumber(), Y = FMath::DegreesToRadians((*H)[4]->AsNumber()), c = FMath::Cos(Y), s = FMath::Sin(Y);
+				auto Corner = [&](float lx, float ly) { return FVector2D(C.X + lx * c - ly * s, C.Y + lx * s + ly * c); };
+				AddFootprint(1 + FMath::Clamp((int32)(*H)[6]->AsNumber(), 0, 5), (*H)[5]->AsNumber(), { Corner(-W / 2, -D / 2), Corner(W / 2, -D / 2), Corner(W / 2, D / 2), Corner(-W / 2, D / 2) });
+				++FillerHouses;
+			}
 		}
 	}
 
-	// anchors and routes (read by the map builder, the tests and the autopilot)
 	const TSharedPtr<FJsonObject>* AnchorObj = nullptr;
 	if (Root->TryGetObjectField(TEXT("anchors"), AnchorObj))
 	{
@@ -337,9 +458,9 @@ void ATMRealWorld::Build()
 		}
 	}
 
-	Commit();
+	CommitFlat();
 	bBuilt = true;
 	BuildMs = (float)((FPlatformTime::Seconds() - T0) * 1000.0);
-	UE_LOG(LogTemp, Display, TEXT("TM: real world built in %.0f ms: %d roads (%d segments), %d areas, %d real building outlines, %d generated filler houses"),
-		BuildMs, RoadCount, SegmentCount, AreaCount, RealBuildings, FillerHouses);
+	UE_LOG(LogTemp, Display, TEXT("TM: real world built in %.0f ms: %d roads (%d segments), %d areas, %d building outlines (%d from OpenStreetMap, %d generated filler), streamed in 300 m squares"),
+		BuildMs, RoadCount, SegmentCount, AreaCount, Footprints.Num(), OsmBuildings, FillerHouses);
 }

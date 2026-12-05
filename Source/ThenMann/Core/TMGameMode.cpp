@@ -889,7 +889,8 @@ void ATMGameMode::HangoutDriveTick()
 	// The route: out of the garage, through the gate (x 300..900), then along the REAL roads (computed from the map data).
 	if (HangoutRoute.IsEmpty())
 	{
-		HangoutRoute = { FVector(-250, -250, 0), FVector(600, -700, 0) };
+		// out of the garage, through the gate on the west side of the opening, then a wide left turn onto the road (a car needs ~6 m to turn)
+		HangoutRoute = { FVector(-250, -250, 0), FVector(500, -650, 0), FVector(500, -950, 0), FVector(400, -1250, 0), FVector(233, -1400, 0) };
 		for (TActorIterator<ATMRealWorld> It(GetWorld()); It; ++It) { for (const FVector2D& P : It->GetRoute(TEXT("TeaShop"))) { HangoutRoute.Add(FVector(P.X, P.Y, 0)); } }
 	}
 	// Pure pursuit: find the nearest point on the route line (searching a short window ahead), then steer at the point
@@ -910,7 +911,7 @@ void ATMGameMode::HangoutDriveTick()
 			if (D < BestD) { BestD = D; BestI = i; BestP = P; }
 		}
 		HangoutWaypoint = BestI;
-		float Remain = 900.f; FVector P = BestP; int32 i = BestI; bOnRoute = true;
+		float Remain = 700.f; FVector P = BestP; int32 i = BestI; bOnRoute = true;
 		while (true)
 		{
 			const FVector Next = HangoutRoute[i + 1];
@@ -923,6 +924,23 @@ void ATMGameMode::HangoutDriveTick()
 	if (FMath::RoundToInt(HangoutElapsed * 5.f) % 10 == 0)   // every 2 seconds (the timer ticks every 0.2 s)
 	{
 		UE_LOG(LogTemp, Display, TEXT("TM HANGOUT trace t=%.1f dist=%.0f speed=%.1f km/h pos=%s"), HangoutElapsed, Dist, HangoutCar->GetSpeedKmh(), *CarLoc.ToCompactString());
+		if (HangoutElapsed > 15.f && HangoutCar->GetSpeedKmh() < 3.f)
+		{
+			// stalled: report what is in front of the car (diagnostics only)
+			FCollisionQueryParams Q(SCENE_QUERY_STAT(TMStall), true, HangoutCar);
+			Q.AddIgnoredActor(HangoutCar);
+			for (float Z : { 20.f, 60.f, 120.f })
+			{
+				FHitResult H;
+				const FVector From = CarLoc + FVector(0, 0, Z - 17.f), To = From + HangoutCar->GetActorForwardVector() * 500.f;
+				if (GetWorld()->LineTraceSingleByChannel(H, From, To, ECC_Visibility, Q))
+				{
+					UE_LOG(LogTemp, Display, TEXT("TM HANGOUT stalled: at height %.0f the car faces %s (%s) at %s, %.0f cm ahead, normal %s, yaw %.0f roll %.0f"), Z, *GetNameSafe(H.GetActor()), *GetNameSafe(H.GetComponent()),
+						*H.ImpactPoint.ToCompactString(), H.Distance, *H.ImpactNormal.ToCompactString(), HangoutCar->GetActorRotation().Yaw, HangoutCar->GetActorRotation().Roll);
+				}
+				else { UE_LOG(LogTemp, Display, TEXT("TM HANGOUT stalled: at height %.0f nothing within 5 m ahead (yaw %.0f roll %.0f pitch %.0f)"), Z, HangoutCar->GetActorRotation().Yaw, HangoutCar->GetActorRotation().Roll, HangoutCar->GetActorRotation().Pitch); }
+			}
+		}
 	}
 	const float DesiredYaw = (Steer - CarLoc).Rotation().Yaw;
 	const float Delta = FMath::FindDeltaAngleDegrees(HangoutCar->GetActorRotation().Yaw, DesiredYaw);
@@ -934,8 +952,8 @@ void ATMGameMode::HangoutDriveTick()
 	if (Dist > (bOnRoute ? 2500.f : 1500.f))   // slow down well before the pad: arrival needs less than 25 km/h
 	{
 		// Speed governor (~30 km/h), and no throttle while the car is pointed well away from where it must go (sharp bends).
-		const bool bTurning = FMath::Abs(Delta) > 28.f;
-		HangoutCar->DoThrottle((HangoutCar->GetSpeedKmh() < (bTurning ? 14.f : 30.f)) ? 0.5f : 0.f); HangoutCar->DoBrake(0.f);
+		const bool bTurning = FMath::Abs(Delta) > 22.f;
+		HangoutCar->DoThrottle((HangoutCar->GetSpeedKmh() < (bTurning ? 12.f : 26.f)) ? 0.5f : 0.f); HangoutCar->DoBrake(0.f);
 	}
 	else
 	{
@@ -1468,6 +1486,59 @@ void ATMGameMode::RunRealismSelfTest()
 		}
 		RealismCheck(Aligned == 4, "all four wheel axles lie across the car (the wheels are upright, not rolled over)");
 		break;
+	}
+
+	// ---------- the real map: streamed buildings, solid, and not on the roads
+	{
+		ATMRealWorld* RW = nullptr;
+		for (TActorIterator<ATMRealWorld> It(World); It; ++It) { RW = *It; }
+		RealismCheck(RW && RW->IsBuilt(), "the real-map world is built");
+		if (RW)
+		{
+			UE_LOG(LogTemp, Display, TEXT("TM REALISM measured: %d building outlines in the data (%d from OpenStreetMap, %d generated), %d loaded now in %d squares"),
+				RW->GetFootprintCount(), RW->GetOsmBuildingCount(), RW->GetFillerHouseCount(), RW->GetLoadedBuildingCount(), RW->GetLoadedCellCount());
+			RealismCheck(RW->GetFootprintCount() >= 1000 && RW->GetFillerHouseCount() == 0, "thousands of real building outlines, no generated filler");
+			RealismCheck(RW->GetLoadedCellCount() > 0, "buildings around the start are loaded");
+
+			// streaming: jump 4 km away, the old squares unload and new ones load
+			FVector2D FarCentre;
+			int32 FarIdx = -1; float BestD = 0.f;
+			for (int32 i = 0; i < RW->GetFootprintCount(); i += 17) { FVector2D C; if (RW->GetFootprintCentre(i, C) && FVector2D::Distance(C, FVector2D(600, 200)) > BestD && FVector2D::Distance(C, FVector2D(600, 200)) < 450000.f) { BestD = FVector2D::Distance(C, FVector2D(600, 200)); FarIdx = i; } }
+			if (FarIdx >= 0 && RW->GetFootprintCentre(FarIdx, FarCentre))
+			{
+				const int32 CellsBefore = RW->GetLoadedCellCount();
+				const FVector Far(FarCentre.X, FarCentre.Y, 95.f);
+				PlacePlayer(Player, Far + FVector(0, 0, 600), 0.f);
+				RW->EnsureLoadedAround(Far, 40000.f);
+				RealismCheck(RW->GetLoadedCellCount() > CellsBefore, "jumping far away loads the buildings there");
+				// the building is solid: a ray from above hits its roof
+				FHitResult Hit; FCollisionQueryParams Q(SCENE_QUERY_STAT(TMBuildingProbe), true);
+				Q.AddIgnoredActor(Player);
+				const bool bHit = World->LineTraceSingleByChannel(Hit, Far + FVector(0, 0, 3000), Far - FVector(0, 0, 100), ECC_Visibility, Q);
+				RealismCheck(bHit && Hit.GetActor() == RW && Hit.ImpactPoint.Z > 200.f && Hit.ImpactPoint.Z < 1200.f, "a real building footprint is solid (a ray from above hits its roof)");
+				UE_LOG(LogTemp, Display, TEXT("TM REALISM measured: roof hit z=%.0f cm at %s"), bHit ? Hit.ImpactPoint.Z : -1.f, *FarCentre.ToString());
+				// streaming out: after the tick logic runs near the origin again the far squares unload
+				PlacePlayer(Player, FVector(600.f, -700.f, 95.f), 90.f);
+				RW->EnsureLoadedAround(FVector(600, -700, 0), 60000.f);
+				for (int32 k = 0; k < 6; ++k) { RW->Tick(0.25f); }
+				RealismCheck(!RW->IsLoadedAt(FarCentre) && RW->IsLoadedAt(FVector2D(600.f, -700.f)), "coming back, the far squares are unloaded again and the ones near the house are loaded");
+			}
+
+			// walking the whole drive route (garage -> gate -> real roads -> tea stall) must never hit a building
+			TArray<FVector> Path = { FVector(-250, -250, 95), FVector(600, -700, 95) };
+			for (const FVector2D& P2 : RW->GetRoute(TEXT("TeaShop"))) { Path.Add(FVector(P2.X, P2.Y, 95)); }
+			int32 Blocked = 0, Segments = 0;
+			FCollisionQueryParams SweepQ(SCENE_QUERY_STAT(TMRouteWalk), false, Player);
+			for (int32 i = 0; i + 1 < Path.Num(); ++i)
+			{
+				if (i % 8 == 0) { RW->EnsureLoadedAround(Path[i], 25000.f); }
+				FHitResult H;
+				if (World->SweepSingleByChannel(H, Path[i], Path[i + 1], FQuat::Identity, ECC_Visibility, FCollisionShape::MakeCapsule(35.f, 90.f), SweepQ)) { ++Blocked; UE_LOG(LogTemp, Display, TEXT("TM REALISM route blocked at %s by %s"), *Path[i].ToCompactString(), *GetNameSafe(H.GetActor())); }
+				++Segments;
+			}
+			UE_LOG(LogTemp, Display, TEXT("TM REALISM measured: walked %d route segments, %d blocked"), Segments, Blocked);
+			RealismCheck(Segments > 50 && Blocked == 0, "a person can walk the whole 772 m route to the tea stall along the real roads without hitting a building");
+		}
 	}
 
 	// ---------- title screen
