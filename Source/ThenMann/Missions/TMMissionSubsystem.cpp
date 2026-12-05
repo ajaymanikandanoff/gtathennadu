@@ -97,6 +97,8 @@ void UTMMissionSubsystem::LoadData()
 				M.CutsceneOnStart = FName(*Str(O, TEXT("cutsceneOnStart")));
 				const TArray<TSharedPtr<FJsonValue>>* Unlocks = nullptr;
 				if (O->TryGetArrayField(TEXT("unlockClothing"), Unlocks)) { for (const TSharedPtr<FJsonValue>& UV : *Unlocks) { M.UnlockClothing.Add(FName(*UV->AsString())); } }
+				const TArray<TSharedPtr<FJsonValue>>* Clears = nullptr;
+				if (O->TryGetArrayField(TEXT("clearFlagsOnStart"), Clears)) { for (const TSharedPtr<FJsonValue>& CV : *Clears) { M.ClearFlagsOnStart.Add(FName(*CV->AsString())); } }
 				const TArray<TSharedPtr<FJsonValue>>* Steps = nullptr;
 				if (O->TryGetArrayField(TEXT("steps"), Steps))
 				{
@@ -200,6 +202,7 @@ void UTMMissionSubsystem::LoadData()
 						FTMTalkOption T;
 						T.RequiresMission = FName(*Str(TO, TEXT("requiresMission")));
 						T.UnlessFlag = FName(*Str(TO, TEXT("unlessFlag")));
+						T.RequiresFlag = FName(*Str(TO, TEXT("requiresFlag")));
 						T.SceneId = FName(*Str(TO, TEXT("scene")));
 						N.Talks.Add(T);
 					}
@@ -293,6 +296,7 @@ bool UTMMissionSubsystem::StartMission(FName MissionId)
 	const FTMMissionDef* M = FindMission(MissionId);
 	if (!State || !State->CurrentSave || !M) { return false; }
 	State->SetMissionState(M->Id, ETMMissionState::Active);
+	for (const FName F : M->ClearFlagsOnStart) { State->RemoveStoryFlag(F); }
 	State->AddStoryScore(FName(*FString::Printf(TEXT("Step_%s"), *M->Id.ToString())), -GetStepIndex(M->Id));   // reset to 0
 	BegunKey.Reset();
 	if (!M->StartMessageText.IsEmpty()) { State->AddMessage(TEXT("Asvi"), FText::FromString(M->StartMessageText)); }
@@ -490,6 +494,7 @@ bool UTMMissionSubsystem::TalkTo(FName NpcId)
 			if (!S || *S != ETMMissionState::Active) { continue; }
 		}
 		if (!T.UnlessFlag.IsNone() && State->HasStoryFlag(T.UnlessFlag)) { continue; }
+		if (!T.RequiresFlag.IsNone() && !State->HasStoryFlag(T.RequiresFlag)) { continue; }
 		return PlayScene(T.SceneId);
 	}
 	return false;

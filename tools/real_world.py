@@ -266,6 +266,22 @@ except Exception as e:
 rbox('NoticeBoard_PostL', nb_x, nb_y, nyaw, -90, -80, -4, 4, 0, 60, 'pole')
 rbox('NoticeBoard_PostR', nb_x, nb_y, nyaw, 80, 90, -4, 4, 0, 60, 'pole')
 
+# Chapter 2 (Mama Knows): the old land papers on a cloth near Mama's hut - another reuse of TMSurveyStake (a stand-in box).
+papers = eas.spawn_actor_from_class(unreal.TMSurveyStake, unreal.Vector(mx_ + 250, my_ + 350, 40))
+papers.set_actor_label('OldLandPapers')
+papers.set_actor_scale3d(unreal.Vector(0.55, 0.40, 0.12))
+papers.set_editor_property('tags', [unreal.Name('OldPapers')])
+papers.set_editor_property('scene_id', unreal.Name('PapersExamine'))
+papers.set_editor_property('photo_flag', unreal.Name('Photo_Papers'))
+papers.set_editor_property('photo_range', 500.0)
+papers.set_editor_property('prompt_text', unreal.Text('Read the old land papers'))
+try:
+    pm = mat('templelight')
+    if pm:
+        papers.get_editor_property('mesh').set_material(0, pm)
+except Exception as e:
+    unreal.log_warning('PAPERS_MATERIAL_SKIPPED: %s' % e)
+
 gate_x, gate_y = em[0] + ox * 1000, em[1] + oy * 1000
 npc('NPC_Murugesan', 'Murugesan', 'Murugesan', 'ajay', em[0] + ox * 1800 - oy * 500, em[1] + oy * 1800 + ox * 500, gyaw + 180)
 

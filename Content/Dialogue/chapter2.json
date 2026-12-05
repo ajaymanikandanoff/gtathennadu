@@ -253,6 +253,122 @@
         }
       ]
     },
+    "Mama_Notice": {
+      "setFlag": "Talked_Mama_Notice",
+      "lines": [
+        {
+          "speaker": "Thaluk Pulak Thallaki Mama",
+          "tamil": "வாடா மருமகனே! அஸ்வி! நோட்டீஸ் விஷயம் தெரிஞ்சிடுச்சா? எனக்கு எந்த கடிதமும் வரலை.",
+          "english": "Come, nephew! ASVI! So you heard about the notice? No letter ever came to me."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "மாமா, உங்க நிலப் பத்திரம் இருக்கா? அது தான் நமக்கு ஆதாரம்.",
+          "english": "Mama, do you still have your land papers? They are our proof."
+        },
+        {
+          "speaker": "Thaluk Pulak Thallaki Mama",
+          "tamil": "இருக்கு தம்பி. பழைய பெட்டில இருந்து எடுத்து, வெயில்ல துணி மேல வச்சிருக்கேன். போய் பாரு.",
+          "english": "I have them, thambi. I took them out of the old box and laid them on a cloth in the sun. Go and look."
+        }
+      ]
+    },
+    "PapersExamine": {
+      "setFlag": "Papers_Read",
+      "notice": "Clue: Mama's old patta is in his grandfather's name, and its seal does not match the seal on the notice.",
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "பழைய பட்டா. சர்வே எண் 214/B, மாமாவோட தாத்தா பேர்ல இருக்கு.",
+          "english": "An old patta. Survey No. 214/B, in Mama's grandfather's name."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "முத்திரை தெளிவா இருக்கு. அந்த போலி நோட்டீஸ் முத்திரையோட ஒத்துப்போகலை.",
+          "english": "The seal is clear. It does not match the seal on the fake notice."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "இதை போட்டோ எடுத்து வச்சுக்கோ அஜய். இது நம்ம ஆதாரம்.",
+          "english": "Take a photo of this, Ajay. This is our proof."
+        }
+      ]
+    },
+    "Karthik_After_Fair": {
+      "setFlag": "Talked_Karthik_Again",
+      "lines": [
+        {
+          "speaker": "Captain Karthik",
+          "tamil": "அஜய், நாம தோத்தாலும் எல்லாரும் உன்னை பத்தி நல்லா பேசறாங்க. நியாயமா விளையாடினதுக்கு நன்றி.",
+          "english": "Ajay, even though we lost, everyone speaks well of you. Thank you for playing fair."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "அடுத்த மேட்ச்ல ஜெயிப்போம் கேப்டன்.",
+          "english": "We will win the next match, captain."
+        }
+      ]
+    },
+    "Karthik_After_Rigged": {
+      "setFlag": "Talked_Karthik_Again",
+      "lines": [
+        {
+          "speaker": "Captain Karthik",
+          "tamil": "நாம ஜெயிச்சோம் அஜய். ஆனா பக்கத்து ஊர் ஆளுங்க இன்னும் முறைச்சு பார்க்கறாங்க.",
+          "english": "We won, Ajay. But the people from the next village are still glaring at us."
+        },
+        {
+          "speaker": "Captain Karthik",
+          "tamil": "ஷேரு பாய்க்கு நன்றி சொல்லிடு. ஆனா அவர் இதுக்கு பதிலா ஒரு உதவி கேட்பார்னு நினைக்கிறேன்.",
+          "english": "Say thanks to Sheru Bhai. But I think he will ask for a favour in return."
+        }
+      ]
+    },
+    "Selvam_After_Rally": {
+      "setFlag": "Talked_Selvam_Again",
+      "lines": [
+        {
+          "speaker": "Clerk Selvam",
+          "tamil": "தம்பி, ஊர் மக்கள் எல்லாரும் வந்த பிறகு தண்ணி வருது. எல்லாரும் உன்னை பாராட்டறாங்க.",
+          "english": "Thambi, the water has been coming since everyone gathered here. Everyone is praising you."
+        },
+        {
+          "speaker": "Clerk Selvam",
+          "tamil": "ஆனா கம்பெனி ஆளுங்க என்னை கவனிச்சிட்டு இருக்காங்க. கவனமா இருங்க.",
+          "english": "But the company people are watching me. Please be careful."
+        }
+      ]
+    },
+    "Selvam_After_Photo": {
+      "setFlag": "Talked_Selvam_Again",
+      "lines": [
+        {
+          "speaker": "Clerk Selvam",
+          "tamil": "தம்பி, வால்வு இன்னும் பூட்டுலதான் இருக்கு. ஊர்ல தண்ணி இல்லாம எல்லாரும் கஷ்டப்படறாங்க.",
+          "english": "Thambi, the valve is still locked. The town is suffering without water."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "அந்த உத்தரவு போட்டோ என் கிட்ட இருக்கு அண்ணா. சரியான நேரத்துல பயன்படுத்துவேன்.",
+          "english": "I have the photo of that order, anna. I will use it at the right time."
+        }
+      ]
+    },
+    "Selvam_After_Bribe": {
+      "setFlag": "Talked_Selvam_Again",
+      "lines": [
+        {
+          "speaker": "Clerk Selvam",
+          "tamil": "தம்பி, நீங்க கொடுத்த பணம் எனக்கு உறுத்துது. யாராவது கேட்டா நான் என்ன சொல்றது?",
+          "english": "Thambi, the money you gave weighs on me. What do I say if anyone asks?"
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "அமைதியா இருங்க அண்ணா. இனி நான் இப்படி செய்ய மாட்டேன்.",
+          "english": "Stay calm, anna. I will not do it this way again."
+        }
+      ]
+    },
     "FestivalNight": {
       "lines": [
         {
@@ -360,6 +476,16 @@
     }
   },
   "npcs": {
+    "Mama": {
+      "name": "Thaluk Pulak Thallaki Mama",
+      "talks": [
+        {
+          "requiresMission": "M2_05",
+          "unlessFlag": "Talked_Mama_Notice",
+          "scene": "Mama_Notice"
+        }
+      ]
+    },
     "Rahmath": {
       "name": "Rahmath Begum",
       "talks": [
@@ -384,6 +510,18 @@
           "scene": "Karthik_Cricket"
         },
         {
+          "requiresMission": "M2_06",
+          "requiresFlag": "Cricket_Fair",
+          "unlessFlag": "Talked_Karthik_Again",
+          "scene": "Karthik_After_Fair"
+        },
+        {
+          "requiresMission": "M2_06",
+          "requiresFlag": "Cricket_Rigged",
+          "unlessFlag": "Talked_Karthik_Again",
+          "scene": "Karthik_After_Rigged"
+        },
+        {
           "scene": "Karthik_Idle"
         }
       ]
@@ -397,6 +535,24 @@
           "scene": "Selvam_Valve"
         },
         {
+          "requiresMission": "M2_06",
+          "requiresFlag": "Water_Rallied",
+          "unlessFlag": "Talked_Selvam_Again",
+          "scene": "Selvam_After_Rally"
+        },
+        {
+          "requiresMission": "M2_06",
+          "requiresFlag": "Water_OrderPhotographed",
+          "unlessFlag": "Talked_Selvam_Again",
+          "scene": "Selvam_After_Photo"
+        },
+        {
+          "requiresMission": "M2_06",
+          "requiresFlag": "Water_Bribed",
+          "unlessFlag": "Talked_Selvam_Again",
+          "scene": "Selvam_After_Bribe"
+        },
+        {
           "scene": "Selvam_Idle"
         }
       ]
@@ -405,7 +561,7 @@
       "name": "Murugesan",
       "talks": [
         {
-          "requiresMission": "M2_05",
+          "requiresMission": "M2_07",
           "unlessFlag": "Talked_Murugesan",
           "scene": "Murugesan_Offer"
         },

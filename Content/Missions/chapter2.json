@@ -1,5 +1,5 @@
 {
-  "_note": "Chapter 2 'Namma Ooru' vertical slice (5 of the planned ~9 missions). Steps complete on a story flag or on reaching a marker (ids starting M_ are shown only while active). A step with 'choice' shows a decision; whichever answer is picked sets the step's flag, its own flag, and its story scores. Scenes live in Content/Dialogue/chapter2.json.",
+  "_note": "Chapter 2 'Namma Ooru' (7 missions: festival, cricket, water, notice, Mama's papers, the town reacts, the festival night). Steps complete on a story flag or on reaching a marker (ids starting M_ are shown only while active). A step with 'choice' shows a decision; whichever answer is picked sets the step's flag, its own flag, and its story scores. Scenes live in Content/Dialogue/chapter2.json.",
   "chapter": 2,
   "title": "Namma Ooru",
   "missions": [
@@ -57,6 +57,7 @@
       "id": "M2_04",
       "title": "The Notice",
       "next": "M2_05",
+      "_note": "Rahmath says the notice never reached Mama, so ASVI and AJAY go to ask him.",
       "reward": 200,
       "completeFlag": "Clue_ForgedNotice",
       "steps": [
@@ -67,6 +68,34 @@
     },
     {
       "id": "M2_05",
+      "title": "Mama Knows",
+      "next": "M2_06",
+      "reward": 150,
+      "sharedWithAsvi": true,
+      "completeFlag": "Clue_OldPapers",
+      "clearFlagsOnStart": ["Hangout_MamaField"],
+      "startMessage": "Rahmath akka says the notice never reached Mama. Come home and get me - let us ask him about his papers.",
+      "steps": [
+        { "text": "Go home and ask ASVI to come along (E)", "reach": "M_AsviMeet", "radius": 450, "target": "Asvi", "targetName": "ASVI", "notice": "Press E next to ASVI and choose Thaluk Mama's field. The car is in your garage." },
+        { "text": "Drive ASVI to Thaluk Mama's field", "flag": "Hangout_MamaField", "target": "MamaField", "targetName": "Thaluk Mama's field", "notice": "Head east on Main Road to the end of town. Yellow pad = destination." },
+        { "text": "Ask Thaluk Mama about the notice (E)", "flag": "Talked_Mama_Notice", "target": "Mama", "targetName": "Thaluk Mama" },
+        { "text": "Read the old land papers laid out near Mama's hut (E)", "flag": "Papers_Read", "target": "OldPapers", "targetName": "Old land papers" },
+        { "text": "Photograph the old land papers with your phone camera", "flag": "Photo_Papers", "target": "OldPapers", "targetName": "Old land papers", "notice": "Press P, open Camera, tap Take photo while you are next to the papers." }
+      ]
+    },
+    {
+      "id": "M2_06",
+      "title": "The Town Remembers",
+      "next": "M2_07",
+      "reward": 100,
+      "completeFlag": "Town_Reacted",
+      "steps": [
+        { "text": "Talk to Captain Karthik at the cricket ground (E)", "flag": "Talked_Karthik_Again", "target": "Karthik", "targetName": "Captain Karthik", "notice": "People have been talking about how you handled things. Karthik is at the cricket ground." },
+        { "text": "Talk to Clerk Selvam at the pump house (E)", "flag": "Talked_Selvam_Again", "target": "Selvam", "targetName": "Clerk Selvam" }
+      ]
+    },
+    {
+      "id": "M2_07",
       "title": "Namma Ooru",
       "next": "",
       "reward": 300,

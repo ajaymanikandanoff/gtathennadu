@@ -69,6 +69,7 @@ struct FTMMissionDef
 	FString EndObjective;     // objective text if no mission follows
 	FName CutsceneOnStart;    // video (C01..C05) played when the mission starts
 	TArray<FName> UnlockClothing;   // wardrobe items given when the mission completes
+	TArray<FName> ClearFlagsOnStart; // story flags removed when the mission starts (so a repeatable event, e.g. a hangout, can be done again for this mission)
 	TArray<FTMMissionStep> Steps;
 };
 
@@ -76,6 +77,7 @@ struct FTMTalkOption
 {
 	FName RequiresMission;    // only while this mission is Active
 	FName UnlessFlag;         // skipped once this flag is set
+	FName RequiresFlag;       // only once this flag is set (used for lines that react to a decision)
 	FName SceneId;
 };
 

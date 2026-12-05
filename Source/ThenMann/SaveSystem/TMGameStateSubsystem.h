@@ -59,6 +59,7 @@ public:
 
 	// --- Story ---
 	UFUNCTION(BlueprintCallable, Category = "TM|Story") void SetStoryFlag(FName Flag);
+	UFUNCTION(BlueprintCallable, Category = "TM|Story") void RemoveStoryFlag(FName Flag);
 	UFUNCTION(BlueprintPure, Category = "TM|Story") bool HasStoryFlag(FName Flag) const;
 	UFUNCTION(BlueprintCallable, Category = "TM|Story") void AddStoryScore(FName Score, int32 Delta);
 	UFUNCTION(BlueprintCallable, Category = "TM|Story") void SetMissionState(FName MissionId, ETMMissionState State);

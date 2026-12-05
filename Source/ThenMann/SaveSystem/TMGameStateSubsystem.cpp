@@ -287,6 +287,7 @@ void UTMGameStateSubsystem::SetWaypoint(FText Name, FVector Location)
 void UTMGameStateSubsystem::ClearWaypoint() { bHasWaypoint = false; }
 
 void UTMGameStateSubsystem::SetStoryFlag(FName Flag) { CurrentSave->StoryFlags.Add(Flag); }
+void UTMGameStateSubsystem::RemoveStoryFlag(FName Flag) { CurrentSave->StoryFlags.Remove(Flag); }
 bool UTMGameStateSubsystem::HasStoryFlag(FName Flag) const { return CurrentSave->StoryFlags.Contains(Flag); }
 void UTMGameStateSubsystem::AddStoryScore(FName Score, int32 Delta) { CurrentSave->StoryScores.FindOrAdd(Score) += Delta; }
 void UTMGameStateSubsystem::SetMissionState(FName MissionId, ETMMissionState State) { CurrentSave->Missions.Add(MissionId, State); }
