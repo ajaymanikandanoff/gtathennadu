@@ -113,7 +113,10 @@ world_actor.set_actor_label('RealWorld_TenkasiCourtallam')
 
 # the other cities: each is its own actor placed at the position computed by tools/build_city.py (shortened distances)
 import os
-for city in ('tirunelveli', 'highway_tenkasi_tirunelveli'):
+for city in ('tirunelveli', 'madurai', 'sivaganga', 'virudhunagar', 'kalasalingam', 'thoothukudi', 'kanyakumari',
+             'highway_tenkasi_tirunelveli', 'highway_tirunelveli_thoothukudi', 'highway_tirunelveli_kanyakumari',
+             'highway_tenkasi_kalasalingam', 'highway_kalasalingam_virudhunagar', 'highway_virudhunagar_madurai',
+             'highway_madurai_sivaganga'):
     jp = unreal.Paths.project_dir() + 'Content/World/%s%s.json' % (city, '' if city.startswith('highway') else '_world')
     if os.path.exists(jp):
         cj = json.load(open(jp, encoding='utf-8'))
