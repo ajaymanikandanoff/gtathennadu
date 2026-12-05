@@ -69,6 +69,8 @@ void ATMCharacter::ApplyCharacterLook()
 	// AJAY/ASVI/AFI need a separate photo-based pipeline; this only makes characters visible,
 	// distinct from each other and animated.
 	const bool bMale = (CharacterId == ETMCharacterId::Ajay);
+	// ASVI is a little shorter than AJAY (the owner's request). The whole actor is scaled so the collision capsule matches the body.
+	SetActorScale3D(FVector(CharacterId == ETMCharacterId::Asvi ? AsviHeightScale : 1.f));
 	// Epic's mannequin assets reference each other under /Game/Characters/Mannequins, so they must live there.
 	const TCHAR* MeshPath = bMale ? TEXT("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple")
 	                              : TEXT("/Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple");

@@ -33,6 +33,8 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Vehicle") bool IsOccupied() const { return Driver != nullptr; }
 	UFUNCTION(BlueprintPure, Category = "Vehicle") ATMCharacter* GetDriver() const { return Driver; }
 	UFUNCTION(BlueprintPure, Category = "Vehicle") float GetSpeedKmh() const;
+	/** The four wheel meshes (FL, FR, BL, BR) for diagnostics and tests. */
+	const TArray<TObjectPtr<UStaticMeshComponent>>& GetWheelVisuals() const { return WheelVisuals; }
 
 	/** Hides the character, parks them in the car and hands control to the car. */
 	UFUNCTION(BlueprintCallable, Category = "Vehicle") bool EnterVehicle(ATMCharacter* NewDriver);

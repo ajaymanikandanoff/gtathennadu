@@ -77,6 +77,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Character")
 	FText GetCharacterDisplayName() const;
 
+	/** ASVI's height relative to AJAY (1.0 = same). */
+	static constexpr float AsviHeightScale = 0.92f;
+
 	/** Picks this character's body, material and animation. Called at BeginPlay; safe to call again. */
 	UFUNCTION(BlueprintCallable, Category = "Character")
 	void ApplyCharacterLook();

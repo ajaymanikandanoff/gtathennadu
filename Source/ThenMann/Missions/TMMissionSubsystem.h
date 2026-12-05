@@ -77,6 +77,8 @@ public:
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
 
 	UFUNCTION(BlueprintCallable, Category = "Missions") bool StartMission(FName MissionId);
+	/** Starts the first mission if no mission has been started yet (a new game). Called by the title screen's PLAY. */
+	UFUNCTION(BlueprintCallable, Category = "Missions") bool StartChapterIfFresh();
 	UFUNCTION(BlueprintPure, Category = "Missions") FName GetActiveMissionId() const;
 	UFUNCTION(BlueprintPure, Category = "Missions") int32 GetStepIndex(FName MissionId) const;
 	UFUNCTION(BlueprintPure, Category = "Missions") FText GetMissionTitle(FName MissionId) const;

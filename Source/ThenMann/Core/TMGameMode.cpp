@@ -13,9 +13,11 @@
 #include "UI/TMHangoutWidget.h"
 #include "UI/TMHudWidget.h"
 #include "UI/TMPhoneWidget.h"
+#include "UI/TMStartScreenWidget.h"
 #include "UI/TMTeaShopWidget.h"
 #include "UI/TMWardrobeWidget.h"
 #include "Characters/TMCharacter.h"
+#include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/SkeletalMesh.h"
@@ -64,18 +66,32 @@ void ATMGameMode::BeginPlay()
 	if (FParse::Param(FCommandLine::Get(), TEXT("TMStartShot")))
 	{
 		IFileManager::Get().MakeDirectory(*(FPaths::ProjectSavedDir() / TEXT("Tour")), true);
-		FTimerHandle Shot, Quit;
-		GetWorldTimerManager().SetTimer(Shot, FTimerDelegate::CreateLambda([]()
+		// 8 s: the title screen. 9 s: PLAY is pressed (as a player would). 14 s: the first moments of Chapter 1. 17 s: exit.
+		static FTimerHandle TitleShot, PressPlay, GameShot, Quit;
+		GetWorldTimerManager().SetTimer(TitleShot, FTimerDelegate::CreateLambda([]()
+		{
+			FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir() / TEXT("Tour") / TEXT("00a_title_screen.png"), /*bShowUI*/ true, false);
+		}), 8.f, false);
+		GetWorldTimerManager().SetTimer(PressPlay, FTimerDelegate::CreateLambda([this]()
+		{
+			if (ATMPlayerController* PC = Cast<ATMPlayerController>(UGameplayStatics::GetPlayerController(this, 0)))
+			{
+				if (UTMStartScreenWidget* S = PC->GetStartScreen()) { S->Play(); }
+			}
+		}), 9.f, false);
+		GetWorldTimerManager().SetTimer(GameShot, FTimerDelegate::CreateLambda([]()
 		{
 			FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir() / TEXT("Tour") / TEXT("00_chapter1_start.png"), /*bShowUI*/ true, false);
-		}), 12.f, false);
-		GetWorldTimerManager().SetTimer(Quit, FTimerDelegate::CreateLambda([]() { FPlatformMisc::RequestExit(false); }), 15.f, false);
+		}), 14.f, false);
+		GetWorldTimerManager().SetTimer(Quit, FTimerDelegate::CreateLambda([]() { FPlatformMisc::RequestExit(false); }), 17.f, false);
 	}
 
 	if (FParse::Param(FCommandLine::Get(), TEXT("TMTour")))
 	{
 		IFileManager::Get().MakeDirectory(*(FPaths::ProjectSavedDir() / TEXT("Tour")), true);
 		// First shot waits longer: shaders compile and lighting settles after the level loads.
+		int32 From = 0;
+		if (FParse::Value(FCommandLine::Get(), TEXT("TMTourFrom="), From)) { TourIndex = From; }   // e.g. -TMTourFrom=40 to redo only the last shots
 		GetWorldTimerManager().SetTimer(TourTimer, this, &ATMGameMode::TourStep, 10.0f, false);
 	}
 }
@@ -128,6 +144,10 @@ namespace
 		// Tea stall
 		{ FVector(2450, -4040, 92),   90.f, -4.f, TEXT("38_tea_counter_prompt"), 2.0f },
 		{ FVector(2450, -4040, 92),   90.f, -4.f, TEXT("39_tea_menu"), 1.0f },   // opens the menu through Interact
+		// The car parked on Main Road, seen from the side, the rear and the front (wheel check)
+		{ FVector(1000, -4330, 92),  -90.f, -3.f, TEXT("40_car_view_side"), 2.0f },
+		{ FVector(560, -4600, 92),     0.f, -3.f, TEXT("41_car_view_rear"), 1.0f },
+		{ FVector(1500, -4600, 92),  180.f, -3.f, TEXT("42_car_view_front"), 1.0f },
 	};
 }
 
@@ -199,6 +219,29 @@ void ATMGameMode::TourStep()
 	if (FCString::Strstr(Stop.Name, TEXT("tea_counter_prompt")))
 	{
 		if (UTMGameStateSubsystem* St = GetGameInstance()->GetSubsystem<UTMGameStateSubsystem>()) { St->NewGame(); }
+	}
+	if (FCString::Strstr(Stop.Name, TEXT("car_view")))
+	{
+		for (TActorIterator<ATMVehicle> CarIt(GetWorld()); CarIt; ++CarIt)
+		{
+			CarIt->SetActorTransform(FTransform(FRotator(0.f, 0.f, 0.f), FVector(1000.f, -4600.f, 40.f)), false, nullptr, ETeleportType::TeleportPhysics);
+			CarIt->GetMesh()->WakeAllRigidBodies();
+			// Diagnostics for the wheel visuals: every bone with its axes in the car's own frame, plus the wheel mesh size.
+			const USkeletalMeshComponent* Sk = CarIt->GetMesh();
+			const FTransform CarT = CarIt->GetActorTransform();
+			for (int32 b = 0; b < Sk->GetNumBones(); ++b)
+			{
+				const FTransform BT = Sk->GetBoneTransform(b);
+				const FQuat Rel = CarT.GetRotation().Inverse() * BT.GetRotation();
+				UE_LOG(LogTemp, Display, TEXT("TM CARBONE %s pos=%s axisX=%s axisY=%s axisZ=%s"), *Sk->GetBoneName(b).ToString(),
+					*CarT.InverseTransformPosition(BT.GetLocation()).ToCompactString(), *Rel.RotateVector(FVector::ForwardVector).ToCompactString(),
+					*Rel.RotateVector(FVector::RightVector).ToCompactString(), *Rel.RotateVector(FVector::UpVector).ToCompactString());
+			}
+			for (UStaticMeshComponent* W : CarIt->GetWheelVisuals())
+			{
+				UE_LOG(LogTemp, Display, TEXT("TM CARWHEEL %s meshBoxExtent=%s relRot=%s"), *W->GetName(), W->GetStaticMesh() ? *W->GetStaticMesh()->GetBounds().BoxExtent.ToCompactString() : TEXT("none"), *W->GetRelativeRotation().ToCompactString());
+			}
+		}
 	}
 	if (FCString::Strstr(Stop.Name, TEXT("tea_menu")))
 	{
@@ -1187,4 +1230,111 @@ void ATMGameMode::RunTeaShopSelfTest()
 	TeaCheck(!Shop->IsInViewport() && !PC->bShowMouseCursor, "closing the menu returns to gameplay");
 	State->NewGame();
 	UE_LOG(LogTemp, Display, TEXT("TM TEA RESULT: %s"), bTeaOk ? TEXT("PASS") : TEXT("FAIL"));
+	GetWorldTimerManager().SetTimer(RealismTimer, this, &ATMGameMode::RunRealismSelfTest, 1.0f, false);
+}
+
+// ======================================================================== realism test (doors, heights, wheels, title screen)
+void ATMGameMode::RealismCheck(bool bCond, const char* What)
+{
+	UE_LOG(LogTemp, Display, TEXT("TM REALISM %s: %s"), bCond ? TEXT("ok  ") : TEXT("FAIL"), UTF8_TO_TCHAR(What));
+	bRealismOk &= bCond;
+}
+
+void ATMGameMode::RunRealismSelfTest()
+{
+	UWorld* World = GetWorld();
+	ATMCharacter* Player = Cast<ATMCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
+	ATMPlayerController* PC = Cast<ATMPlayerController>(UGameplayStatics::GetPlayerController(this, 0));
+	UTMGameStateSubsystem* State = GetGameInstance()->GetSubsystem<UTMGameStateSubsystem>();
+	UTMMissionSubsystem* Mis = World->GetSubsystem<UTMMissionSubsystem>();
+	RealismCheck(Player && PC && State && Mis, "player, controller, game state and missions exist");
+	if (!Player || !PC || !State || !Mis) { UE_LOG(LogTemp, Display, TEXT("TM REALISM RESULT: FAIL")); return; }
+
+	// ---------- automatic doors (no button)
+	ATMDoor* Front = nullptr; int32 AutoDoors = 0, DoorCount = 0;
+	for (TActorIterator<ATMDoor> It(World); It; ++It)
+	{
+		if (!It->ActorHasTag(TEXT("Door_Front")) && !It->ActorHasTag(TEXT("Door_Garage")) && !It->ActorHasTag(TEXT("Door_Kitchen")) && !It->ActorHasTag(TEXT("Door_Bathroom")) && !It->ActorHasTag(TEXT("Door_AjayRoom")) && !It->ActorHasTag(TEXT("Door_AsviRoom"))) { continue; }
+		++DoorCount; if (It->bAutoOpen) { ++AutoDoors; }
+		if (It->ActorHasTag(TEXT("Door_Front"))) { Front = *It; }
+	}
+	RealismCheck(DoorCount == 6 && AutoDoors == 6 && Front, "all 6 house doors exist and are automatic");
+	if (!Front) { UE_LOG(LogTemp, Display, TEXT("TM REALISM RESULT: FAIL")); return; }
+	// keep ASVI and the car away from the door so only the player matters
+	for (TActorIterator<ATMCharacter> It(World); It; ++It) { if (*It != Player) { It->SetActorLocation(FVector(5000.f, 5000.f, 200.f), false, nullptr, ETeleportType::ResetPhysics); } }
+	for (TActorIterator<ATMVehicle> It(World); It; ++It) { It->SetActorTransform(FTransform(FRotator(0.f, -90.f, 0.f), FVector(-250.f, 260.f, 40.f)), false, nullptr, ETeleportType::TeleportPhysics); }
+
+	PlacePlayer(Player, FVector(550.f, -1500.f, 95.f), 90.f);
+	Front->SetOpen(false);
+	Front->TickDoor(0.2f);
+	RealismCheck(!Front->IsOpen() && FMath::IsNearlyZero(Front->GetSwingYaw()), "with nobody near, the front door stays shut");
+	PlacePlayer(Player, FVector(550.f, -110.f, 95.f), 90.f);
+	RealismCheck(Player->FindInteractable() != Front && Player->GetInteractionPrompt().ToString() != TEXT("Open door"), "an automatic door shows no 'Open door' prompt (there is no button)");
+	Front->TickDoor(0.05f);
+	RealismCheck(Front->IsOpen() && Front->GetSwingYaw() > 1.f && Front->GetSwingYaw() < 80.f, "walking up to it, the door starts to swing (not an instant pop)");
+	Front->TickDoor(1.0f);
+	RealismCheck(FMath::IsNearlyEqual(Front->GetSwingYaw(), 90.f, 0.5f), "and it ends fully open (90 degrees), swinging away from you into the house");
+	{
+		FHitResult Hit;
+		FCollisionQueryParams Q(SCENE_QUERY_STAT(TMAutoDoorTest), false, Player);
+		const bool bBlocked = World->SweepSingleByChannel(Hit, FVector(600.f, -100.f, 95.f), FVector(570.f, 300.f, 95.f), FQuat::Identity, ECC_Visibility, FCollisionShape::MakeCapsule(35.f, 90.f), Q);
+		RealismCheck(!bBlocked, "the open doorway lets a walking capsule straight through");
+	}
+	PlacePlayer(Player, FVector(550.f, -2000.f, 95.f), 90.f);
+	Front->TickDoor(0.5f);
+	RealismCheck(Front->IsOpen(), "after you leave it stays open for a moment");
+	Front->TickDoor(1.5f);
+	Front->TickDoor(1.5f);
+	RealismCheck(!Front->IsOpen() && FMath::IsNearlyZero(Front->GetSwingYaw(), 0.5f), "then it swings shut by itself");
+	PlacePlayer(Player, FVector(550.f, 160.f, 95.f), -90.f);   // inside the house, coming out
+	Front->TickDoor(0.05f); Front->TickDoor(1.5f);
+	UE_LOG(LogTemp, Display, TEXT("TM REALISM measured: door swing coming from inside = %.1f degrees (open=%d)"), Front->GetSwingYaw(), Front->IsOpen() ? 1 : 0);
+	RealismCheck(Front->GetSwingYaw() < -80.f, "coming from inside, the door swings the other way (outwards), away from you");
+	Front->SetOpen(false);
+
+	// ---------- heights
+	ATMCharacter* Asvi = nullptr;
+	for (TActorIterator<ATMCharacter> It(World); It; ++It) { if (*It != Player && It->CharacterId == ETMCharacterId::Asvi) { Asvi = *It; } }
+	RealismCheck(Asvi != nullptr && Player->CharacterId == ETMCharacterId::Ajay, "AJAY (player) and ASVI exist");
+	if (Asvi)
+	{
+		const float AjayH = Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight(), AsviH = Asvi->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+		UE_LOG(LogTemp, Display, TEXT("TM REALISM measured: capsule half-height AJAY %.1f cm, ASVI %.1f cm"), AjayH, AsviH);
+		RealismCheck(AsviH < AjayH - 4.f && AsviH > AjayH * 0.85f, "ASVI is a little shorter than AJAY (about 8%)");
+		RealismCheck(Asvi->GetActorScale3D().Z < 1.f && FMath::IsNearlyEqual(Player->GetActorScale3D().Z, 1.f), "ASVI's body is scaled down, AJAY's is not");
+	}
+
+	// ---------- wheels: each wheel's axle must lie across the car, not tilted
+	for (TActorIterator<ATMVehicle> It(World); It; ++It)
+	{
+		int32 Aligned = 0;
+		for (UStaticMeshComponent* W : It->GetWheelVisuals())
+		{
+			const float Across = FMath::Abs(FVector::DotProduct(W->GetRightVector(), It->GetActorRightVector()));
+			UE_LOG(LogTemp, Display, TEXT("TM REALISM measured: %s axle alignment with the car's side axis = %.3f"), *W->GetName(), Across);
+			if (Across > 0.98f) { ++Aligned; }
+		}
+		RealismCheck(Aligned == 4, "all four wheel axles lie across the car (the wheels are upright, not rolled over)");
+		break;
+	}
+
+	// ---------- title screen
+	State->NewGame();
+	UTMStartScreenWidget* Start = PC->OpenStartScreen();
+	RealismCheck(Start && Start->IsInViewport() && PC->bShowMouseCursor, "the title screen opens in UI mode");
+	if (Start)
+	{
+		RealismCheck(Start->HasPoster(), "the poster image loads from Content/UI");
+		RealismCheck(Start->GetTitleText().ToString() == TEXT("GTA THENNADU") && Start->GetPlayLabel().ToString() == TEXT("PLAY"), "it shows the game name and a PLAY button");
+		RealismCheck(PC->GetHudWidget() && FMath::IsNearlyZero(PC->GetHudWidget()->GetRenderOpacity()), "the HUD is hidden behind the title screen");
+		RealismCheck(Mis->GetActiveMissionId().IsNone(), "no mission has started yet");
+		Start->Play();
+		RealismCheck(!Start->IsInViewport() && !PC->bShowMouseCursor, "PLAY closes the title screen and gives control back");
+		RealismCheck(PC->GetHudWidget() && FMath::IsNearlyEqual(PC->GetHudWidget()->GetRenderOpacity(), 1.f), "the HUD is back");
+		RealismCheck(Mis->GetActiveMissionId() == TEXT("M1_01"), "PLAY begins Chapter 1 (M1_01)");
+		Start->Play();   // pressing it twice must be harmless
+		RealismCheck(Mis->GetActiveMissionId() == TEXT("M1_01") && Mis->GetStepIndex(TEXT("M1_01")) == 0, "a second PLAY does not restart the mission");
+	}
+	State->NewGame();
+	UE_LOG(LogTemp, Display, TEXT("TM REALISM RESULT: %s"), bRealismOk ? TEXT("PASS") : TEXT("FAIL"));
 }

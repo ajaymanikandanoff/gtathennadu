@@ -62,7 +62,10 @@ ATMVehicle::ATMVehicle()
 		for (int32 i = 0; i < 4; ++i)
 		{
 			UStaticMeshComponent* W = MakeVisual(WheelNames[i], WheelAsset.Object, WheelBones[i]);
-			if (i % 2 == 1) { W->SetRelativeRotation(FRotator(0.f, 180.f, 0.f)); }   // right-side wheels face outwards
+			// The wheel mesh's axle is its own Y axis (thin side, 17 cm vs 39 cm). The Phys_Wheel bones have their axle along
+			// bone X, which points to the car's LEFT on all four wheels. A 90 degree twist lines the two up; the sign makes
+			// the wheel face point outwards on each side (measured from the bone axes, not guessed).
+			W->SetRelativeRotation(FRotator(0.f, (i % 2 == 0) ? -90.f : 90.f, 0.f));
 			WheelVisuals.Add(W);
 		}
 	}
@@ -243,7 +246,10 @@ bool ATMVehicle::FindExitSpotFor(const ATMCharacter* Who, float StandZ, FVector&
 	for (const FVector& C : Candidates)
 	{
 		const FVector Spot(C.X, C.Y, StandZ + 6.f);
-		if (!GetWorld()->OverlapAnyTestByChannel(Spot, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(38.f, 92.f), Params))
+		// Test with this character's own capsule: ASVI is shorter than AJAY, and a taller test capsule would poke into the road.
+		const float Radius = Who ? Who->GetCapsuleComponent()->GetScaledCapsuleRadius() + 3.f : 38.f;
+		const float HalfHeight = Who ? Who->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 2.f : 92.f;
+		if (!GetWorld()->OverlapAnyTestByChannel(Spot, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(Radius, HalfHeight), Params))
 		{
 			OutSpot = Spot;
 			return true;

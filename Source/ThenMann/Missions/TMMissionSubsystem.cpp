@@ -54,15 +54,15 @@ void UTMMissionSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	LoadData();
 	InWorld.GetTimerManager().SetTimer(EvalTimer, this, &UTMMissionSubsystem::Evaluate, 0.25f, true);
 
-	// Normal play begins Chapter 1. Test and tour runs drive missions themselves.
-	const bool bAutomation = FParse::Param(FCommandLine::Get(), TEXT("TMSelfTest")) || FParse::Param(FCommandLine::Get(), TEXT("TMTour"));
-	if (bLoaded && !bAutomation)
-	{
-		if (const UTMGameStateSubsystem* State = MissionStateOf(&InWorld))
-		{
-			if (State->CurrentSave && State->CurrentSave->Missions.IsEmpty()) { StartMission(Missions[0].Id); }
-		}
-	}
+	// Chapter 1 begins when PLAY is pressed on the title screen (StartChapterIfFresh). Tests and tours drive missions themselves.
+}
+
+bool UTMMissionSubsystem::StartChapterIfFresh()
+{
+	if (!bLoaded) { return false; }
+	const UTMGameStateSubsystem* State = MissionStateOf(GetWorld());
+	if (!State || !State->CurrentSave || !State->CurrentSave->Missions.IsEmpty()) { return false; }
+	return StartMission(Missions[0].Id);
 }
 
 void UTMMissionSubsystem::LoadData()

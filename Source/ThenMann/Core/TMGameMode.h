@@ -38,6 +38,12 @@ private:
 	void VehicleDiagnosticsFor(class ATMVehicle* Car, const TCHAR* When);
 	FTimerHandle VehicleTimer;
 	UPROPERTY(Transient) TObjectPtr<class ATMVehicle> TestCar;
+	/** Realism pass: automatic doors, ASVI's height, wheel alignment, title screen; starts after the tea test. */
+	void RunRealismSelfTest();
+	void RealismCheck(bool bCond, const char* What);
+	FTimerHandle RealismTimer;
+	bool bRealismOk = true;
+
 	/** Rahmath Begum's tea stall: counter, menu, buying, treating ASVI; starts after the mission test. */
 	void RunTeaShopSelfTest();
 	void TeaCheck(bool bCond, const char* What);

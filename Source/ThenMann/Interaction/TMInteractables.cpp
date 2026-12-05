@@ -2,6 +2,8 @@
 #include "Characters/TMCharacter.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/GameInstance.h"
+#include "EngineUtils.h"
+#include "Vehicles/TMVehicle.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Core/TMPlayerController.h"
 #include "Missions/TMMissionSubsystem.h"
@@ -36,6 +38,59 @@ ATMDoor::ATMDoor()
 	Mesh->SetupAttachment(Hinge);
 
 	ConfigureDoor(Width, OpenYaw);
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = false;   // only automatic doors need to tick
+}
+
+void ATMDoor::BeginPlay()
+{
+	Super::BeginPlay();
+	SetActorTickEnabled(bAutoOpen);
+}
+
+void ATMDoor::TickDoor(float DeltaSeconds)
+{
+	if (bAutoOpen)
+	{
+		// Closed panel centre (so the test does not depend on the swing), and anyone on this floor within reach.
+		const FVector Panel = GetActorLocation() + GetActorForwardVector() * (Width * 0.5f);
+		const float Radius = bOpen ? AutoOpenRadius + 80.f : AutoOpenRadius;   // a little hysteresis so it does not flutter
+		bool bNear = false;
+		FVector Nearest = FVector::ZeroVector;
+		float NearestDist = TNumericLimits<float>::Max();
+		for (TActorIterator<ATMCharacter> It(GetWorld()); It; ++It)
+		{
+			if (It->IsHidden()) { continue; }
+			const FVector D = It->GetActorLocation() - Panel;
+			if (D.Size2D() < Radius && FMath::Abs(D.Z - 92.f) < 160.f && D.Size2D() < NearestDist) { bNear = true; Nearest = D; NearestDist = D.Size2D(); }
+		}
+		for (TActorIterator<ATMVehicle> It(GetWorld()); It; ++It)
+		{
+			const FVector D = It->GetActorLocation() - Panel;
+			if (D.Size2D() < Radius + 200.f && FMath::Abs(D.Z) < 250.f && D.Size2D() < NearestDist) { bNear = true; Nearest = D; NearestDist = D.Size2D(); }
+		}
+		if (bNear)
+		{
+			IdleTime = 0.f;
+			if (!bOpen)
+			{
+				// Swing away from whoever is coming, so the door never hits them in the face.
+				const float Side = FVector::DotProduct(Nearest, GetActorRightVector());
+				TargetYaw = (Side >= 0.f ? -1.f : 1.f) * FMath::Abs(OpenYaw);
+				bOpen = true;
+			}
+		}
+		else
+		{
+			IdleTime += DeltaSeconds;
+			if (IdleTime >= CloseDelay) { TargetYaw = 0.f; bOpen = false; }
+		}
+	}
+	if (!FMath::IsNearlyEqual(CurrentYaw, TargetYaw))
+	{
+		CurrentYaw = FRotator::NormalizeAxis(FMath::FixedTurn(CurrentYaw, TargetYaw, SwingSpeed * DeltaSeconds));   // keep it in -180..180
+		Hinge->SetRelativeRotation(FRotator(0.f, CurrentYaw, 0.f));
+	}
 }
 
 void ATMDoor::ConfigureDoor(float NewWidth, float NewOpenYaw)
@@ -49,7 +104,8 @@ void ATMDoor::ConfigureDoor(float NewWidth, float NewOpenYaw)
 void ATMDoor::SetOpen(bool bNewOpen)
 {
 	bOpen = bNewOpen;
-	Hinge->SetRelativeRotation(FRotator(0.f, bOpen ? OpenYaw : 0.f, 0.f));
+	CurrentYaw = TargetYaw = bOpen ? OpenYaw : 0.f;
+	Hinge->SetRelativeRotation(FRotator(0.f, CurrentYaw, 0.f));
 }
 
 FText ATMDoor::GetPrompt() const

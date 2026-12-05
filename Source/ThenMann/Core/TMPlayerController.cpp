@@ -1,6 +1,8 @@
 #include "Core/TMPlayerController.h"
 #include "Characters/TMCharacter.h"
+#include "Misc/CommandLine.h"
 #include "UI/TMHangoutWidget.h"
+#include "UI/TMStartScreenWidget.h"
 #include "UI/TMPhoneWidget.h"
 #include "UI/TMTeaShopWidget.h"
 #include "UI/TMHudWidget.h"
@@ -12,7 +14,27 @@ void ATMPlayerController::BeginPlay()
 	{
 		Hud = CreateWidget<UTMHudWidget>(this, UTMHudWidget::StaticClass());
 		if (Hud) { Hud->AddToViewport(0); }
+		// Normal play opens on the title screen. Test and tour runs go straight into the world.
+		const bool bAutomation = FParse::Param(FCommandLine::Get(), TEXT("TMSelfTest")) || FParse::Param(FCommandLine::Get(), TEXT("TMTour"));
+		if (!bAutomation) { OpenStartScreen(); }
 	}
+}
+
+UTMStartScreenWidget* ATMPlayerController::OpenStartScreen()
+{
+	if (StartScreen && StartScreen->IsInViewport()) { return StartScreen; }
+	StartScreen = CreateWidget<UTMStartScreenWidget>(this, UTMStartScreenWidget::StaticClass());
+	if (StartScreen)
+	{
+		StartScreen->AddToViewport(100);
+		if (Hud) { Hud->SetRenderOpacity(0.f); }
+		EnterUIMode();
+		FInputModeGameAndUI Mode;
+		Mode.SetWidgetToFocus(StartScreen->TakeWidget());
+		Mode.SetHideCursorDuringCapture(false);
+		SetInputMode(Mode);
+	}
+	return StartScreen;
 }
 
 UTMPhoneWidget* ATMPlayerController::OpenPhone(ETMCharacterId PhoneOwner)

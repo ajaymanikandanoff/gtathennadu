@@ -52,6 +52,8 @@ def door(name, x, y, z, width, yaw, open_yaw):
     d = eas.spawn_actor_from_class(unreal.TMDoor, unreal.Vector(x, y, z), unreal.Rotator(0, 0, yaw))
     d.set_actor_label(name)
     d.configure_door(width, open_yaw)
+    d.set_editor_property('auto_open', True)    # GTA-style: no button, the door opens as you approach
+    d.set_editor_property('tags', [unreal.Name(name)])
     doors.append(d)
     count[0] += 1
     return d

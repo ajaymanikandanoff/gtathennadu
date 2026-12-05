@@ -28,6 +28,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "UI") class UTMHangoutWidget* OpenHangoutMenu(class ATMCharacter* Companion);
 	UFUNCTION(BlueprintPure, Category = "UI") class UTMHangoutWidget* GetHangoutMenu() const { return HangoutMenu; }
 
+	/** Shows the title screen (poster + PLAY). The HUD is hidden and input is in UI mode until PLAY is pressed. */
+	UFUNCTION(BlueprintCallable, Category = "UI") class UTMStartScreenWidget* OpenStartScreen();
+	UFUNCTION(BlueprintPure, Category = "UI") class UTMStartScreenWidget* GetStartScreen() const { return StartScreen; }
+
 	/** Opens Rahmath Begum's tea stall menu (switches to UI input). */
 	UFUNCTION(BlueprintCallable, Category = "UI") class UTMTeaShopWidget* OpenTeaShop();
 	UFUNCTION(BlueprintPure, Category = "UI") class UTMTeaShopWidget* GetTeaShop() const { return TeaShop; }
@@ -41,4 +45,5 @@ protected:
 	UPROPERTY() TObjectPtr<class UTMHangoutWidget> HangoutMenu;
 	UPROPERTY() TObjectPtr<class UTMPhoneWidget> Phone;
 	UPROPERTY() TObjectPtr<class UTMTeaShopWidget> TeaShop;
+	UPROPERTY() TObjectPtr<class UTMStartScreenWidget> StartScreen;
 };

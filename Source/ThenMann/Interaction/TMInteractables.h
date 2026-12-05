@@ -17,14 +17,32 @@ public:
 	ATMDoor();
 
 	virtual FText GetPrompt() const override;
+	/** An automatic door has no button: it opens by itself as you (or a car) approach. */
+	virtual bool CanInteract(const ATMCharacter* Who) const override { return !bAutoOpen; }
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override { TickDoor(DeltaSeconds); }
 
 	/** Sets panel width (cm) and rebuilds the panel transform. */
 	UFUNCTION(BlueprintCallable, Category = "Door") void ConfigureDoor(float NewWidth, float NewOpenYaw = 90.f);
+	/** Snaps the door open or closed at once (used by tests and map scripts). */
 	UFUNCTION(BlueprintCallable, Category = "Door") void SetOpen(bool bNewOpen);
 	UFUNCTION(BlueprintPure, Category = "Door") bool IsOpen() const { return bOpen; }
+	/** Current swing angle in degrees (0 = closed). */
+	UFUNCTION(BlueprintPure, Category = "Door") float GetSwingYaw() const { return CurrentYaw; }
+	/** One update: for an automatic door, decide open/close from who is near; then swing towards the target. Runs every tick. */
+	UFUNCTION(BlueprintCallable, Category = "Door") void TickDoor(float DeltaSeconds);
+
+	/** Opens by itself when a person or car is within AutoOpenRadius of the panel, and closes CloseDelay seconds after they leave. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Door") bool bAutoOpen = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Door") float AutoOpenRadius = 230.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Door") float CloseDelay = 1.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Door") float SwingSpeed = 200.f;   // degrees per second
 
 protected:
 	virtual void OnInteract(ATMCharacter* Who) override;
+	float CurrentYaw = 0.f;
+	float TargetYaw = 0.f;
+	float IdleTime = 0.f;
 
 	UPROPERTY(VisibleAnywhere, Category = "Door") TObjectPtr<USceneComponent> Hinge;
 	UPROPERTY(EditAnywhere, Category = "Door") float Width = 120.f;
