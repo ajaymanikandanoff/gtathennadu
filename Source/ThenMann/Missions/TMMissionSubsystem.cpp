@@ -1,4 +1,5 @@
 #include "Missions/TMMissionSubsystem.h"
+#include "Cutscenes/TMCutsceneSubsystem.h"
 
 #include "Characters/TMCharacter.h"
 #include "Core/TMPlayerController.h"
@@ -88,6 +89,7 @@ void UTMMissionSubsystem::LoadData()
 				M.CompleteFlag = FName(*Str(O, TEXT("completeFlag")));
 				M.StartMessageText = Str(O, TEXT("startMessage"));
 				M.EndObjective = Str(O, TEXT("endObjective"));
+				M.CutsceneOnStart = FName(*Str(O, TEXT("cutsceneOnStart")));
 				const TArray<TSharedPtr<FJsonValue>>* Steps = nullptr;
 				if (O->TryGetArrayField(TEXT("steps"), Steps))
 				{
@@ -107,6 +109,7 @@ void UTMMissionSubsystem::LoadData()
 						S.SceneId = FName(*Str(SO, TEXT("scene")));
 						S.SetFlag = FName(*Str(SO, TEXT("setFlag")));
 						S.Notice = Str(SO, TEXT("notice"));
+						S.Cutscene = FName(*Str(SO, TEXT("cutscene")));
 						M.Steps.Add(S);
 					}
 				}
@@ -255,6 +258,7 @@ bool UTMMissionSubsystem::StartMission(FName MissionId)
 	if (!M->StartMessageText.IsEmpty()) { State->AddMessage(TEXT("Asvi"), FText::FromString(M->StartMessageText)); }
 	ShowNotice(FString::Printf(TEXT("New mission: %s"), *M->Title.ToString()), 4.f);
 	UE_LOG(LogTemp, Display, TEXT("TM: mission started: %s (%s)"), *M->Id.ToString(), *M->Title.ToString());
+	if (!M->CutsceneOnStart.IsNone()) { if (UTMCutsceneSubsystem* Cs = GetWorld()->GetSubsystem<UTMCutsceneSubsystem>()) { Cs->Play(M->CutsceneOnStart); } }
 	return true;
 }
 
@@ -339,6 +343,7 @@ void UTMMissionSubsystem::FinishStep(const FTMMissionDef& M, const FTMMissionSte
 	State->ClearWaypoint();
 	UE_LOG(LogTemp, Display, TEXT("TM: mission %s step %d done: %s"), *M.Id.ToString(), Index + 1, *S.Text.ToString());
 	if (!S.SceneId.IsNone()) { PlayScene(S.SceneId); }
+	if (!S.Cutscene.IsNone()) { if (UTMCutsceneSubsystem* Cs = GetWorld()->GetSubsystem<UTMCutsceneSubsystem>()) { Cs->Play(S.Cutscene); } }
 	if (Index + 1 >= M.Steps.Num()) { CompleteMission(M); }
 }
 

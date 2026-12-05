@@ -33,6 +33,7 @@ struct FTMMissionStep
 	FName SceneId;            // scene played when the step completes
 	FName SetFlag;            // flag set when the step completes
 	FString Notice;           // short hint shown when the step begins
+	FName Cutscene;           // video (C01..C05) played when the step completes
 };
 
 struct FTMMissionDef
@@ -46,6 +47,7 @@ struct FTMMissionDef
 	FName CompleteFlag;
 	FString StartMessageText; // phone message from ASVI when the mission starts (optional)
 	FString EndObjective;     // objective text if no mission follows
+	FName CutsceneOnStart;    // video (C01..C05) played when the mission starts
 	TArray<FTMMissionStep> Steps;
 };
 
@@ -75,6 +77,10 @@ class THENMANN_API UTMMissionSubsystem : public UWorldSubsystem
 
 public:
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
+
+	/** The video attached to a mission start / to a step's completion (NAME_None if none). For tests. */
+	FName GetCutsceneOnStart(FName MissionId) const { const FTMMissionDef* M = FindMission(MissionId); return M ? M->CutsceneOnStart : NAME_None; }
+	FName GetStepCutscene(FName MissionId, int32 StepIndex) const { const FTMMissionDef* M = FindMission(MissionId); return (M && M->Steps.IsValidIndex(StepIndex)) ? M->Steps[StepIndex].Cutscene : NAME_None; }
 
 	UFUNCTION(BlueprintCallable, Category = "Missions") bool StartMission(FName MissionId);
 	/** Starts the first mission if no mission has been started yet (a new game). Called by the title screen's PLAY. */

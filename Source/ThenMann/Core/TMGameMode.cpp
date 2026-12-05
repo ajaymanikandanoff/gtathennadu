@@ -1,6 +1,7 @@
 #include "Core/TMGameMode.h"
 #include "Characters/TMAmbientNpc.h"
 #include "Camera/CameraActor.h"
+#include "Cutscenes/TMCutsceneSubsystem.h"
 #include "EngineUtils.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformMisc.h"
@@ -87,6 +88,47 @@ void ATMGameMode::BeginPlay()
 			FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir() / TEXT("Tour") / TEXT("00_chapter1_start.png"), /*bShowUI*/ true, false);
 		}), 14.f, false);
 		GetWorldTimerManager().SetTimer(Quit, FTimerDelegate::CreateLambda([]() { FPlatformMisc::RequestExit(false); }), 17.f, false);
+	}
+
+	// `-TMPlayCutscene=<file.mp4>`: plays that video through the real cutscene player (after the world settles), takes two
+	// screenshots while it plays, and exits when it ends. `-TMCutsceneSkipAfter=<seconds>` presses skip after that long instead.
+	FString CutscenePath;
+	if (FParse::Value(FCommandLine::Get(), TEXT("TMPlayCutscene="), CutscenePath))
+	{
+		IFileManager::Get().MakeDirectory(*(FPaths::ProjectSavedDir() / TEXT("Tour")), true);
+		float SkipAfter = -1.f;
+		FParse::Value(FCommandLine::Get(), TEXT("TMCutsceneSkipAfter="), SkipAfter);
+		static FTimerHandle Start, ShotA, ShotB, SkipT;
+		if (UTMCutsceneSubsystem* Cs = GetWorld()->GetSubsystem<UTMCutsceneSubsystem>())
+		{
+			Cs->OnFinished.AddDynamic(this, &ATMGameMode::OnCutsceneTestFinished);
+		}
+		GetWorldTimerManager().SetTimer(Start, FTimerDelegate::CreateLambda([this, CutscenePath]()
+		{
+			UTMCutsceneSubsystem* Cs = GetWorld()->GetSubsystem<UTMCutsceneSubsystem>();
+			const bool bOk = Cs && Cs->Play(TEXT("C01"), true, CutscenePath);
+			UE_LOG(LogTemp, Display, TEXT("TM CUTSCENE test: Play returned %d"), bOk ? 1 : 0);
+			if (!bOk) { FPlatformMisc::RequestExit(false); }
+		}), 6.f, false);
+		GetWorldTimerManager().SetTimer(ShotA, FTimerDelegate::CreateLambda([]()
+		{
+			FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir() / TEXT("Tour") / TEXT("cutscene_a.png"), /*bShowUI*/ true, false);
+		}), 9.f, false);
+		GetWorldTimerManager().SetTimer(ShotB, FTimerDelegate::CreateLambda([]()
+		{
+			FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir() / TEXT("Tour") / TEXT("cutscene_b.png"), /*bShowUI*/ true, false);
+		}), 11.f, false);
+		if (SkipAfter > 0.f)
+		{
+			GetWorldTimerManager().SetTimer(SkipT, FTimerDelegate::CreateLambda([this]()
+			{
+				if (UTMCutsceneSubsystem* Cs = GetWorld()->GetSubsystem<UTMCutsceneSubsystem>())
+				{
+					UE_LOG(LogTemp, Display, TEXT("TM CUTSCENE test: playing=%d, pressing skip"), Cs->IsPlaying() ? 1 : 0);
+					Cs->Skip();
+				}
+			}), 6.f + SkipAfter, false);
+		}
 	}
 
 	if (FParse::Param(FCommandLine::Get(), TEXT("TMTour")))
@@ -272,6 +314,13 @@ namespace
 		}
 		return false;
 	}
+}
+
+void ATMGameMode::OnCutsceneTestFinished(FName CutsceneId, bool bSkipped)
+{
+	UE_LOG(LogTemp, Display, TEXT("TM CUTSCENE test: %s finished, skipped=%d"), *CutsceneId.ToString(), bSkipped ? 1 : 0);
+	FTimerHandle Quit;
+	GetWorldTimerManager().SetTimer(Quit, FTimerDelegate::CreateLambda([]() { FPlatformMisc::RequestExit(false); }), 1.5f, false);
 }
 
 void ATMGameMode::TourStep()
@@ -1699,6 +1748,25 @@ void ATMGameMode::RunRealismSelfTest()
 			TotalBlocked += Blocked;
 		}
 		RealismCheck(TotalBlocked == 0, "a car-size sweep along every highway meets no building");
+	}
+
+	// ---------- the cutscene player (videos themselves are made outside the game; these checks need no video file)
+	{
+		UTMCutsceneSubsystem* Cs = World->GetSubsystem<UTMCutsceneSubsystem>();
+		RealismCheck(Cs != nullptr, "the cutscene player exists");
+		if (Cs)
+		{
+			RealismCheck(UTMCutsceneSubsystem::FileNameFor(TEXT("C01")) == TEXT("C01_oru_nalla_kaalai.mp4") && UTMCutsceneSubsystem::FileNameFor(TEXT("C05")) == TEXT("C05_garage_day.mp4")
+				&& UTMCutsceneSubsystem::FileNameFor(TEXT("C09")).IsEmpty(), "cutscene ids map to the file names agreed with the video makers");
+			RealismCheck(UTMCutsceneSubsystem::IsDisabledByCommandLine(), "cutscenes are switched off during automated runs");
+			RealismCheck(!Cs->Play(TEXT("C01")) && !Cs->IsPlaying(), "an automated run never starts a video");
+			RealismCheck(!Cs->Play(TEXT("C01"), true, TEXT("D:/no/such/video.mp4")) && !Cs->IsPlaying() && Cs->GetStartedCount() == 0, "a missing video file is skipped, the game is not blocked and nothing is playing");
+			Cs->Skip();
+			RealismCheck(!Cs->IsPlaying(), "skip with nothing playing does nothing");
+			UTMMissionSubsystem* MisSub = World->GetSubsystem<UTMMissionSubsystem>();
+			RealismCheck(MisSub && MisSub->GetCutsceneOnStart(TEXT("M1_01")) == TEXT("C01") && MisSub->GetCutsceneOnStart(TEXT("M1_04")) == TEXT("C04") && MisSub->GetCutsceneOnStart(TEXT("M1_05")) == TEXT("C05")
+				&& MisSub->GetStepCutscene(TEXT("M1_02"), 0) == TEXT("C02") && MisSub->GetStepCutscene(TEXT("M1_03"), 0) == TEXT("C03"), "the five videos are attached to their Chapter 1 moments in the mission data");
+		}
 	}
 
 	// ---------- people and landmarks of the cities

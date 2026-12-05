@@ -5,6 +5,7 @@
   "missions": [
     {
       "id": "M1_01",
+   "cutsceneOnStart": "C01",
       "title": "Oru Nalla Kaalai",
       "next": "M1_02",
       "reward": 50,
@@ -20,7 +21,8 @@
       "next": "M1_03",
       "reward": 100,
       "steps": [
-        { "text": "Walk to the Tea Shop on Main Road", "reach": "TeaShop", "radius": 800, "targetName": "Tea Shop", "notice": "Out the gate, down the lane, then east along Main Road." },
+        { "text": "Walk to the Tea Shop on Main Road", "reach": "TeaShop",
+     "cutscene": "C02", "radius": 800, "targetName": "Tea Shop", "notice": "Out the gate, down the lane, then east along Main Road." },
         { "text": "Talk to Rahmath Begum (E)", "flag": "Talked_Rahmath", "target": "Rahmath", "targetName": "Rahmath Begum" },
         { "text": "Talk to Sheru Bhai (E)", "flag": "Talked_Sheru", "target": "Sheru", "targetName": "Sheru Bhai" }
       ]
@@ -33,12 +35,13 @@
       "sharedWithAsvi": true,
       "startMessage": "Sheru bhai says Mama needs us at his field. Come home and get me!",
       "steps": [
-        { "text": "Go home and ask ASVI to come along (E)", "reach": "M_AsviMeet", "radius": 450, "target": "Asvi", "targetName": "ASVI", "notice": "Press E next to ASVI and choose Thaluk Mama's field. The car is in your garage." },
+        { "text": "Go home and ask ASVI to come along (E)", "cutscene": "C03", "reach": "M_AsviMeet", "radius": 450, "target": "Asvi", "targetName": "ASVI", "notice": "Press E next to ASVI and choose Thaluk Mama's field. The car is in your garage." },
         { "text": "Drive ASVI to Thaluk Mama's field", "flag": "Hangout_MamaField", "target": "MamaField", "targetName": "Thaluk Mama's field", "notice": "Head east on Main Road to the end of town. Yellow pad = destination." }
       ]
     },
     {
       "id": "M1_04",
+   "cutsceneOnStart": "C04",
       "title": "The Stake",
       "next": "M1_05",
       "reward": 200,
@@ -51,6 +54,7 @@
     },
     {
       "id": "M1_05",
+   "cutsceneOnStart": "C05",
       "title": "Garage Day",
       "next": "",
       "reward": 250,
