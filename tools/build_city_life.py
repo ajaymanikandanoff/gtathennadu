@@ -27,6 +27,19 @@ tw = json.load(open(os.path.join(WD, 'tenkasi_world.json'), encoding='utf-8'))
 ANG = math.radians(tw['source']['rotationDeg'])
 
 
+# Hand-placed landmarks that the automatic pass misses. Positions are real OpenStreetMap coordinates (looked up by name).
+# They stand exactly at their real position (no snapping to a road). There is no sea in the game map: the Vivekananda Rock
+# Memorial and the Thiruvalluvar Statue therefore stand on plain ground where the real ones stand in the water.
+EXTRAS = {
+    'kalasalingam': [('Kalasalingam University', 'campus', 9.57579, 77.68161), ('Kalasalingam Auditorium', 'block', 9.57469, 77.67772)],
+    'kanyakumari': [('Vivekananda Rock Memorial', 'tower', 8.0781, 77.55536), ('Thiruvalluvar Statue', 'statue', 8.07775, 77.554),
+                    ('Sunrise Point', 'monument', 8.07937, 77.55134)],
+    'madurai': [('Madurai Junction', 'shelter', 9.91955, 78.11022), ('Periyar Bus Stand', 'shelter', 9.91605, 78.11117),
+                ('Mattuthavani Bus Stand', 'shelter', 9.94409, 78.15604)],
+    'thoothukudi': [('Our Lady of Snows Basilica', 'tower', 8.79949, 78.15666), ('Tuticorin Port', 'block', 8.75575, 78.17776)],
+}
+
+
 def local_cm(lat, lon, lat0, lon0):
     x = (lon - lon0) * math.pi / 180 * R_EARTH * math.cos(math.radians(lat0))
     y = -(lat - lat0) * math.pi / 180 * R_EARTH
@@ -123,6 +136,14 @@ def main():
                 pois.append((score, name, kind, lx + ox, ly + oy))
         pois.sort(key=lambda p: -p[0])
         marks, seen = [], set()
+        for name, kind, lat, lon in EXTRAS.get(city, []):
+            lx, ly = local_cm(lat, lon, lat0, lon0)
+            x, y = lx + ox, ly + oy
+            d, hit = nearest_on_roads(segs, x, y)
+            rx, ry = (hit[0], hit[1]) if hit else (x, y + 3000)
+            seen.add(name)
+            marks.append({'name': name, 'kind': kind, 'x': round(x), 'y': round(y), 'yaw': round(math.degrees(math.atan2(ry - y, rx - x))),
+                          'rx': x, 'ry': y, 'roadX': round(rx), 'roadY': round(ry), 'fixed': True, 'roadDist': round(d)})
         for score, name, kind, x, y in pois:
             if name in seen or any(math.hypot(x - m['rx'], y - m['ry']) < 40000 for m in marks):
                 continue
@@ -136,11 +157,12 @@ def main():
             off = w / 2.0 + 700.0
             sx, sy = px - math.sin(math.radians(yaw)) * off * side, py + math.cos(math.radians(yaw)) * off * side
             marks.append({'name': name, 'kind': kind, 'x': round(sx), 'y': round(sy), 'yaw': round(yaw), 'rx': x, 'ry': y, 'roadX': round(px), 'roadY': round(py)})
-            if len(marks) >= 6:
+            if len(marks) >= 6 + len(EXTRAS.get(city, [])):
                 break
         people = []
         for m in marks:
-            people_near(rng, segs, m['roadX'], m['roadY'], 5, 4000, people, m['name'])
+            if m.get('roadDist', 0) < 25000:
+                people_near(rng, segs, m['roadX'], m['roadY'], 5, 4000, people, m['name'])
         # city centre: the road point nearest the local origin
         d, hit = nearest_on_roads(segs, ox, oy)
         if hit:

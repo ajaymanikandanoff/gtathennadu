@@ -156,6 +156,8 @@ namespace
 		{ FVector(0, 0, 92),         0.f, -3.f, TEXT("45_city_person_standing"), 2.0f },
 		{ FVector(0, 0, 92),         0.f, -3.f, TEXT("46_city_person_sitting"), 2.0f },
 		{ FVector(0, 0, 92),         0.f, -3.f, TEXT("47_city_person_walking"), 2.0f },
+		{ FVector(0, 0, 92),         0.f, 6.f,  TEXT("48_city_landmark_Kalasalingam_University"), 2.0f },
+		{ FVector(0, 0, 92),         0.f, 8.f,  TEXT("49_city_landmark_Thiruvalluvar"), 2.0f },
 	};
 
 	// ---- poses that depend on where the real-map places are ----
@@ -1679,7 +1681,14 @@ void ATMGameMode::RunRealismSelfTest()
 		RealismCheck(People >= 150, "at least 150 background people stand, sit or walk in the cities");
 		RealismCheck(WithMesh == People && Animating == People, "every one has a body and a running animation");
 		RealismCheck(Walkers > 20, "many of them walk a path");
-		RealismCheck(Landmarks >= 20, "at least 20 named real landmarks are placed in the cities");
+		RealismCheck(Landmarks >= 30, "at least 30 named real landmarks are placed in the cities");
+		for (const TCHAR* Needed : { TEXT("Kalasalingam_University"), TEXT("Vivekananda_Rock"), TEXT("Thiruvalluvar_Statue"), TEXT("Madurai_Junction"), TEXT("Our_Lady_of_Snows"), TEXT("Tuticorin_Port"), TEXT("Meenakshi") })
+		{
+			bool bFound = false;
+			for (TActorIterator<AActor> It(World); It && !bFound; ++It) { const FString L = It->GetActorLabel(); bFound = L.StartsWith(TEXT("LM_")) && L.EndsWith(TEXT("_Name")) && L.Contains(Needed); }
+			if (!bFound) { UE_LOG(LogTemp, Display, TEXT("TM REALISM measured: landmark %s is MISSING"), Needed); }
+			RealismCheck(bFound, "each required landmark (Kalasalingam University, Vivekananda Rock, Thiruvalluvar Statue, Madurai Junction, Basilica, Port, Meenakshi temple) is placed");
+		}
 	}
 
 	// ---------- title screen

@@ -266,12 +266,23 @@ if os.path.exists(life_path):
                 rbox(tag + '_Plinth', x, y, yw, -300, 300, -300, 300, 0, 100, 'pavement')
                 rbox(tag + '_Pillar', x, y, yw, -100, 100, -100, 100, 100, 1400, 'stone')
                 rbox(tag + '_Top', x, y, yw, -130, 130, -130, 130, 1400, 1480, 'gold')
+            elif kind == 'campus':
+                rbox(tag + '_Main', x, y, yw, -2500, 2500, -700, 700, 0, 1300, 'stone')
+                rbox(tag + '_WingL', x, y, yw, -2500, -1700, 700, 2400, 0, 1000, 'stone')
+                rbox(tag + '_WingR', x, y, yw, 1700, 2500, 700, 2400, 0, 1000, 'stone')
+                rbox(tag + '_Tower', x, y, yw, -300, 300, -300, 300, 1300, 2300, 'templelight')
+                rbox(tag + '_TowerTop', x, y, yw, -380, 380, -380, 380, 2300, 2380, 'gold')
+            elif kind == 'statue':
+                rbox(tag + '_Plinth', x, y, yw, -500, 500, -500, 500, 0, 700, 'stone')
+                rbox(tag + '_Legs', x, y, yw, -150, 150, -120, 120, 700, 1700, 'rock')
+                rbox(tag + '_Body', x, y, yw, -250, 250, -150, 150, 1700, 3100, 'rock')
+                rbox(tag + '_Head', x, y, yw, -110, 110, -110, 110, 3100, 3500, 'rock')
             else:
                 rbox(tag + '_Block', x, y, yw, -1000, 1000, -500, 500, 0, 1000, 'stone')
             # name board facing the road
             try:
                 face = math.degrees(math.atan2(m['roadY'] - y, m['roadX'] - x))
-                tb = eas.spawn_actor_from_class(unreal.TextRenderActor, unreal.Vector(x, y, 1800 if kind == 'tower' else 1700), unreal.Rotator(0, 0, face))
+                tb = eas.spawn_actor_from_class(unreal.TextRenderActor, unreal.Vector(x, y, {'tower': 1800, 'statue': 3900, 'campus': 2600, 'monument': 1700, 'shelter': 1000, 'block': 1300}.get(kind, 1500)), unreal.Rotator(0, 0, face))
                 tb.set_actor_label(tag + '_Name')
                 tc = tb.get_editor_property('text_render')
                 tc.set_editor_property('text', unreal.Text(nm))
