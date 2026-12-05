@@ -245,6 +245,15 @@ namespace
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("83_ch5_choice_future"), 2.5f },
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("84_ch5_lawn"), 2.5f },
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("85_ch5_choice_reconcile"), 2.5f },
+		// Chapter 6 in Veerankulam (dynamic poses; each stop starts the right mission)
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("86_ch6_veer_arrival"), 4.0f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("87_ch6_warehouse"), 2.5f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("88_ch6_choice_warehouse"), 2.5f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("89_ch6_book_prompt"), 2.0f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("90_ch6_yard"), 2.5f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("91_ch6_night_road"), 2.2f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("92_ch6_lit_house"), 2.5f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("93_ch6_choice_betrayal"), 2.5f },
 	};
 
 	// ---- poses that depend on where the real-map places are ----
@@ -411,6 +420,32 @@ namespace
 				if (Is(TEXT("canteen"))) { Loc = N->GetActorLocation() - F * 500.f; Loc.Z = 92.f; Yaw = YawTo(Loc, N->GetActorLocation() + F * 1500.f); return true; }   // look across the road at the canteen
 				Loc = N->GetActorLocation() + F * 260.f + Perp * 60.f; Loc.Z = 92.f; Yaw = YawTo(Loc, N->GetActorLocation()); return true;
 			}
+		}
+		if (Is(TEXT("ch6_veer_arrival")) || Is(TEXT("ch6_warehouse")) || Is(TEXT("ch6_choice_warehouse")) || Is(TEXT("ch6_yard")) || Is(TEXT("ch6_lit_house")) || Is(TEXT("ch6_choice_betrayal")))
+		{
+			const FName Who = Is(TEXT("veer_arrival")) ? FName("Mani") : ((Is(TEXT("warehouse"))) ? FName("Durai") : (Is(TEXT("yard")) ? FName("Raja") : FName("BalanSafe")));
+			const bool bBuilding = Is(TEXT("ch6_warehouse")) || Is(TEXT("ch6_yard")) || Is(TEXT("ch6_lit_house"));
+			if (ATMCharacter* N = TourNpc(W, Who))
+			{
+				const FVector F = N->GetActorForwardVector(), Perp(-F.Y, F.X, 0.f);
+				if (bBuilding)   // from the road, at an angle: the person in front, the building behind
+				{
+					Loc = N->GetActorLocation() + F * 500.f + Perp * 1700.f; Loc.Z = 92.f; Yaw = YawTo(Loc, N->GetActorLocation() - F * 900.f); return true;
+				}
+				Loc = N->GetActorLocation() + F * 260.f + Perp * 60.f; Loc.Z = 92.f; Yaw = YawTo(Loc, N->GetActorLocation()); return true;
+			}
+		}
+		if (Is(TEXT("ch6_book_prompt")))
+		{
+			for (TActorIterator<ATMSurveyStake> It(W); It; ++It)
+			{
+				if (!It->ActorHasTag(TEXT("VeerLedger"))) { continue; }
+				Loc = It->GetActorLocation() - It->GetActorRightVector() * 150.f; Loc.Z = 92.f; Yaw = YawTo(Loc, It->GetActorLocation()); return true;
+			}
+		}
+		if (Is(TEXT("ch6_night_road")))
+		{
+			Loc = TourMarker(W, TEXT("M_VeerRoad")); Loc.Z = 92.f; Yaw = YawTo(Loc, TourMarker(W, TEXT("M_VeerChaseSpawn"))); return true;   // face the runners
 		}
 		if (Is(TEXT("ch5_bench_prompt")))
 		{
@@ -605,6 +640,28 @@ void ATMGameMode::TourStep()
 			else if (FCString::Strstr(Stop.Name, TEXT("_auditorium"))) { Mission = TEXT("M5_03"); StepIndex = 1; }
 			else if (FCString::Strstr(Stop.Name, TEXT("choice_reconcile"))) { Mission = TEXT("M5_04"); StepIndex = 2; St->SetStoryFlag(TEXT("Asvi_Stay")); }
 			else if (FCString::Strstr(Stop.Name, TEXT("_lawn"))) { Mission = TEXT("M5_04"); StepIndex = 1; St->SetStoryFlag(TEXT("Asvi_Stay")); }
+			Mis->StartMission(Mission);
+			if (StepIndex > 0) { St->AddStoryScore(FName(*FString::Printf(TEXT("Step_%s"), *Mission.ToString())), StepIndex); }
+			Mis->Evaluate();
+		}
+	}
+	if (FCString::Strstr(Stop.Name, TEXT("_ch6_")))
+	{
+		UTMGameStateSubsystem* St = GetGameInstance()->GetSubsystem<UTMGameStateSubsystem>();
+		UTMMissionSubsystem* Mis = GetWorld()->GetSubsystem<UTMMissionSubsystem>();
+		if (St && Mis)
+		{
+			if (Mis->IsChoicePending()) { Mis->MakeChoice(0); Mis->SkipScene(); }   // clear the previous stop's decision screen
+			St->NewGame();
+			FName Mission = TEXT("M6_01"); int32 StepIndex = 0;
+			if (FCString::Strstr(Stop.Name, TEXT("veer_arrival"))) { StepIndex = 2; }
+			else if (FCString::Strstr(Stop.Name, TEXT("choice_warehouse"))) { Mission = TEXT("M6_02"); StepIndex = 2; }
+			else if (FCString::Strstr(Stop.Name, TEXT("book_prompt"))) { Mission = TEXT("M6_02"); StepIndex = 3; }
+			else if (FCString::Strstr(Stop.Name, TEXT("_warehouse"))) { Mission = TEXT("M6_02"); StepIndex = 1; }
+			else if (FCString::Strstr(Stop.Name, TEXT("_yard"))) { Mission = TEXT("M6_03"); StepIndex = 1; }
+			else if (FCString::Strstr(Stop.Name, TEXT("night_road"))) { Mission = TEXT("M6_04"); StepIndex = 1; }
+			else if (FCString::Strstr(Stop.Name, TEXT("choice_betrayal"))) { Mission = TEXT("M6_05"); StepIndex = 1; }
+			else if (FCString::Strstr(Stop.Name, TEXT("lit_house"))) { Mission = TEXT("M6_05"); StepIndex = 0; }
 			Mis->StartMission(Mission);
 			if (StepIndex > 0) { St->AddStoryScore(FName(*FString::Printf(TEXT("Step_%s"), *Mission.ToString())), StepIndex); }
 			Mis->Evaluate();
@@ -1542,7 +1599,7 @@ void ATMGameMode::RunMissionSelfTest()
 	UTMHudWidget* Hud = PC->GetHudWidget();
 	auto Pump = [Mis]() { Mis->Evaluate(); Mis->Evaluate(); };   // first pass begins a step, second completes it
 
-	MissionCheck(Mis->WasLoaded() && Mis->GetMissionCount() == 27, "chapters 1, 2, 3, 4 and 5 data loaded: 27 missions");
+	MissionCheck(Mis->WasLoaded() && Mis->GetMissionCount() == 32, "chapters 1 to 6 data loaded: 32 missions");
 	MissionCheck(Mis->GetStepCount(TEXT("M1_01")) == 3 && Mis->GetStepCount(TEXT("M1_02")) == 3 && Mis->GetStepCount(TEXT("M1_03")) == 2
 		&& Mis->GetStepCount(TEXT("M1_04")) == 3 && Mis->GetStepCount(TEXT("M1_05")) == 1, "step counts 3,3,2,3,1");
 	MissionCheck(Mis->GetMissionTitle(TEXT("M1_01")).ToString() == TEXT("Oru Nalla Kaalai") && Mis->GetMissionTitle(TEXT("M1_05")).ToString() == TEXT("Garage Day"), "mission titles");
@@ -2195,10 +2252,127 @@ void ATMGameMode::RunMissionPhaseB()
 	MissionCheck(Mis->TalkTo(TEXT("Sheru")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("very quiet")), "Sheru Bhai noticed ASVI was quiet (Asvi_Stay)");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M5_05")) && State->HasStoryFlag(TEXT("Chapter5_Complete")) && State->CurrentSave->Money == 5200, "M5_05 complete: Rs. 300, Chapter5_Complete set");
-	MissionCheck(State->CurrentSave->CurrentObjective.ToString().Contains(TEXT("Chapter 5 is complete")) && Mis->GetActiveMissionId().IsNone(), "objective says Chapter 5 is complete (Chapter 6 not built)");
+	MissionCheck(Mis->GetActiveMissionId() == TEXT("M6_01") && State->DoesSlotExist(0), "finishing Chapter 5 starts Chapter 6 (M6_01 Trucks at Night) and autosaves");
 	State->NewGame();
 	MissionCheck(State->LoadFromSlot(0) && State->HasStoryFlag(TEXT("Chapter5_Complete")) && State->HasStoryFlag(TEXT("Asvi_Stay")) && State->HasStoryFlag(TEXT("Reconcile_Apology"))
 		&& State->HasStoryFlag(TEXT("Subbiah_Record")) && State->CurrentSave->Money == 5200, "after reloading, the Chapter 4 and Chapter 5 decisions and the money are back");
+	MissionCheck(Mis->GetActiveMissionId() == TEXT("M6_01"), "the reloaded save continues with M6_01 active");
+
+	// ======================= Chapter 6: The Hidden Network (Veerankulam warehouse and yard, night road, the betrayal)
+	Pump();
+	ATMCharacter* Mani = FindNpc(World, TEXT("Mani"));
+	ATMCharacter* Durai = FindNpc(World, TEXT("Durai"));
+	ATMCharacter* Raja = FindNpc(World, TEXT("Raja"));
+	ATMCharacter* BalanSafe = FindNpc(World, TEXT("BalanSafe"));
+	ATMSurveyStake* VLedger = nullptr; ATMSurveyStake* VYardLog = nullptr;
+	for (TActorIterator<ATMSurveyStake> It(World); It; ++It)
+	{
+		if (It->ActorHasTag(TEXT("VeerLedger"))) { VLedger = *It; }
+		if (It->ActorHasTag(TEXT("VeerYardLog"))) { VYardLog = *It; }
+	}
+	MissionCheck(Mani && Durai && Raja && BalanSafe && VLedger && VYardLog, "Mani, Durai, Raja, Balan at the lit house and the two books are placed in Veerankulam");
+	if (!Mani || !Durai || !Raja || !BalanSafe || !VLedger || !VYardLog) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
+	MissionCheck(Mis->GetStepCount(TEXT("M6_01")) == 3 && Mis->GetStepCount(TEXT("M6_02")) == 5 && Mis->GetStepCount(TEXT("M6_03")) == 4
+		&& Mis->GetStepCount(TEXT("M6_04")) == 2 && Mis->GetStepCount(TEXT("M6_05")) == 5, "Chapter 6 step counts 3,5,4,2,5");
+	MissionCheck(MarkerLoc(World, TEXT("M_VeerArrival")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_VeerWare")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_VeerYard")) != FVector::ZeroVector
+		&& MarkerLoc(World, TEXT("M_VeerRoad")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_VeerChaseSpawn")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_VeerSafe")) != FVector::ZeroVector, "the six Veerankulam mission pads exist");
+	MissionCheck(MarkerLoc(World, TEXT("M_VeerArrival")).X > 3400000.f && FVector::Dist2D(Mani->GetActorLocation(), MarkerLoc(World, TEXT("M_VeerArrival"))) < 3000.f, "Veerankulam stands on the Virudhunagar map, Mani near the junction");
+
+	// ---------- M6_01 Trucks at Night
+	StandNear(Player, SheruC5->GetActorLocation(), SheruC5->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Sheru")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("lorries come and go")), "Sheru Bhai tells you about the night lorries");
+	Mis->SkipScene(); Pump();
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_OldBusStand")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M6_01")) == 2 && FVector::Dist2D(Player->GetActorLocation(), MarkerLoc(World, TEXT("M_VeerArrival"))) < 400.f, "the night bus takes the player to Veerankulam");
+	Mis->SkipScene();
+	StandNear(Player, Mani->GetActorLocation(), Mani->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Mani")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("three months")), "Mani describes the warehouse");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M6_01")) && State->CurrentSave->Money == 5300 && Mis->GetActiveMissionId() == TEXT("M6_02"), "M6_01 complete: Rs. 100, M6_02 starts");
+
+	// ---------- M6_02 The Warehouse
+	Pump();
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_VeerWare")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M6_02")) == 1, "reaching the warehouse completes step 1");
+	StandNear(Player, Durai->GetActorLocation(), Durai->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Durai")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("private warehouse")), "Watchman Durai turns you away");
+	Mis->SkipScene(); Pump(); Pump();
+	const int32 CommB7 = Score(TEXT("Community")), TruthB7 = Score(TEXT("Truth"));
+	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the warehouse decision appears with 3 answers");
+	MissionCheck(Mis->MakeChoice(2) && State->HasStoryFlag(TEXT("Warehouse_Honest")) && Score(TEXT("Community")) == CommB7 + 1 && Score(TEXT("Truth")) == TruthB7 + 1, "answer 3 (ask honestly): Community +1, Truth +1");
+	Mis->SkipScene(); Pump();
+	StandNear(Player, VLedger->GetActorLocation(), FVector(0.f, 1.f, 0.f), 150.f);
+	MissionCheck(Player->GetInteractionPrompt().ToString() == TEXT("Read the account book"), "the book shows 'Read the account book'");
+	MissionCheck(Player->TryInteract() && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Madurai office")), "reading it shows the shipments and the monthly payments to B.");
+	Mis->SkipScene(); Pump();
+	UTMPhoneWidget* P9 = PC->OpenPhone(ETMCharacterId::Ajay);
+	P9->TakePhoto();
+	MissionCheck(State->HasStoryFlag(TEXT("Photo_Warehouse")), "a photo taken next to the book counts (Photo_Warehouse)");
+	P9->ClosePhone(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M6_02")) && State->HasStoryFlag(TEXT("Clue_Warehouse")) && State->CurrentSave->Money == 5500 && Mis->GetActiveMissionId() == TEXT("M6_03"), "M6_02 complete: Rs. 200, Clue_Warehouse, M6_03 starts");
+
+	// ---------- M6_03 The Dispatch Yard
+	Pump();
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_VeerYard")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M6_03")) == 1, "reaching the yard completes step 1");
+	StandNear(Player, Raja->GetActorLocation(), Raja->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Raja")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Who sent you")), "Dispatcher Raja is hostile");
+	Mis->SkipScene(); Pump();
+	StandNear(Player, VYardLog->GetActorLocation(), FVector(0.f, 1.f, 0.f), 150.f);
+	MissionCheck(Player->TryInteract() && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Madurai friend")), "the lorry log says a Madurai friend (B.) confirmed your coming");
+	Mis->SkipScene(); Pump();
+	UTMPhoneWidget* P10 = PC->OpenPhone(ETMCharacterId::Ajay);
+	P10->TakePhoto();
+	MissionCheck(State->HasStoryFlag(TEXT("Photo_Yard")), "a photo taken next to the lorry log counts (Photo_Yard)");
+	P10->ClosePhone(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M6_03")) && State->HasStoryFlag(TEXT("Clue_Yard")) && State->CurrentSave->Money == 5650 && Mis->GetActiveMissionId() == TEXT("M6_04"), "M6_03 complete: Rs. 150, Clue_Yard, M6_04 starts");
+
+	// ---------- M6_04 The Night Road (the third chase)
+	Pump();
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_VeerRoad")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump(); Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M6_04")) == 1 && Mis->GetPursuerCount() == 4 && Mis->IsScenePlaying(), "walking down the road: the men appear, 4 pursuers start the chase");
+	const FVector VChaser0 = Mis->GetPursuerLocation(0);
+	Mis->TickPursuit(1.0f);
+	MissionCheck(Mis->GetPursuerLocation(0).Equals(VChaser0, 1.f), "the pursuers wait while the scene is on screen");
+	Mis->SkipScene();
+	const float VD0 = FVector::Dist2D(Mis->GetPursuerLocation(0), Player->GetActorLocation());
+	for (int32 k = 0; k < 10; ++k) { Mis->TickPursuit(0.1f); }
+	MissionCheck(FVector::Dist2D(Mis->GetPursuerLocation(0), Player->GetActorLocation()) < VD0 - 300.f, "the pursuers run towards the player");
+	const int32 CaughtB2 = Score(TEXT("ChaseCaught")), CaughtN2 = Mis->GetCaughtCount();
+	for (int32 k = 0; k < 300 && Mis->GetCaughtCount() == CaughtN2; ++k) { Mis->TickPursuit(0.1f); }
+	MissionCheck(Mis->GetCaughtCount() == CaughtN2 + 1 && Score(TEXT("ChaseCaught")) == CaughtB2 + 1, "standing still, they catch the player (counted)");
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_VeerSafe")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetPursuerCount() == 0 && State->HasStoryFlag(TEXT("Escaped_Veer")) && Mis->IsScenePlaying(), "reaching the lit house ends the chase and plays the scene");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M6_04")) && State->HasStoryFlag(TEXT("Chase_Survived_Ch6")) && State->CurrentSave->Money == 5900 && Mis->GetActiveMissionId() == TEXT("M6_05"), "M6_04 complete: Rs. 250, Chase_Survived_Ch6, M6_05 starts");
+
+	// ---------- M6_05 The Betrayal (two decisions, bus home, Rahmath reacts)
+	Pump();
+	StandNear(Player, BalanSafe->GetActorLocation(), BalanSafe->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("BalanSafe")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("follow us")), "Balan is the traitor: Ajay asks how they followed you");
+	Mis->SkipScene(); Pump(); Pump();
+	const int32 LoyB8 = Score(TEXT("Loyalty"));
+	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the Balan decision appears with 3 answers");
+	MissionCheck(Mis->MakeChoice(0) && State->HasStoryFlag(TEXT("Betrayal_Forgive")) && Score(TEXT("Loyalty")) == LoyB8 + 2, "answer 1 (forgive him): Loyalty +2");
+	Mis->SkipScene(); Pump(); Pump();
+	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the evidence decision appears with 3 answers");
+	MissionCheck(Mis->MakeChoice(1) && State->HasStoryFlag(TEXT("Evidence_Protect")) && Score(TEXT("Loyalty")) == LoyB8 + 4, "answer 2 (protect Balan's family first): Loyalty +2 again");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M6_05")) >= 3 && FVector::Dist2D(Player->GetActorLocation(), MarkerLoc(World, TEXT("TeaShop"))) < 400.f, "the midnight bus takes the player back to Tenkasi (tea shop)");
+	Mis->SkipScene();
+	StandNear(Player, RahmathC2->GetActorLocation(), RahmathC2->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("forgave Balan")), "Rahmath reacts to you forgiving Balan (Betrayal_Forgive)");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M6_05")) && State->HasStoryFlag(TEXT("Chapter6_Complete")) && State->CurrentSave->Money == 6200, "M6_05 complete: Rs. 300, Chapter6_Complete set");
+	MissionCheck(State->CurrentSave->CurrentObjective.ToString().Contains(TEXT("Chapter 6 is complete")) && Mis->GetActiveMissionId().IsNone(), "objective says Chapter 6 is complete (Chapter 7 not built)");
+	State->NewGame();
+	MissionCheck(State->LoadFromSlot(0) && State->HasStoryFlag(TEXT("Chapter6_Complete")) && State->HasStoryFlag(TEXT("Betrayal_Forgive")) && State->HasStoryFlag(TEXT("Evidence_Protect"))
+		&& State->HasStoryFlag(TEXT("Asvi_Stay")) && State->CurrentSave->Money == 6200, "after reloading, the Chapter 5 and Chapter 6 decisions and the money are back");
 	State->DeleteSlot(0);
 	HangoutCar->ExitVehicle();
 	State->NewGame();

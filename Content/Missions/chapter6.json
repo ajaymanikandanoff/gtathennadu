@@ -1,0 +1,93 @@
+{
+  "_note": "Chapter 6 'The Hidden Network' vertical slice (5 missions): warehouse and dispatch yard of FICTIONAL Veerankulam (built on a stretch of real Virudhunagar roads), a night road pursuit, and the betrayal by an ally (Clerk Balan - a draft choice) with a hard decision about the evidence. Theni is not in the map and is not used. Travel is a bus (teleportTo). Scenes live in Content/Dialogue/chapter6.json.",
+  "chapter": 6,
+  "title": "The Hidden Network",
+  "missions": [
+    {
+      "id": "M6_01",
+      "title": "Trucks at Night",
+      "next": "M6_02",
+      "reward": 100,
+      "steps": [
+        { "text": "Ask Sheru Bhai about the night lorries (E)", "flag": "Talked_Sheru_Ch6", "target": "Sheru", "targetName": "Sheru Bhai", "notice": "Sheru heard something about warehouses at Veerankulam." },
+        { "text": "Catch the night bus to Veerankulam at the Old Bus Stand", "reach": "M_OldBusStand", "radius": 700, "targetName": "Old Bus Stand", "teleportTo": "M_VeerArrival", "scene": "Bus_To_Veerankulam", "notice": "Walk onto the yellow pad at the Old Bus Stand. The ride is a bus (a short cut; no driving)." },
+        { "text": "Talk to lorry driver Mani at the junction (E)", "flag": "Talked_Mani", "target": "Mani", "targetName": "Lorry driver Mani" }
+      ]
+    },
+    {
+      "id": "M6_02",
+      "title": "The Warehouse",
+      "next": "M6_03",
+      "reward": 200,
+      "completeFlag": "Clue_Warehouse",
+      "steps": [
+        { "text": "Walk to the warehouse", "reach": "M_VeerWare", "radius": 900, "targetName": "Warehouse", "notice": "Follow the yellow pad along the road." },
+        { "text": "Talk to Watchman Durai (E)", "flag": "Talked_Durai", "target": "Durai", "targetName": "Watchman Durai" },
+        { "text": "Decide how to get at the account book", "flag": "Choice_Warehouse", "choice": {
+            "prompt": "The account book is on a table inside. Durai is the only thing between you and it.",
+            "promptTamil": "கணக்கு புத்தகம் உள்ளே மேசைல இருக்கு. உங்களுக்கும் அதுக்கும் நடுவுல துரை தான்.",
+            "options": [
+              { "label": "Slip him a few rupees for tea.", "tamil": "டீக்கு கொஞ்சம் பணம் கொடுக்கலாம்.", "setFlag": "Warehouse_Bribe", "scores": { "Profit": 1, "Law": -1 }, "scene": "Warehouse_Bribe" },
+              { "label": "Pose as a labour department inspector.", "tamil": "தொழிலாளர் துறை ஆய்வாளர் மாதிரி நடிக்கலாம்.", "setFlag": "Warehouse_Inspector", "scores": { "Truth": -1, "Profit": 1 }, "scene": "Warehouse_Inspector" },
+              { "label": "Ask honestly, for the workers' sake.", "tamil": "தொழிலாளர்களுக்காக நேர்மையா கேட்கலாம்.", "setFlag": "Warehouse_Honest", "scores": { "Community": 1, "Truth": 1 }, "scene": "Warehouse_Honest" }
+            ] } },
+        { "text": "Read the account book (E)", "flag": "Warehouse_Read", "target": "VeerLedger", "targetName": "Account book" },
+        { "text": "Photograph the account book with your phone camera", "flag": "Photo_Warehouse", "target": "VeerLedger", "targetName": "Account book", "notice": "Press P, open Camera, tap Take photo while you are next to the book." }
+      ]
+    },
+    {
+      "id": "M6_03",
+      "title": "The Dispatch Yard",
+      "next": "M6_04",
+      "reward": 150,
+      "completeFlag": "Clue_Yard",
+      "steps": [
+        { "text": "Walk to the dispatch yard down the road", "reach": "M_VeerYard", "radius": 900, "targetName": "Dispatch yard", "notice": "The lorries are dispatched from a yard further down the road." },
+        { "text": "Talk to Dispatcher Raja (E)", "flag": "Talked_Raja", "target": "Raja", "targetName": "Dispatcher Raja" },
+        { "text": "Read the lorry log (E)", "flag": "Yard_Read", "target": "VeerYardLog", "targetName": "Lorry log" },
+        { "text": "Photograph the lorry log with your phone camera", "flag": "Photo_Yard", "target": "VeerYardLog", "targetName": "Lorry log", "notice": "Press P, open Camera, tap Take photo while you are next to the log." }
+      ]
+    },
+    {
+      "id": "M6_04",
+      "title": "The Night Road",
+      "next": "M6_05",
+      "reward": 250,
+      "completeFlag": "Chase_Survived_Ch6",
+      "steps": [
+        { "text": "Walk down the road away from the yard", "reach": "M_VeerRoad", "radius": 900, "targetName": "Night road", "scene": "Men_Spotted", "notice": "Somebody is expecting you. Keep moving down the road." },
+        { "text": "RUN! Sprint (hold Shift) to the lit house at the end of the road", "reach": "M_VeerSafe", "radius": 800, "targetName": "Lit house", "chase": { "pursuers": 4, "spawn": "M_VeerChaseSpawn", "speed": 480 }, "scene": "Veer_Safe", "setFlag": "Escaped_Veer", "notice": "Four men are after you. Sprint with Shift: you are faster than they are. If they catch you, you start again." }
+      ]
+    },
+    {
+      "id": "M6_05",
+      "title": "The Betrayal",
+      "next": "",
+      "reward": 300,
+      "saveSlot": 0,
+      "completeFlag": "Chapter6_Complete",
+      "endObjective": "Chapter 6 is complete. Chapter 7 (Kadalpuram, Kanyakumari) is not built yet - explore the cities or hang out with ASVI.",
+      "steps": [
+        { "text": "Talk to Clerk Balan in the lit house (E)", "flag": "Talked_BalanSafe", "target": "BalanSafe", "targetName": "Clerk Balan" },
+        { "text": "Decide what to do about Balan", "flag": "Choice_Betrayal", "choice": {
+            "prompt": "Balan was the \"B.\" in the ledger. He took Pazhani's money, then led his men to you - because they hold his family.",
+            "promptTamil": "லெட்ஜர்ல இருந்த \"பி.\" பாலன் தான். பழனி பணம் வாங்கினான், பிறகு அவன் ஆளுங்களை உங்க கிட்ட கூட்டிட்டு வந்தான் - அவன் குடும்பம் அவங்க கையில.",
+            "options": [
+              { "label": "Forgive him and rescue his family first.", "tamil": "மன்னிச்சு அவன் குடும்பத்தை முதல்ல மீட்கலாம்.", "setFlag": "Betrayal_Forgive", "scores": { "Loyalty": 2 }, "scene": "Betrayal_Forgive" },
+              { "label": "Make everything public, his name included.", "tamil": "அவன் பெயரோட எல்லாத்தையும் வெளிப்படையா சொல்லலாம்.", "setFlag": "Betrayal_Expose", "scores": { "Truth": 2, "Community": 1, "Loyalty": -2 }, "scene": "Betrayal_Expose" },
+              { "label": "Take him to a lawyer to testify.", "tamil": "வக்கீல் கிட்ட கூட்டிட்டு போய் சாட்சி சொல்ல வைக்கலாம்.", "setFlag": "Betrayal_Court", "scores": { "Law": 2 }, "scene": "Betrayal_Court" }
+            ] } },
+        { "text": "Decide what to do with the evidence", "flag": "Choice_Evidence", "choice": {
+            "prompt": "You hold the warehouse book, the lorry log and Balan's registry copy. Releasing it now exposes Balan's family. Waiting lets Varman cover his tracks.",
+            "promptTamil": "கிடங்கு புத்தகம், லாரி பதிவேடு, பாலனோட பதிவு நகல் எல்லாம் உங்க கிட்ட. இப்போ வெளியிட்டா பாலன் குடும்பம் ஆபத்து. காத்திருந்தா வர்மன் தடயத்தை அழிப்பான்.",
+            "options": [
+              { "label": "Release it all to Priya tonight.", "tamil": "இன்றிரவே எல்லாத்தையும் பிரியா கிட்ட கொடுக்கலாம்.", "setFlag": "Evidence_Publish", "scores": { "Truth": 2, "Community": 1 }, "scene": "Evidence_Publish" },
+              { "label": "Hold it until Balan's family is safe.", "tamil": "பாலன் குடும்பம் பாதுகாப்பா இருக்கற வரை நிறுத்தி வைக்கலாம்.", "setFlag": "Evidence_Protect", "scores": { "Loyalty": 2 }, "scene": "Evidence_Protect" },
+              { "label": "Hand it to a lawyer and let the courts act.", "tamil": "வக்கீல் கிட்ட ஒப்படைத்து நீதிமன்றம் பார்த்துக்கொள்ளட்டும்.", "setFlag": "Evidence_Lawyer", "scores": { "Law": 2 }, "scene": "Evidence_Lawyer" }
+            ] } },
+        { "text": "Catch the midnight bus home at the bus stop by the lit house", "reach": "M_VeerSafe", "radius": 800, "targetName": "Bus stop", "teleportTo": "TeaShop", "scene": "Night_Bus_Home_Ch6" },
+        { "text": "Tell Rahmath Begum what happened at Veerankulam (E)", "flag": "Talked_Rahmath_Ch6", "target": "Rahmath", "targetName": "Rahmath Begum" }
+      ]
+    }
+  ]
+}

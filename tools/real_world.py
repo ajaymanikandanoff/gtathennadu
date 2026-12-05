@@ -426,6 +426,34 @@ rbox('Lawn_Lamp', K_LAWN[0], K_LAWN[1], K_LAWN[2], 700, 730, K_LAWN[3] / 2.0 + 3
 madurai_board('Lawn_Sign', K_LAWN[0], K_LAWN[1], K_LAWN[2], K_LAWN[3], 0, 300, 'Campus lawn (stand-in)')
 madurai_npc('NPC_AsviLawn', 'AsviLawn', 'ASVI', 'asvi', K_LAWN[0], K_LAWN[1], K_LAWN[2], K_LAWN[3], 0)
 
+# ---------------------------------------------------------------- Chapter 6 places (The Hidden Network, "Veerankulam")
+# Veerankulam is FICTIONAL (the Story Bible's industrial town). It is built on one 906 m road of the real Virudhunagar map data
+# (a tertiary road in the south-west of the map window, 0 of 201 samples blocked, 40 m from every named landmark). The warehouse, yard,
+# lorries, lit house and every person are fictional stand-ins. Theni is not in the map and is not used.
+V_ARR = (3533712.0, 1758234.0, 171.9, 800.0)
+madurai_board('Veer_Junction_Sign', V_ARR[0], V_ARR[1], V_ARR[2], V_ARR[3], 0, 300, 'Veerankulam Junction (fictional)')
+madurai_npc('NPC_Mani', 'Mani', 'Lorry driver Mani', 'ajay', V_ARR[0], V_ARR[1], V_ARR[2], V_ARR[3], 1500)
+V_WARE = (3499326.0, 1761342.0, -152.9, 800.0)
+madurai_site('Warehouse', *V_WARE[:2], V_WARE[2], V_WARE[3], 2500, 1200, 700, 'stone', 'teared')
+madurai_board('Warehouse_Sign', V_WARE[0], V_WARE[1], V_WARE[2], V_WARE[3], 0, 760, 'Veerankulam Warehouse (fictional)')
+madurai_npc('NPC_Durai', 'Durai', 'Watchman Durai', 'ajay', V_WARE[0], V_WARE[1], V_WARE[2], V_WARE[3], -700)
+nellai_stake('VeerLedger', 'VeerLedger', 'WarehouseExamine', 'Photo_Warehouse', 'Read the account book', V_WARE[0], V_WARE[1], V_WARE[2], V_WARE[3], 700)
+V_YARD = (3489639.0, 1744691.0, -106.8, 800.0)
+madurai_site('Yard', *V_YARD[:2], V_YARD[2], V_YARD[3], 2000, 800, 450, 'shop4', 'teared')
+for k_ in range(2):
+    lx0 = -1700 + k_ * 1900
+    rbox('Yard_Lorry_%d' % k_, V_YARD[0], V_YARD[1], V_YARD[2], lx0, lx0 + 900, -V_YARD[3] / 2.0 - 650, -V_YARD[3] / 2.0 - 250, 0, 300, 'bus2' if k_ else 'bus')
+madurai_board('Yard_Sign', V_YARD[0], V_YARD[1], V_YARD[2], V_YARD[3], 0, 520, 'Dispatch Yard (fictional)')
+madurai_npc('NPC_Raja', 'Raja', 'Dispatcher Raja', 'ajay', V_YARD[0], V_YARD[1], V_YARD[2], V_YARD[3], -700)
+nellai_stake('VeerYardLog', 'VeerYardLog', 'YardExamine', 'Photo_Yard', 'Read the lorry log', V_YARD[0], V_YARD[1], V_YARD[2], V_YARD[3], 700)
+# the night road: the same road continues south; the pursuers start 30 m north of the player and Balan's lit house is 150 m south
+V_ROAD = (3487297.0, 1731951.0)
+V_CHASE_SPAWN = (3487649.0, 1734930.0)
+V_SAFE = (3486323.0, 1716990.0, -94.7, 800.0)
+madurai_site('LitHouse', *V_SAFE[:2], V_SAFE[2], V_SAFE[3], 800, 500, 300, 'templelight', 'teared')
+madurai_board('LitHouse_Sign', V_SAFE[0], V_SAFE[1], V_SAFE[2], V_SAFE[3], 0, 380, 'Lit house (fictional)')
+madurai_npc('NPC_BalanSafe', 'BalanSafe', 'Clerk Balan', 'ajay', V_SAFE[0], V_SAFE[1], V_SAFE[2], V_SAFE[3], 0)
+
 # ---------------------------------------------------------------- destination and mission pads
 # Ids starting "M_" are mission-only pads shown only while a mission step uses them.
 for dest_id, x, y, radius in (('TeaShop', A['teaRoad'][0], A['teaRoad'][1], 500.0),
@@ -442,7 +470,10 @@ for dest_id, x, y, radius in (('TeaShop', A['teaRoad'][0], A['teaRoad'][1], 500.
                               ('M_NellaiRoad', N_ROAD[0], N_ROAD[1], 400.0), ('M_NellaiChaseSpawn', N_CHASE_SPAWN[0], N_CHASE_SPAWN[1], 300.0),
                               ('M_NellaiSafe', N_SAFE[0], N_SAFE[1], 700.0),
                               ('M_KalGate', K_GATE[0], K_GATE[1], 600.0), ('M_KalCanteen', K_CANT[0], K_CANT[1], 800.0),
-                              ('M_KalAud', K_AUD[0], K_AUD[1], 800.0), ('M_KalLawn', K_LAWN[0], K_LAWN[1], 800.0)):
+                              ('M_KalAud', K_AUD[0], K_AUD[1], 800.0), ('M_KalLawn', K_LAWN[0], K_LAWN[1], 800.0),
+                              ('M_VeerArrival', V_ARR[0], V_ARR[1], 600.0), ('M_VeerWare', V_WARE[0], V_WARE[1], 800.0),
+                              ('M_VeerYard', V_YARD[0], V_YARD[1], 800.0), ('M_VeerRoad', V_ROAD[0], V_ROAD[1], 400.0),
+                              ('M_VeerChaseSpawn', V_CHASE_SPAWN[0], V_CHASE_SPAWN[1], 300.0), ('M_VeerSafe', V_SAFE[0], V_SAFE[1], 700.0)):
     marker = eas.spawn_actor_from_class(unreal.TMDestinationMarker, unreal.Vector(x, y, 1))
     marker.set_actor_label('Destination_' + dest_id)
     marker.set_editor_property('destination_id', dest_id)

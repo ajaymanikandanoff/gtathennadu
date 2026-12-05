@@ -72,12 +72,11 @@
     {
       "id": "M5_05",
       "title": "Nambikkai",
-      "next": "",
+      "next": "M6_01",
       "reward": 300,
       "saveSlot": 0,
       "sharedWithAsvi": true,
       "completeFlag": "Chapter5_Complete",
-      "endObjective": "Chapter 5 is complete. Chapter 6 (The Hidden Network, Veerankulam and Theni) is not built yet - explore the cities or hang out with ASVI.",
       "steps": [
         { "text": "Catch the last bus home from the university gate", "reach": "M_KalGate", "radius": 700, "targetName": "University gate", "teleportTo": "TeaShop", "scene": "Bus_Home_Ch5" },
         { "text": "Have tea with Sheru Bhai at the tea stall (E)", "flag": "Talked_Sheru_Ch5", "target": "Sheru", "targetName": "Sheru Bhai" }

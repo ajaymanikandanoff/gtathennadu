@@ -1,0 +1,554 @@
+{
+  "_note": "DRAFT Tamil lines for Chapter 6 (The Hidden Network). Written by an AI assistant: MUST be reviewed and corrected by a fluent Tamil speaker before release. English is the subtitle. Veerankulam is FICTIONAL (the Story Bible names it as an industrial town); here it is built on a stretch of real Virudhunagar roads. Theni is not in the map and is not used. All characters are fictional. The betrayer (Clerk Balan, the Madurai records clerk from Chapter 3) is a draft choice: the Story Bible only says \"an ally\".",
+  "scenes": {
+    "Sheru_Trucks_Go": {
+      "setFlag": "Talked_Sheru_Ch6",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "ஆஸ்வி ஊரை விட்டு போகப்போறான்னு கேள்விப்பட்டேன். இனிமே நீ தனியா தான் இருக்கணும் போல.",
+          "english": "I heard Asvi may be leaving town. Looks like you will be on your own soon."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "வீராங்குளத்துல இரவுல லாரிகள் வந்து போகுது. கிடங்குல என்னவோ நடக்குது. மணின்னு ஒரு லாரி டிரைவர் உன்னை சந்திப்பான்.",
+          "english": "At night lorries come and go at Veerankulam. Something is going on in the warehouse. A lorry driver named Mani will meet you."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "தனியா இல்ல அண்ணா. ஆஸ்வி போன்ல இருப்பா.",
+          "english": "Not alone, anna. Asvi will be on the phone."
+        }
+      ]
+    },
+    "Sheru_Trucks": {
+      "setFlag": "Talked_Sheru_Ch6",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "வீராங்குளத்துல இரவுல லாரிகள் வந்து போகுது. கிடங்குல என்னவோ நடக்குது. மணின்னு ஒரு லாரி டிரைவர் உன்னை சந்திப்பான்.",
+          "english": "At night lorries come and go at Veerankulam. Something is going on in the warehouse. A lorry driver named Mani will meet you."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "சரி அண்ணா, நான் போய் பார்க்கிறேன்.",
+          "english": "All right anna, I will go and see."
+        }
+      ]
+    },
+    "Sheru_Ch6_Idle": {
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "வீராங்குளம் பஸ் ஸ்டாண்ட்ல ஏறு. கவனமா போ.",
+          "english": "Take the bus at the bus stand to Veerankulam. Be careful."
+        }
+      ]
+    },
+    "Bus_To_Veerankulam": {
+      "notice": "Veerankulam (a fictional town, built on a stretch of real Virudhunagar roads). The bus is a short cut.",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "இரவு பஸ் வீராங்குளம் நோக்கி கிளம்பியது. இருட்டுல கிடங்குகள் வரிசையா தெரிஞ்சது.",
+          "english": "The night bus heads for Veerankulam. Warehouses line up in the dark."
+        },
+        {
+          "speaker": "ASVI (phone)",
+          "tamil": "அஜய், ஜாக்கிரதை. எனக்கு மெசேஜ் போடு. நான் இங்க இருந்து கண்காணிக்கிறேன்.",
+          "english": "Ajay, be careful. Message me. I will keep watch from here."
+        }
+      ]
+    },
+    "Mani_Meet": {
+      "setFlag": "Talked_Mani",
+      "lines": [
+        {
+          "speaker": "Lorry driver Mani",
+          "tamil": "நீங்க தான் ஷேரு சொன்ன பையனா? நான் மணி. மூணு மாசமா இந்த கிடங்குக்கு லாரி ஓட்டறேன்.",
+          "english": "You are the boy Sheru mentioned? I am Mani. I have been driving lorries to this warehouse for three months."
+        },
+        {
+          "speaker": "Lorry driver Mani",
+          "tamil": "பெட்டிக்குள்ள என்ன இருக்குன்னு எனக்கு தெரியாது. ஆனா கணக்கு புத்தகம் கிடங்குல இருக்கு. காவலாளி துரை கிட்ட பேசிப் பாருங்க.",
+          "english": "I do not know what is in the crates. But the account book is in the warehouse. Try talking to the watchman, Durai."
+        }
+      ]
+    },
+    "Mani_Idle": {
+      "lines": [
+        {
+          "speaker": "Lorry driver Mani",
+          "tamil": "கிடங்கு அந்த பக்கம். சீக்கிரம் போங்க.",
+          "english": "The warehouse is that way. Hurry."
+        }
+      ]
+    },
+    "Durai_Meet": {
+      "setFlag": "Talked_Durai",
+      "lines": [
+        {
+          "speaker": "Watchman Durai",
+          "tamil": "யார் நீ? இது தனியார் கிடங்கு. உள்ளே வர அனுமதி இல்ல.",
+          "english": "Who are you? This is a private warehouse. No entry."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "கணக்கு புத்தகத்தை ஒரு முறை பார்க்கணும்.",
+          "english": "I only need to look at the account book once."
+        },
+        {
+          "speaker": "Watchman Durai",
+          "tamil": "ஹா! அது எளிதான விஷயம் இல்ல. ஆனா... ஏதாவது வழி இருக்கலாம்.",
+          "english": "Ha! That is not easy. But... there may be a way."
+        }
+      ]
+    },
+    "Durai_Idle": {
+      "lines": [
+        {
+          "speaker": "Watchman Durai",
+          "tamil": "சீக்கிரம் பாருங்க. முதலாளி வர்றதுக்குள்ள போங்க.",
+          "english": "Look quickly. Be gone before the boss arrives."
+        }
+      ]
+    },
+    "Warehouse_Bribe": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "அண்ணா, டீ குடிக்க கொஞ்சம் பணம் வச்சுக்கோங்க.",
+          "english": "Anna, keep a little money for tea."
+        },
+        {
+          "speaker": "Watchman Durai",
+          "tamil": "நான் ஒன்னும் பார்க்கலை. புத்தகம் மேசைல இருக்கு.",
+          "english": "I saw nothing. The book is on the table."
+        }
+      ]
+    },
+    "Warehouse_Inspector": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "நான் தொழிலாளர் துறை ஆய்வாளர். கணக்குகளை சரிபார்க்க வந்தேன்.",
+          "english": "I am a labour department inspector. I came to verify the accounts."
+        },
+        {
+          "speaker": "Watchman Durai",
+          "tamil": "ஆய்வாளரா? ஐயா, மன்னிக்கணும்! உள்ளே வாங்க!",
+          "english": "An inspector? Sir, forgive me! Please come in!"
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "பொய் வேலை செய்தது. ஆனா உங்க நெஞ்சு படபடத்தது.",
+          "english": "The lie worked. But your heart was pounding."
+        }
+      ]
+    },
+    "Warehouse_Honest": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "அண்ணா, இங்க வேலை செய்றவங்க சம்பளம் சரியா வருதா? கணக்கு புத்தகம் அதுக்கு உதவும்.",
+          "english": "Anna, do the workers here get paid properly? The account book may help them."
+        },
+        {
+          "speaker": "Watchman Durai",
+          "tamil": "மூணு மாசமா சம்பளம் பாதி தான்... சரி, பாருங்க. யாருக்கும் சொல்லாதீங்க.",
+          "english": "Half pay for three months... all right, look. Tell no one."
+        }
+      ]
+    },
+    "WarehouseExamine": {
+      "setFlag": "Warehouse_Read",
+      "notice": "Clue: the warehouse holds copies of the deeds, and a \"B.\" at the Madurai records office is paid monthly.",
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "ஏற்றுமதி பதிவு: \"பழனி - மதுரை அலுவலகம் வழி\". இங்கே பாரு, எல்லா நில பத்திரங்களோட நகல்களும் இங்க சேர்ந்திருக்கு!",
+          "english": "Shipment record: \"Pazhani - via the Madurai office\". Look, copies of all the land deeds are collected here!"
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "மாத கடைசியில \"பி.\" என்பவருக்கு ஐந்து மாசமா பணம் போயிருக்கு. மதுரை பதிவு அலுவலகம்.",
+          "english": "\"B.\" has been paid every month-end for five months. Madurai records office."
+        },
+        {
+          "speaker": "ASVI (phone)",
+          "tamil": "போட்டோ எடு அஜய். \"பி.\" யார்னு பின்னாடி பார்க்கலாம்.",
+          "english": "Take a photo, Ajay. We will find out who \"B.\" is later."
+        }
+      ]
+    },
+    "Raja_Meet": {
+      "setFlag": "Talked_Raja",
+      "lines": [
+        {
+          "speaker": "Dispatcher Raja",
+          "tamil": "யார் நீங்க? யார் சொல்லி வந்தீங்க? இங்க கேள்வி கேட்கறது எனக்கு பிடிக்காது.",
+          "english": "Who are you? Who sent you? I do not like questions here."
+        },
+        {
+          "speaker": "Dispatcher Raja",
+          "tamil": "இன்னைக்கு ராத்திரி பழனி அண்ணனும் வர்மன் ஐயாவும் வராங்க. பத்திரிகைகாரி விஷயம் எல்லாருக்கும் தெரிஞ்சிடுச்சு.",
+          "english": "Tonight Pazhani anna and Varman sir are coming. Everyone knows about the journalist business."
+        }
+      ]
+    },
+    "Raja_Idle": {
+      "lines": [
+        {
+          "speaker": "Dispatcher Raja",
+          "tamil": "போங்க இங்க இருந்து.",
+          "english": "Go away from here."
+        }
+      ]
+    },
+    "YardExamine": {
+      "setFlag": "Yard_Read",
+      "notice": "Clue: the yard log says \"B.\" in Madurai confirmed you were coming.",
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "வண்டி பதிவேடு: \"மதுரை நண்பர் (பி.) உறுதிப்படுத்தினார் - பத்திரிகைகாரி மற்றும் பையன் வீராங்குளம் வருவாங்க.\"",
+          "english": "Vehicle log: \"Madurai friend (B.) confirms - journalist and the boy will come to Veerankulam.\""
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "அப்படின்னா... \"பி.\"... பாலன்?",
+          "english": "So... \"B.\" ... Balan?"
+        },
+        {
+          "speaker": "ASVI (phone)",
+          "tamil": "இல்லை... இருக்கக் கூடாது. போட்டோ எடு அஜய், பிறகு கவனமா இரு.",
+          "english": "No... it cannot be. Take the photo, Ajay, then be careful."
+        }
+      ]
+    },
+    "Men_Spotted": {
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "சாலையில் இறங்கினீங்க. பின்னாடி ஹெட்லைட் வெளிச்சம். நான்கு பேர் ஓடி வந்தாங்க.",
+          "english": "You step onto the road. Headlights behind you. Four men come running."
+        },
+        {
+          "speaker": "Pazhani's man",
+          "tamil": "அவன் தான்! மதுரை நண்பர் சொன்னது சரி - இந்த வழியா தான் வருவான்!",
+          "english": "That is him! The Madurai friend was right - he would come this way!"
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "பாலன்... ஓடு, சீக்கிரம்!",
+          "english": "Balan... run, quickly!"
+        }
+      ]
+    },
+    "Veer_Safe": {
+      "setFlag": "Escaped_Veer",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "சாலையின் முடிவில் ஒரு சிறிய வீடு. கதவு திறந்தது. உள்ளே பாலன்.",
+          "english": "At the end of the road, a small house. The door opens. Balan is inside."
+        },
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "அஜய்! உள்ளே வா, சீக்கிரம்!",
+          "english": "Ajay! Come in, quickly!"
+        }
+      ]
+    },
+    "BalanSafe_Meet": {
+      "setFlag": "Talked_BalanSafe",
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "பாலன்... அவங்க எப்படி எங்களை பின்தொடர்ந்தாங்க? \"பி.\" நீ தானா?",
+          "english": "Balan... how did they follow us? Are you \"B.\"?"
+        },
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "...ஆமா. என்னை மன்னிச்சிடு அஜய். என் குடும்பத்தை அவங்க பிடிச்சு வச்சிருக்காங்க. நீங்க வர்ற இடத்தை சொல்லலைன்னா...",
+          "english": "...Yes. Forgive me, Ajay. They are holding my family. If I did not tell them where you would be..."
+        },
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "ஐந்து மாசம் பணம் வாங்கினேன் - முதல்ல என் மகளோட அறுவை சிகிச்சைக்கு. அப்புறம் அவங்க என்னை விடலை.",
+          "english": "I took money for five months - first for my daughter's surgery. Then they would not let me go."
+        }
+      ]
+    },
+    "BalanSafe_Idle": {
+      "lines": [
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "என்ன செய்யப் போற அஜய்?",
+          "english": "What are you going to do, Ajay?"
+        }
+      ]
+    },
+    "Betrayal_Forgive": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "பாலன், நீ செய்தது தப்பு. ஆனா நீ உதவியும் செய்த. உன் குடும்பத்தை முதல்ல மீட்கலாம்.",
+          "english": "Balan, what you did was wrong. But you helped us too. Let us get your family out first."
+        },
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "நான் இதுக்கு தகுதியானவன் இல்ல... நன்றி அஜய். இனிமே நான் உங்க பக்கம் தான்.",
+          "english": "I do not deserve this... thank you, Ajay. From now on I am on your side."
+        }
+      ]
+    },
+    "Betrayal_Expose": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "பாலன், இப்போ நீ பேசு. எல்லா ஆதாரத்தோடயும் உன் பெயரையும் வெளிப்படையா சொல்றேன்.",
+          "english": "Balan, speak now. I will make everything public, your name too."
+        },
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "அப்படி செய்தா என் குடும்பம்...! சரி, உண்மை தான் முக்கியம். செய்யுங்க.",
+          "english": "If you do that my family...! All right, the truth matters most. Do it."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "அவன் கண்கள் ஈரமாயின. அறையில் அமைதி கனத்தது.",
+          "english": "His eyes filled. Silence weighed heavy in the room."
+        }
+      ]
+    },
+    "Betrayal_Court": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "பாலன், நீ சட்டத்துக்கு முன்னாடி சாட்சி சொல்லணும். வக்கீல் கிட்ட போவோம்.",
+          "english": "Balan, you must testify before the law. We will go to a lawyer."
+        },
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "சட்டம்... சரி. சட்டம் என்னை காப்பாத்தும்னா நான் தயார்.",
+          "english": "The law... all right. If the law will protect me, I am ready."
+        }
+      ]
+    },
+    "Evidence_Publish": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "எல்லா ஆதாரத்தையும் இப்போவே பிரியா கிட்ட கொடுக்கிறேன். நாளைக்கு எல்லாரும் தெரிஞ்சுக்கட்டும்.",
+          "english": "I will give all the evidence to Priya right now. Let everyone know tomorrow."
+        },
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "அப்படின்னா என் குடும்பத்தை இன்றிரவே மீட்கணும்.",
+          "english": "Then my family must be rescued tonight."
+        }
+      ]
+    },
+    "Evidence_Protect": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "ஆதாரத்தை இப்போ வெளியிட மாட்டேன். முதல்ல பாலனோட குடும்பம் பத்திரமா இருக்கணும்.",
+          "english": "I will not release the evidence yet. First Balan's family must be safe."
+        },
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "அஜய், இது உனக்கு பெரிய இழப்பு. ஆனா நீ என் மகளோட உயிரை காப்பாத்தின.",
+          "english": "Ajay, this costs you dearly. But you saved my daughter's life."
+        }
+      ]
+    },
+    "Evidence_Lawyer": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "ஆதாரத்தை வக்கீல் கிட்ட ஒப்படைக்கிறேன். சட்டப்படி நடக்கட்டும்.",
+          "english": "I will hand the evidence to a lawyer. Let it proceed by law."
+        },
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "மெதுவா போகும். ஆனா நிச்சயம் போகும்.",
+          "english": "It will be slow. But it will certainly move."
+        }
+      ]
+    },
+    "Night_Bus_Home_Ch6": {
+      "notice": "Back in Tenkasi.",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "நள்ளிரவு பஸ் தென்காசி நோக்கி. பாலன் உறங்கிவிட்டான். நீ ஜன்னலுக்கு வெளியே இருட்டை பார்த்துக்கிட்டு இருந்த.",
+          "english": "The midnight bus heads for Tenkasi. Balan sleeps. You watch the dark outside the window."
+        }
+      ]
+    },
+    "Rahmath_Ch6_Forgive": {
+      "setFlag": "Talked_Rahmath_Ch6",
+      "lines": [
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "பாலனை மன்னிச்சியா? அது பெரிய மனசு அஜய். ஆனா ஊர் என்ன சொல்லும்னு தெரியலை.",
+          "english": "You forgave Balan? That is a big heart, Ajay. But who knows what the town will say."
+        },
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "இனி கடைசி கட்டம் அஜய். கன்னியாகுமரி கடற்கரையில வேலை முடியணும்.",
+          "english": "The final stage now, Ajay. The work must be finished on the Kanyakumari coast."
+        }
+      ]
+    },
+    "Rahmath_Ch6_Expose": {
+      "setFlag": "Talked_Rahmath_Ch6",
+      "lines": [
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "பாலன் பெயரை வெளிப்படையா சொல்றேன்னு சொன்னியா? உண்மை முக்கியம் தான், ஆனா மனுஷங்களும் முக்கியம்.",
+          "english": "You said you would expose Balan by name? Truth matters, but so do people."
+        },
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "இனி கடைசி கட்டம் அஜய். கன்னியாகுமரி கடற்கரையில வேலை முடியணும்.",
+          "english": "The final stage now, Ajay. The work must be finished on the Kanyakumari coast."
+        }
+      ]
+    },
+    "Rahmath_Ch6_Court": {
+      "setFlag": "Talked_Rahmath_Ch6",
+      "lines": [
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "சட்டத்துக்கு போகலாம்னு முடிவு பண்ணியா? மெதுவா போகும், ஆனா சரியான வழி.",
+          "english": "You decided to go the lawful way? It will be slow, but it is the right path."
+        },
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "இனி கடைசி கட்டம் அஜய். கன்னியாகுமரி கடற்கரையில வேலை முடியணும்.",
+          "english": "The final stage now, Ajay. The work must be finished on the Kanyakumari coast."
+        }
+      ]
+    },
+    "Rahmath_Ch6": {
+      "setFlag": "Talked_Rahmath_Ch6",
+      "lines": [
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "வீராங்குளம் போய் வந்தியா? டீ குடி, முகம் களைச்சு இருக்கே.",
+          "english": "You went to Veerankulam? Have tea, you look worn out."
+        },
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "இனி கடைசி கட்டம் அஜய். கன்னியாகுமரி கடற்கரையில வேலை முடியணும்.",
+          "english": "The final stage now, Ajay. The work must be finished on the Kanyakumari coast."
+        }
+      ]
+    }
+  },
+  "npcs": {
+    "Sheru": {
+      "name": "Sheru Bhai",
+      "talks": [
+        {
+          "requiresMission": "M6_01",
+          "requiresFlag": "Asvi_Go",
+          "unlessFlag": "Talked_Sheru_Ch6",
+          "scene": "Sheru_Trucks_Go"
+        },
+        {
+          "requiresMission": "M6_01",
+          "unlessFlag": "Talked_Sheru_Ch6",
+          "scene": "Sheru_Trucks"
+        },
+        {
+          "requiresMission": "M6_01",
+          "scene": "Sheru_Ch6_Idle"
+        }
+      ]
+    },
+    "Mani": {
+      "name": "Lorry driver Mani",
+      "talks": [
+        {
+          "requiresMission": "M6_01",
+          "unlessFlag": "Talked_Mani",
+          "scene": "Mani_Meet"
+        },
+        {
+          "scene": "Mani_Idle"
+        }
+      ]
+    },
+    "Durai": {
+      "name": "Watchman Durai",
+      "talks": [
+        {
+          "requiresMission": "M6_02",
+          "unlessFlag": "Talked_Durai",
+          "scene": "Durai_Meet"
+        },
+        {
+          "scene": "Durai_Idle"
+        }
+      ]
+    },
+    "Raja": {
+      "name": "Dispatcher Raja",
+      "talks": [
+        {
+          "requiresMission": "M6_03",
+          "unlessFlag": "Talked_Raja",
+          "scene": "Raja_Meet"
+        },
+        {
+          "scene": "Raja_Idle"
+        }
+      ]
+    },
+    "BalanSafe": {
+      "name": "Clerk Balan",
+      "talks": [
+        {
+          "requiresMission": "M6_05",
+          "unlessFlag": "Talked_BalanSafe",
+          "scene": "BalanSafe_Meet"
+        },
+        {
+          "scene": "BalanSafe_Idle"
+        }
+      ]
+    },
+    "Rahmath": {
+      "name": "Rahmath Begum",
+      "talks": [
+        {
+          "requiresMission": "M6_05",
+          "requiresFlag": "Betrayal_Forgive",
+          "unlessFlag": "Talked_Rahmath_Ch6",
+          "scene": "Rahmath_Ch6_Forgive"
+        },
+        {
+          "requiresMission": "M6_05",
+          "requiresFlag": "Betrayal_Expose",
+          "unlessFlag": "Talked_Rahmath_Ch6",
+          "scene": "Rahmath_Ch6_Expose"
+        },
+        {
+          "requiresMission": "M6_05",
+          "requiresFlag": "Betrayal_Court",
+          "unlessFlag": "Talked_Rahmath_Ch6",
+          "scene": "Rahmath_Ch6_Court"
+        },
+        {
+          "requiresMission": "M6_05",
+          "unlessFlag": "Talked_Rahmath_Ch6",
+          "scene": "Rahmath_Ch6"
+        }
+      ]
+    }
+  }
+}
