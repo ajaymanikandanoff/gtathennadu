@@ -447,11 +447,12 @@ void ATMRealWorld::Build()
 				// a long road near the city centre for tests (roads from the map download can start far outside the building area)
 				int32 Near = 0; double NearD = TNumericLimits<double>::Max();
 				for (int32 i = 0; i < Pts.Num(); ++i) { const double D = Pts[i].Size(); if (D < NearD) { NearD = D; Near = i; } }
-				if (NearD < SampleRoadDist && Near + 30 <= Pts.Num())
+				if (NearD < SampleRoadDist && Pts.Num() >= 30)
 				{
 					SampleRoadDist = NearD;
 					SampleRoadLocal.Reset();
-					for (int32 i = Near; i < FMath::Min(Pts.Num(), Near + 60); ++i) { SampleRoadLocal.Add(Pts[i]); }
+					const int32 First = (Near + 30 <= Pts.Num()) ? Near : FMath::Max(0, Pts.Num() - 60);
+					for (int32 i = First; i < FMath::Min(Pts.Num(), First + 60); ++i) { SampleRoadLocal.Add(Pts[i]); }
 				}
 			}
 			++RoadCount;

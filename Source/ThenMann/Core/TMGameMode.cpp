@@ -1597,6 +1597,45 @@ void ATMGameMode::RunRealismSelfTest()
 		}
 	}
 
+	// ---------- the shortened highway between Tenkasi and Tirunelveli
+	{
+		ATMRealWorld *Tenkasi = nullptr, *Tvl = nullptr, *Hwy = nullptr;
+		for (TActorIterator<ATMRealWorld> It(World); It; ++It)
+		{
+			if (It->CityName == TEXT("Tenkasi")) { Tenkasi = *It; }
+			else if (It->CityName == TEXT("Tirunelveli")) { Tvl = *It; }
+			else if (It->CityName.StartsWith(TEXT("Highway"))) { Hwy = *It; }
+		}
+		RealismCheck(Hwy && Hwy->IsBuilt() && Hwy->GetRoadCount() == 1, "the Tenkasi - Tirunelveli highway exists as one road");
+		if (Hwy && Tenkasi && Tvl)
+		{
+			const TArray<FVector2D> H = Hwy->GetSampleRoadWorld();
+			double LenCm = 0.0;
+			for (int32 i = 0; i + 1 < H.Num(); ++i) { LenCm += FVector2D::Distance(H[i], H[i + 1]); }
+			UE_LOG(LogTemp, Display, TEXT("TM REALISM measured: highway has %d points, %.2f km long (real straight line between the two cities is 51 km, game gap shortened)"), H.Num(), LenCm / 100000.0);
+			RealismCheck(H.Num() >= 30 && LenCm > 100000.0, "the highway is longer than 1 km");
+			// a car-sized sweep along the whole highway meets nothing (no building across it)
+			int32 Blocked = 0;
+			FCollisionQueryParams SQ(SCENE_QUERY_STAT(TMHighway), false, Player);
+			for (int32 i = 0; i + 1 < H.Num(); ++i)
+			{
+				if (i % 4 == 0)
+				{
+					Tenkasi->EnsureLoadedAround(FVector(H[i].X, H[i].Y, 0.f), 25000.f);
+					Tvl->EnsureLoadedAround(FVector(H[i].X, H[i].Y, 0.f), 25000.f);
+				}
+				FHitResult SH;
+				if (World->SweepSingleByChannel(SH, FVector(H[i].X, H[i].Y, 120.f), FVector(H[i + 1].X, H[i + 1].Y, 120.f), FQuat::Identity, ECC_Visibility, FCollisionShape::MakeCapsule(110.f, 100.f), SQ))
+				{
+					++Blocked;
+					UE_LOG(LogTemp, Display, TEXT("TM REALISM measured: highway segment %d of %d blocked at (%.0f, %.0f) by %s"), i, H.Num() - 1, SH.ImpactPoint.X, SH.ImpactPoint.Y, SH.GetActor() ? *SH.GetActor()->GetActorLabel() : TEXT("?"));
+				}
+			}
+			UE_LOG(LogTemp, Display, TEXT("TM REALISM measured: car-size sweep along the highway: %d of %d segments blocked"), Blocked, H.Num() - 1);
+			RealismCheck(Blocked == 0, "a car-size sweep along the whole highway meets no building");
+		}
+	}
+
 	// ---------- title screen
 	State->NewGame();
 	UTMStartScreenWidget* Start = PC->OpenStartScreen();
