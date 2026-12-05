@@ -285,6 +285,77 @@ except Exception as e:
 gate_x, gate_y = em[0] + ox * 1000, em[1] + oy * 1000
 npc('NPC_Murugesan', 'Murugesan', 'Murugesan', 'ajay', em[0] + ox * 1800 - oy * 500, em[1] + oy * 1800 + ox * 500, gyaw + 180)
 
+# ---------------------------------------------------------------- Chapter 3 places (Madurai Nights)
+# Every site below sits beside a REAL Madurai road point (from Content/World/madurai_world.json, checked against the building
+# footprints so the stand-ins do not overlap a satellite-detected building). The showroom, theatre and night market are FICTIONAL
+# stand-in boxes; their positions are chosen, not copied from real businesses. Frame: game cm, local +X along the road, +Y to its left.
+def madurai_site(name, rx, ry, yaw, wd, hx, depth, height, color, roof=None, side=1):
+    y0, y1 = side * (wd / 2.0 + 250.0), side * (wd / 2.0 + 250.0 + depth)
+    lo, hi = min(y0, y1), max(y0, y1)
+    rbox(name + '_Body', rx, ry, yaw, -hx, hx, lo, hi, 0, height, color)
+    rbox(name + '_Roof', rx, ry, yaw, -hx - 60, hx + 60, lo - 60, hi + 60, height, height + 40, roof or 'teared')
+
+
+def madurai_board(name, rx, ry, yaw, wd, lx, z, text, side=1):
+    bx, by = wp(rx, ry, yaw, lx, side * (wd / 2.0 + 230.0))
+    try:
+        tb = eas.spawn_actor_from_class(unreal.TextRenderActor, unreal.Vector(bx, by, z), unreal.Rotator(0, yaw - 90.0 * side, 0))
+        tb.set_actor_label(name)
+        tc = tb.get_editor_property('text_render')
+        tc.set_editor_property('text', unreal.Text(text))
+        tc.set_editor_property('world_size', 130.0)
+        tc.set_editor_property('horizontal_alignment', unreal.HorizTextAligment.EHTA_CENTER)
+        tc.set_editor_property('text_render_color', unreal.Color(255, 240, 200, 255))
+    except Exception as e:
+        unreal.log_warning('MADURAI_BOARD_SKIPPED %s: %s' % (name, e))
+
+
+def madurai_npc(label, npc_id, display, who, rx, ry, yaw, wd, lx, side=1):
+    x, y = wp(rx, ry, yaw, lx, side * (wd / 2.0 + 150.0))
+    return npc(label, npc_id, display, who, x, y, yaw - 90.0 * side)
+
+
+# arrival: the Periyar bus stand road point of tools/build_city_life.py
+M_ARR = (5144261.0, 1744056.0, 72.54, 350.0)
+madurai_npc('NPC_Priya', 'Priya', 'Priya Dharshini', 'afi', M_ARR[0], M_ARR[1], M_ARR[2], M_ARR[3], 1500)
+# Sri Vengai Motors showroom (fictional)
+M_SHOW = (5160134.0, 1763067.0, -123.0, 900.0)
+madurai_site('Showroom', *M_SHOW[:2], M_SHOW[2], M_SHOW[3], 1500, 1800, 520, 'stone', 'teared')
+madurai_board('Showroom_Sign', M_SHOW[0], M_SHOW[1], M_SHOW[2], M_SHOW[3], 0, 640, 'Sri Vengai Motors (fictional)')
+madurai_npc('NPC_Raghavan', 'Raghavan', 'Manager Raghavan', 'ajay', M_SHOW[0], M_SHOW[1], M_SHOW[2], M_SHOW[3], -500)
+lx_, ly_ = wp(M_SHOW[0], M_SHOW[1], M_SHOW[2], 700, M_SHOW[3] / 2.0 + 480.0)
+ledger = eas.spawn_actor_from_class(unreal.TMSurveyStake, unreal.Vector(lx_, ly_, 85))
+ledger.set_actor_label('ShowroomLedger')
+ledger.set_actor_scale3d(unreal.Vector(0.8, 0.5, 0.5))
+ledger.set_actor_rotation(unreal.Rotator(0, M_SHOW[2], 0), False)
+ledger.set_editor_property('tags', [unreal.Name('ShowroomLedger')])
+ledger.set_editor_property('scene_id', unreal.Name('LedgerExamine'))
+ledger.set_editor_property('photo_flag', unreal.Name('Photo_Ledger'))
+ledger.set_editor_property('photo_range', 500.0)
+ledger.set_editor_property('prompt_text', unreal.Text('Read the dispatch ledger'))
+try:
+    lm = mat('templelight')
+    if lm:
+        ledger.get_editor_property('mesh').set_material(0, lm)
+except Exception as e:
+    unreal.log_warning('LEDGER_MATERIAL_SKIPPED: %s' % e)
+# Vengai Talkies theatre (fictional)
+M_THEA = (5179963.0, 1781012.0, -33.0, 900.0)
+madurai_site('Theatre', *M_THEA[:2], M_THEA[2], M_THEA[3], 1800, 2000, 900, 'temple', 'gold')
+madurai_board('Theatre_Sign', M_THEA[0], M_THEA[1], M_THEA[2], M_THEA[3], 0, 1000, 'Vengai Talkies (fictional)')
+madurai_npc('NPC_Balan', 'Balan', 'Clerk Balan', 'ajay', M_THEA[0], M_THEA[1], M_THEA[2], M_THEA[3], -700)
+# night market: a row of stalls beside the chase road (fictional stand-ins)
+M_MKT = (5196088.0, 1787047.0, 147.0, 550.0)
+for k_ in range(5):
+    lx0 = -1800 + k_ * 720
+    rbox('Market_Stall_%d' % k_, M_MKT[0], M_MKT[1], M_MKT[2], lx0, lx0 + 420, M_MKT[3] / 2.0 + 250, M_MKT[3] / 2.0 + 650, 0, 230, 'shop4' if k_ % 2 else 'wood')
+    rbox('Market_Awning_%d' % k_, M_MKT[0], M_MKT[1], M_MKT[2], lx0 - 40, lx0 + 460, M_MKT[3] / 2.0 + 200, M_MKT[3] / 2.0 + 700, 230, 255, 'teared')
+madurai_board('Market_Sign', M_MKT[0], M_MKT[1], M_MKT[2], M_MKT[3], 0, 420, 'Night Market (fictional)')
+# the chase: this residential road is straight for 161 m and has no building on it; the pursuers start at its west end
+M_CHASE_SPAWN = (5197712.0, 1785986.0)
+M_SAFE = (5184417.0, 1794287.0, 149.0, 550.0)
+madurai_npc('NPC_PriyaSafe', 'PriyaSafe', 'Priya Dharshini', 'afi', M_SAFE[0], M_SAFE[1], M_SAFE[2], M_SAFE[3], 0)
+
 # ---------------------------------------------------------------- destination and mission pads
 # Ids starting "M_" are mission-only pads shown only while a mission step uses them.
 for dest_id, x, y, radius in (('TeaShop', A['teaRoad'][0], A['teaRoad'][1], 500.0),
@@ -292,7 +363,10 @@ for dest_id, x, y, radius in (('TeaShop', A['teaRoad'][0], A['teaRoad'][1], 500.
                               ('MamaField', A['fieldMarker'][0], A['fieldMarker'][1], 600.0),
                               ('M_AsviMeet', 600, 330, 450.0), ('M_GarageParking', -250, 300, 320.0),
                               ('M_OldBusStand', nbx, nby, 600.0), ('M_TempleGate', gate_x, gate_y, 700.0),
-                              ('M_CricketGround', CRICKET[0] - 1500, CRICKET[1], 800.0), ('M_PumpHouse', PUMP[0] + 800, PUMP[1], 700.0)):
+                              ('M_CricketGround', CRICKET[0] - 1500, CRICKET[1], 800.0), ('M_PumpHouse', PUMP[0] + 800, PUMP[1], 700.0),
+                              ('M_MaduraiArrival', M_ARR[0], M_ARR[1], 600.0), ('M_Showroom', M_SHOW[0], M_SHOW[1], 800.0),
+                              ('M_Theatre', M_THEA[0], M_THEA[1], 800.0), ('M_Market', M_MKT[0], M_MKT[1], 800.0),
+                              ('M_ChaseSpawn', M_CHASE_SPAWN[0], M_CHASE_SPAWN[1], 300.0), ('M_Safehouse', M_SAFE[0], M_SAFE[1], 700.0)):
     marker = eas.spawn_actor_from_class(unreal.TMDestinationMarker, unreal.Vector(x, y, 1))
     marker.set_actor_label('Destination_' + dest_id)
     marker.set_editor_property('destination_id', dest_id)

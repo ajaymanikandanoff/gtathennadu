@@ -1365,7 +1365,7 @@ void ATMGameMode::RunMissionSelfTest()
 	UTMHudWidget* Hud = PC->GetHudWidget();
 	auto Pump = [Mis]() { Mis->Evaluate(); Mis->Evaluate(); };   // first pass begins a step, second completes it
 
-	MissionCheck(Mis->WasLoaded() && Mis->GetMissionCount() == 12, "chapters 1 and 2 data loaded: 12 missions");
+	MissionCheck(Mis->WasLoaded() && Mis->GetMissionCount() == 17, "chapters 1, 2 and 3 data loaded: 17 missions");
 	MissionCheck(Mis->GetStepCount(TEXT("M1_01")) == 3 && Mis->GetStepCount(TEXT("M1_02")) == 3 && Mis->GetStepCount(TEXT("M1_03")) == 2
 		&& Mis->GetStepCount(TEXT("M1_04")) == 3 && Mis->GetStepCount(TEXT("M1_05")) == 1, "step counts 3,3,2,3,1");
 	MissionCheck(Mis->GetMissionTitle(TEXT("M1_01")).ToString() == TEXT("Oru Nalla Kaalai") && Mis->GetMissionTitle(TEXT("M1_05")).ToString() == TEXT("Garage Day"), "mission titles");
@@ -1478,7 +1478,7 @@ void ATMGameMode::RunMissionPhaseB()
 	Pump();
 	ATMCharacter* MamaNpc = FindNpc(World, TEXT("Mama"));
 	ATMSurveyStake* StakeActor = nullptr;
-	for (TActorIterator<ATMSurveyStake> It(World); It; ++It) { if (!It->ActorHasTag(TEXT("ForgedNotice")) && !It->ActorHasTag(TEXT("OldPapers"))) { StakeActor = *It; } }
+	for (TActorIterator<ATMSurveyStake> It(World); It; ++It) { if (It->ActorHasTag(TEXT("SurveyStake"))) { StakeActor = *It; } }
 	MissionCheck(MamaNpc && StakeActor, "Mama and the survey stake are placed on the real farmland");
 	if (!MamaNpc || !StakeActor) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
 	const FVector AwayFromMama = (StakeActor->GetActorLocation() - MamaNpc->GetActorLocation()).GetSafeNormal2D();   // stand on the far side of the stake
@@ -1669,10 +1669,121 @@ void ATMGameMode::RunMissionPhaseB()
 	MissionCheck(Mis->MakeChoice(1) && State->HasStoryFlag(TEXT("Murugesan_Recorded")) && State->HasStoryFlag(TEXT("Clue_OldPapers")) && State->HasStoryFlag(TEXT("Town_Reacted")) && Score(TEXT("Law")) == 2 && Score(TEXT("Truth")) == 1, "answer 2 (record him): Law +2, Truth +1");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M2_07")) && State->HasStoryFlag(TEXT("Chapter2_Complete")) && State->CurrentSave->Money == 2400, "M2_07 complete: Rs. 300, Chapter2_Complete set");
-	MissionCheck(State->CurrentSave->CurrentObjective.ToString().Contains(TEXT("Chapter 2 is complete")) && Mis->GetActiveMissionId().IsNone(), "objective says Chapter 2 is complete (Chapter 3 not built)");
+	MissionCheck(Mis->GetActiveMissionId() == TEXT("M3_01") && State->DoesSlotExist(0), "finishing Chapter 2 starts Chapter 3 (M3_01 The Night Bus) and autosaves");
 	State->NewGame();
 	MissionCheck(State->LoadFromSlot(0) && State->HasStoryFlag(TEXT("Chapter2_Complete")) && State->HasStoryFlag(TEXT("Cricket_Rigged")) && State->HasStoryFlag(TEXT("Water_Rallied"))
 		&& State->HasStoryFlag(TEXT("Murugesan_Recorded")) && Score(TEXT("Community")) == 2 && Score(TEXT("Law")) == 2 && Score(TEXT("Loyalty")) == 1 && State->CurrentSave->Money == 2400, "after reloading, every Chapter 2 decision, score and the money are back");
+	MissionCheck(Mis->GetActiveMissionId() == TEXT("M3_01"), "the reloaded save continues with M3_01 active");
+
+	// ======================= Chapter 3: Madurai Nights (night bus, showroom, theatre, chase, morning edition)
+	Pump();
+	ATMCharacter* Priya = FindNpc(World, TEXT("Priya"));
+	ATMCharacter* Raghavan = FindNpc(World, TEXT("Raghavan"));
+	ATMCharacter* Balan = FindNpc(World, TEXT("Balan"));
+	ATMCharacter* PriyaSafe = FindNpc(World, TEXT("PriyaSafe"));
+	ATMSurveyStake* Ledger = nullptr;
+	for (TActorIterator<ATMSurveyStake> It(World); It; ++It) { if (It->ActorHasTag(TEXT("ShowroomLedger"))) { Ledger = *It; } }
+	MissionCheck(Priya && Raghavan && Balan && PriyaSafe && Ledger, "Priya, Raghavan, Balan, Priya at the safehouse and the dispatch ledger are placed in Madurai");
+	if (!Priya || !Raghavan || !Balan || !PriyaSafe || !Ledger) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
+	MissionCheck(Mis->GetStepCount(TEXT("M3_01")) == 2 && Mis->GetStepCount(TEXT("M3_02")) == 5 && Mis->GetStepCount(TEXT("M3_03")) == 2
+		&& Mis->GetStepCount(TEXT("M3_04")) == 2 && Mis->GetStepCount(TEXT("M3_05")) == 4, "Chapter 3 step counts 2,5,2,2,4");
+	MissionCheck(MarkerLoc(World, TEXT("M_MaduraiArrival")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_Showroom")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_Theatre")) != FVector::ZeroVector
+		&& MarkerLoc(World, TEXT("M_Market")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_ChaseSpawn")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_Safehouse")) != FVector::ZeroVector, "the six Madurai mission pads exist");
+	MissionCheck(MarkerLoc(World, TEXT("M_MaduraiArrival")).X > 4000000.f && FVector::Dist2D(Priya->GetActorLocation(), MarkerLoc(World, TEXT("M_MaduraiArrival"))) < 3000.f, "Madurai places stand on the real Madurai map far from Tenkasi, Priya near the bus stand");
+
+	// ---------- M3_01 The Night Bus (travel step)
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_OldBusStand")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M3_01")) == 1 && FVector::Dist2D(Player->GetActorLocation(), MarkerLoc(World, TEXT("M_MaduraiArrival"))) < 400.f, "boarding the night bus moves the player to Periyar Bus Stand in Madurai");
+	MissionCheck(Mis->IsScenePlaying(), "the bus scene plays on arrival");
+	Mis->SkipScene();
+	StandNear(Player, Priya->GetActorLocation(), Priya->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Priya")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("journalist")), "Priya Dharshini introduces herself as a journalist");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M3_01")) && State->CurrentSave->Money == 2500 && Mis->GetActiveMissionId() == TEXT("M3_02"), "M3_01 complete: Rs. 100, M3_02 starts");
+
+	// ---------- M3_02 Sri Vengai Motors (decision, ledger, photo)
+	Pump();
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_Showroom")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M3_02")) == 1, "reaching the showroom completes step 1");
+	StandNear(Player, Raghavan->GetActorLocation(), Raghavan->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Raghavan")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Welcome")), "Manager Raghavan welcomes you");
+	Mis->SkipScene(); Pump(); Pump();
+	const int32 TruthBefore = Score(TEXT("Truth")), LawBefore = Score(TEXT("Law"));
+	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the showroom decision appears with 3 answers");
+	MissionCheck(Mis->MakeChoice(2) && State->HasStoryFlag(TEXT("Showroom_Sneak")) && Score(TEXT("Truth")) == TruthBefore + 2 && Score(TEXT("Law")) == LawBefore - 1, "answer 3 (sneak a look): Truth +2, Law -1");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M3_02")) == 3, "the decision completes step 3");
+	StandNear(Player, Ledger->GetActorLocation(), FVector(0.f, 1.f, 0.f), 150.f);
+	MissionCheck(Player->GetInteractionPrompt().ToString() == TEXT("Read the dispatch ledger"), "the ledger shows 'Read the dispatch ledger'");
+	MissionCheck(Player->TryInteract() && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("214/B")), "reading it shows Mama's survey number in the buyer list");
+	Mis->SkipScene(); Pump();
+	MissionCheck(State->HasStoryFlag(TEXT("Ledger_Read")) && Mis->GetStepIndex(TEXT("M3_02")) == 4, "reading the ledger completes step 4");
+	UTMPhoneWidget* P4 = PC->OpenPhone(ETMCharacterId::Ajay);
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_MaduraiArrival")) + FVector(3000.f, 0.f, 94.f), 90.f);
+	P4->TakePhoto();
+	MissionCheck(!State->HasStoryFlag(TEXT("Photo_Ledger")), "a photo taken away from the ledger does not count");
+	StandNear(Player, Ledger->GetActorLocation(), FVector(0.f, 1.f, 0.f), 150.f);
+	P4->TakePhoto();
+	MissionCheck(State->HasStoryFlag(TEXT("Photo_Ledger")), "a photo taken next to the ledger counts (Photo_Ledger)");
+	P4->ClosePhone(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M3_02")) && State->HasStoryFlag(TEXT("Clue_Ledger")) && State->CurrentSave->Money == 2700 && Mis->GetActiveMissionId() == TEXT("M3_03"), "M3_02 complete: Rs. 200, Clue_Ledger, M3_03 starts");
+
+	// ---------- M3_03 Interval at the Theatre (the clerk reacts to how you got the ledger)
+	Pump();
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_Theatre")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M3_03")) == 1, "reaching the theatre completes step 1");
+	StandNear(Player, Balan->GetActorLocation(), Balan->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Balan")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("without Raghavan knowing")), "Clerk Balan reacts to the sneaky way you got the ledger (Showroom_Sneak)");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M3_03")) && State->HasStoryFlag(TEXT("Clue_Registry")) && State->CurrentSave->Money == 2850 && Mis->GetActiveMissionId() == TEXT("M3_04"), "M3_03 complete: Rs. 150, Clue_Registry, M3_04 starts");
+
+	// ---------- M3_04 Market Run (the chase)
+	Pump();
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_Market")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump(); Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M3_04")) == 1 && Mis->GetPursuerCount() == 2, "arriving at the market starts the chase with 2 pursuers");
+	const FVector Chaser0 = Mis->GetPursuerLocation(0);
+	Mis->TickPursuit(1.0f);
+	MissionCheck(Mis->GetPursuerLocation(0).Equals(Chaser0, 1.f), "the pursuers wait while the market scene is on screen");
+	Mis->SkipScene();
+	const float D0 = FVector::Dist2D(Mis->GetPursuerLocation(0), Player->GetActorLocation());
+	for (int32 k = 0; k < 10; ++k) { Mis->TickPursuit(0.1f); }
+	const float D1 = FVector::Dist2D(Mis->GetPursuerLocation(0), Player->GetActorLocation());
+	MissionCheck(D1 < D0 - 300.f, "the pursuers run towards the player (about 4.8 m per second)");
+	for (int32 k = 0; k < 200 && Mis->GetCaughtCount() == 0; ++k) { Mis->TickPursuit(0.1f); }
+	MissionCheck(Mis->GetCaughtCount() == 1 && Score(TEXT("ChaseCaught")) == 1, "standing still, they catch the player (counted)");
+	MissionCheck(FVector::Dist2D(Mis->GetPursuerLocation(0), Player->GetActorLocation()) > 1000.f && FVector::Dist2D(Player->GetActorLocation(), MarkerLoc(World, TEXT("M_Market"))) < 200.f, "being caught puts the player back at the start and the pursuers back at theirs");
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_Safehouse")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetPursuerCount() == 0 && State->HasStoryFlag(TEXT("Escaped_Market")) && Mis->IsScenePlaying(), "reaching the safehouse ends the chase and plays the arrival scene");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M3_04")) && State->HasStoryFlag(TEXT("Chase_Survived")) && State->CurrentSave->Money == 3050 && Mis->GetActiveMissionId() == TEXT("M3_05"), "M3_04 complete: Rs. 200, Chase_Survived, M3_05 starts");
+
+	// ---------- M3_05 The Morning Edition (talk, decision, bus home, Rahmath reacts)
+	Pump();
+	StandNear(Player, PriyaSafe->GetActorLocation(), PriyaSafe->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("PriyaSafe")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("ledger photo")), "Priya talks about the evidence at the safehouse");
+	Mis->SkipScene(); Pump(); Pump();
+	const int32 CommBefore = Score(TEXT("Community"));
+	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the Chapter 3 decision appears with 3 answers");
+	MissionCheck(Mis->MakeChoice(0) && State->HasStoryFlag(TEXT("Priya_Print")) && Score(TEXT("Community")) == CommBefore + 1, "answer 1 (print everything): flag and Community +1");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M3_05")) == 2, "the decision completes step 2");
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_MaduraiArrival")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M3_05")) == 3 && FVector::Dist2D(Player->GetActorLocation(), MarkerLoc(World, TEXT("TeaShop"))) < 400.f, "the morning bus takes the player back to Tenkasi (tea shop)");
+	Mis->SkipScene();
+	StandNear(Player, RahmathC2->GetActorLocation(), RahmathC2->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Pazhani")), "Rahmath reacts to Priya's printed story (Priya_Print)");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M3_05")) && State->HasStoryFlag(TEXT("Chapter3_Complete")) && State->CurrentSave->Money == 3350, "M3_05 complete: Rs. 300, Chapter3_Complete set");
+	MissionCheck(State->CurrentSave->CurrentObjective.ToString().Contains(TEXT("Chapter 3 is complete")) && Mis->GetActiveMissionId().IsNone(), "objective says Chapter 3 is complete (Chapter 4 not built)");
+	State->NewGame();
+	MissionCheck(State->LoadFromSlot(0) && State->HasStoryFlag(TEXT("Chapter3_Complete")) && State->HasStoryFlag(TEXT("Showroom_Sneak")) && State->HasStoryFlag(TEXT("Priya_Print"))
+		&& State->HasStoryFlag(TEXT("Murugesan_Recorded")) && State->CurrentSave->Money == 3350, "after reloading, the Chapter 2 and Chapter 3 decisions and the money are back");
 	State->DeleteSlot(0);
 	HangoutCar->ExitVehicle();
 	State->NewGame();

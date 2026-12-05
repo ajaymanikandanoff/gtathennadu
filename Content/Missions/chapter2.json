@@ -97,7 +97,7 @@
     {
       "id": "M2_07",
       "title": "Namma Ooru",
-      "next": "",
+      "next": "M3_01",
       "reward": 300,
       "saveSlot": 0,
       "completeFlag": "Chapter2_Complete",

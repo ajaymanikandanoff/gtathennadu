@@ -54,6 +54,10 @@ struct FTMMissionStep
 	FName Cutscene;           // video (C01..C05) played when the step completes
 	bool bHasChoice = false;  // the step shows a decision when it begins; "flag" is set by whichever answer is picked
 	FTMChoice Choice;
+	FName TeleportTo;         // destination marker the player is moved to when the step completes (a bus ride to another city)
+	int32 PursuerCount = 0;   // > 0: this step is a chase; that many pursuers start at PursuerSpawn and run after the player
+	FName PursuerSpawn;       // marker where the pursuers start
+	float PursuerSpeed = 480.f;   // cm/s (walking 250, sprinting 550)
 };
 
 struct FTMMissionDef
@@ -132,6 +136,13 @@ public:
 	/** Picks an answer (0-based) of the pending choice: sets its flag and scores, plays its scene, completes the step. */
 	UFUNCTION(BlueprintCallable, Category = "Missions") bool MakeChoice(int32 Index);
 
+	/** Chase steps: the pursuers run after the player (also runs on a 0.1 s timer; tests call it directly). Being caught puts the player back at the start of the chase. */
+	UFUNCTION(BlueprintCallable, Category = "Missions") void TickPursuit(float DeltaSeconds);
+	UFUNCTION(BlueprintPure, Category = "Missions") int32 GetPursuerCount() const;
+	UFUNCTION(BlueprintPure, Category = "Missions") int32 GetCaughtCount() const { return CaughtCount; }
+	/** Where a pursuer currently is (for tests); zero vector if the index is invalid. */
+	FVector GetPursuerLocation(int32 Index) const;
+
 	/** One evaluation pass (also runs on a 0.25 s timer). */
 	UFUNCTION(BlueprintCallable, Category = "Missions") void Evaluate();
 
@@ -160,6 +171,16 @@ private:
 	void OpenChoiceIfDue();
 	void CloseChoice();
 	UPROPERTY() TObjectPtr<class UTMChoiceWidget> ChoiceWidget;
+
+	void SpawnPursuers(const FTMMissionStep& S);
+	void ClearPursuers();
+	void TeleportPlayerTo(const FVector& Where);
+	TArray<TWeakObjectPtr<class ATMCharacter>> Pursuers;
+	FVector ChasePlayerStart = FVector::ZeroVector;
+	FVector ChaseSpawnAt = FVector::ZeroVector;
+	float ChaseSpeed = 480.f;
+	int32 CaughtCount = 0;
+	FTimerHandle PursuitTimer;
 
 	FTimerHandle EvalTimer;
 	FString BegunKey;

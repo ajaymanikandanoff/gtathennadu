@@ -1,0 +1,469 @@
+{
+  "_note": "DRAFT Tamil lines for Chapter 3 (Madurai Nights). Written by an AI assistant: MUST be reviewed and corrected by a fluent Tamil speaker before release. English is the subtitle. Priya Dharshini, Raghavan, Balan, Pazhani and the showroom, theatre and market are fictional.",
+  "scenes": {
+    "Night_Bus": {
+      "notice": "Madurai. The bus is a short cut: it carried you across the whole region.",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "இரவு பஸ் ஊரை விட்டு கிளம்பியது. மதுரை நோக்கி நீண்ட பயணம்.",
+          "english": "The night bus left town. A long ride towards Madurai."
+        },
+        {
+          "speaker": "ASVI (phone)",
+          "tamil": "அஜய், பிரியா பெரியார் பஸ் ஸ்டாண்ட் வெளியே காத்திருப்பா. கவனமா போ.",
+          "english": "Ajay, Priya will wait outside Periyar Bus Stand. Be careful."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "விடியற்காலை மதுரை. பெரியார் பஸ் ஸ்டாண்டில் இறங்கினீங்க.",
+          "english": "Early morning in Madurai. You step off at Periyar Bus Stand."
+        }
+      ]
+    },
+    "Priya_Meet": {
+      "setFlag": "Talked_Priya",
+      "lines": [
+        {
+          "speaker": "Priya Dharshini",
+          "tamil": "நீ தான் அஜயா? அஸ்வி சொன்னா. நான் பிரியா தர்ஷினி, இங்க பத்திரிகையாளர்.",
+          "english": "You must be Ajay. Asvi told me. I am Priya Dharshini, a journalist here."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "அந்த நோட்டீஸ் முத்திரை ஸ்ரீ வேங்கை டெவலப்பர்ஸ் பயன்படுத்தறது. மதுரைல அவங்களுக்கு என்ன இருக்கு?",
+          "english": "The seal on that notice is the one Sri Vengai Developers uses. What do they have in Madurai?"
+        },
+        {
+          "speaker": "Priya Dharshini",
+          "tamil": "ஸ்ரீ வேங்கை மோட்டார்ஸ் ஷோரூம். வெளிய கார் விக்கறாங்க, உள்ள நிலம் வாங்கறாங்க. அங்க போ, ஆனா கவனமா.",
+          "english": "Sri Vengai Motors, a showroom. Outside they sell cars, inside they buy land. Go there, but carefully."
+        }
+      ]
+    },
+    "Priya_Idle": {
+      "lines": [
+        {
+          "speaker": "Priya Dharshini",
+          "tamil": "செய்தி எப்பவும் காத்திருக்காது அஜய். போங்க.",
+          "english": "News never waits, Ajay. Go."
+        }
+      ]
+    },
+    "Raghavan_Meet": {
+      "setFlag": "Talked_Raghavan",
+      "lines": [
+        {
+          "speaker": "Manager Raghavan",
+          "tamil": "வாங்க சார். கார் வேணுமா, நிலம் வேணுமா? எங்க கிட்ட ரெண்டும் இருக்கு.",
+          "english": "Welcome, sir. A car or some land? We have both."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "நிலம் பத்தி கொஞ்சம் தெரிஞ்சுக்கணும்.",
+          "english": "I want to know a little about land."
+        },
+        {
+          "speaker": "Manager Raghavan",
+          "tamil": "அப்படியா... வெளியே கவுண்டர்ல கடந்த மாசம் அனுப்பின பதிவேடு இருக்கு. யாரும் தொடக்கூடாது.",
+          "english": "Is that so... The dispatch ledger from last month is on the counter outside. Nobody may touch it."
+        }
+      ]
+    },
+    "Raghavan_Idle": {
+      "lines": [
+        {
+          "speaker": "Manager Raghavan",
+          "tamil": "ஷோரூம் எல்லாருக்கும் திறந்திருக்கு. ஆனா பதிவேட்டை தொடாதீங்க.",
+          "english": "The showroom is open to everyone. But do not touch the ledger."
+        }
+      ]
+    },
+    "Showroom_Pretend": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "சார், எங்க ஊர்ல ஒரு பெரிய நிலம் வாங்கணும். உங்க கம்பெனி மாதிரி யாரும் இல்லை!",
+          "english": "Sir, I want to buy a big plot in my village. There is nobody like your company!"
+        },
+        {
+          "speaker": "Manager Raghavan",
+          "tamil": "சரியா சொன்னீங்க! வாங்க, பதிவேட்டை காட்டறேன். நம்ம நிலம் எல்லாம் அங்க இருக்கு.",
+          "english": "Well said! Come, I will show you the ledger. All our land is listed there."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "அவர் பெருமையா பேசிட்டிருக்கும்போது பதிவேடு உங்க முன்னாடி திறந்திருக்கு.",
+          "english": "While he boasts, the ledger lies open in front of you."
+        }
+      ]
+    },
+    "Showroom_Direct": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "சர்வே 214/B நோட்டீஸ் உங்க முத்திரையோட வந்தது. எங்க மாமா நிலம் அது. இது எப்படி?",
+          "english": "The notice for Survey 214/B came with your seal. That is my uncle's land. How?"
+        },
+        {
+          "speaker": "Manager Raghavan",
+          "tamil": "எனக்கு எதுவும் தெரியாது! வெளிய போங்க!",
+          "english": "I know nothing! Get out!"
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "அவர் கோபத்துல கதவை மூடினார். ஆனா வெளியே கவுண்டர்ல பதிவேடு அப்படியே இருக்கு.",
+          "english": "He slammed the door in anger. But the ledger still lies on the counter outside."
+        }
+      ]
+    },
+    "Showroom_Sneak": {
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "ராகவன் ஒரு வாடிக்கையாளரோட பேசிட்டு இருக்காரு. இது தான் சமயம்.",
+          "english": "Raghavan is busy with a customer. This is the moment."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "ஷ்... சத்தம் போடாதே. பதிவேட்டை பார்க்கலாம்.",
+          "english": "Shh... stay quiet. Let us look at the ledger."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "யாரும் பார்க்கலை. ஆனா உங்க இதயம் வேகமா துடிக்குது.",
+          "english": "Nobody saw. But your heart is racing."
+        }
+      ]
+    },
+    "LedgerExamine": {
+      "setFlag": "Ledger_Read",
+      "notice": "Clue: the ledger names \"Pazhani, Madurai\" as the buyer of Mama's field and many other plots.",
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "கடந்த மாசம் வாங்கின நிலம்: சர்வே 214/B... மாமாவோட வயல் இங்க இருக்கு.",
+          "english": "Land bought last month: Survey 214/B... Mama's field is listed here."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "வாங்கியது யாருன்னு பாரு: \"பழனி, மதுரை\". ஒரே ஆள் பல நிலத்துக்கு.",
+          "english": "Look who bought it: \"Pazhani, Madurai\". One man for many plots."
+        },
+        {
+          "speaker": "ASVI (phone)",
+          "tamil": "போட்டோ எடு அஜய். இது தான் அந்த பழனி. அப்படியே ஆதாரம்.",
+          "english": "Take a photo, Ajay. That is the Pazhani. Proof right there."
+        }
+      ]
+    },
+    "Balan_Pretend": {
+      "setFlag": "Talked_Balan",
+      "lines": [
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "நீங்க ஷோரூம்ல நடிச்சு பதிவேட்டை பார்த்தீங்கன்னு பிரியா சொன்னாங்க. புத்திசாலித்தனம்.",
+          "english": "Priya says you acted your way to the ledger in the showroom. Clever."
+        },
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "நான் பதிவு அலுவலகத்துல கிளார்க். இந்த நகல் தான் உண்மையான பதிவு. போலி நோட்டீஸ் பதிவுல இல்லை.",
+          "english": "I am a clerk at the registry. This copy is the real record. The forged notice is not in it."
+        }
+      ]
+    },
+    "Balan_Direct": {
+      "setFlag": "Talked_Balan",
+      "lines": [
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "ராகவனை நேரா கேட்டீங்களாமே! தைரியம் தான். அவர் இப்போ பழனி கிட்ட சொல்லிட்டிருப்பார்.",
+          "english": "You asked Raghavan straight! That takes courage. He is surely telling Pazhani by now."
+        },
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "நான் பதிவு அலுவலகத்துல கிளார்க். இந்த நகல் தான் உண்மையான பதிவு. போலி நோட்டீஸ் பதிவுல இல்லை.",
+          "english": "I am a clerk at the registry. This copy is the real record. The forged notice is not in it."
+        }
+      ]
+    },
+    "Balan_Sneak": {
+      "setFlag": "Talked_Balan",
+      "lines": [
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "ராகவன் தெரியாம பதிவேட்டை பார்த்தீங்கன்னு கேள்விப்பட்டேன். அது சட்டப்படி சிக்கல் ஆகலாம், கவனமா இருங்க.",
+          "english": "I heard you looked at the ledger without Raghavan knowing. That could become legally tricky; be careful."
+        },
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "நான் பதிவு அலுவலகத்துல கிளார்க். இந்த நகல் தான் உண்மையான பதிவு. போலி நோட்டீஸ் பதிவுல இல்லை.",
+          "english": "I am a clerk at the registry. This copy is the real record. The forged notice is not in it."
+        }
+      ]
+    },
+    "Balan_Idle": {
+      "lines": [
+        {
+          "speaker": "Clerk Balan",
+          "tamil": "நான் பேசினதை யாருக்கும் சொல்லாதீங்க. எனக்கு பயமா இருக்கு.",
+          "english": "Please do not tell anyone I spoke. I am scared."
+        }
+      ]
+    },
+    "Market_Spotted": {
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "சந்தையில் இருட்டில் இரண்டு பேர் உங்களை நோக்கி திரும்பினாங்க.",
+          "english": "In the dark of the market, two men turn towards you."
+        },
+        {
+          "speaker": "Pazhani's man",
+          "tamil": "அவன் தான்! ராகவன் சொன்ன பையன்! பிடிங்க!",
+          "english": "That is him! The boy Raghavan told us about! Catch him!"
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "ஓடு! ஷிப்ட் அழுத்தி ஓடு!",
+          "english": "Run! Hold Shift and run!"
+        }
+      ]
+    },
+    "Safehouse_Arrive": {
+      "lines": [
+        {
+          "speaker": "Priya Dharshini",
+          "tamil": "உள்ள வா! கதவை மூடு!",
+          "english": "Get in! Close the door!"
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "பழனியோட ஆளுங்க... என் முகம் அவங்களுக்கு தெரிஞ்சுடுச்சு.",
+          "english": "Pazhani's men... they know my face now."
+        },
+        {
+          "speaker": "Priya Dharshini",
+          "tamil": "அதனால தான் இந்த செய்தி இன்னைக்கே முடியணும். உட்காரு, பேசலாம்.",
+          "english": "That is why this story has to be finished today. Sit, let us talk."
+        }
+      ]
+    },
+    "Priya_Night": {
+      "setFlag": "Talked_Priya_Night",
+      "lines": [
+        {
+          "speaker": "Priya Dharshini",
+          "tamil": "பதிவேடு போட்டோ, பாலனோட நகல், நீ பார்த்தது. இது போதும் ஒரு பெரிய செய்திக்கு.",
+          "english": "The ledger photo, Balan's copy, what you saw. That is enough for a big story."
+        },
+        {
+          "speaker": "Priya Dharshini",
+          "tamil": "விடியற்காலைக்குள் அச்சுக்கு போகணும். என்ன எழுதலாம்னு நீயே சொல்லு.",
+          "english": "It has to go to print by dawn. You tell me what to write."
+        }
+      ]
+    },
+    "PriyaSafe_Idle": {
+      "lines": [
+        {
+          "speaker": "Priya Dharshini",
+          "tamil": "அஜய், இங்கேயே இரு. வெளியே போகாதே.",
+          "english": "Ajay, stay here. Do not go outside."
+        }
+      ]
+    },
+    "Priya_Print": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "எல்லாத்தையும் அச்சிடுங்க, பெயர்களோட. ஊர் தெரிஞ்சுக்கட்டும்.",
+          "english": "Print everything, names included. Let the people know."
+        },
+        {
+          "speaker": "Priya Dharshini",
+          "tamil": "சரி. நாளைக்கு மதுரை முழுக்க இது தான் பேச்சு. ஆபத்து இருக்கு, ஆனா உண்மை வெளியே வரணும்.",
+          "english": "Right. Tomorrow all of Madurai will talk about this. There is risk, but the truth must come out."
+        }
+      ]
+    },
+    "Priya_Hold": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "பெயர்களை இப்போ வேண்டாம். திருநெல்வேலி ஆவணங்களை பார்த்த பிறகு.",
+          "english": "No names yet. After we see the Tirunelveli records."
+        },
+        {
+          "speaker": "Priya Dharshini",
+          "tamil": "சட்டப்படி பாதுகாப்பான வழி. மெதுவா, ஆனா உறுதியா. சரி, காத்திருக்கேன்.",
+          "english": "The legally safe way. Slow, but firm. All right, I will wait."
+        }
+      ]
+    },
+    "Priya_Protect": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "இப்போ எதுவும் வேண்டாம். பாலனை முதல்ல பாதுகாக்கணும்.",
+          "english": "Print nothing yet. We must protect Balan first."
+        },
+        {
+          "speaker": "Priya Dharshini",
+          "tamil": "நல்ல மனசு அஜய். பாலனை வேற இடத்துக்கு மாத்தறேன். செய்தி கொஞ்சம் தாமதமாகும்.",
+          "english": "A kind heart, Ajay. I will move Balan elsewhere. The story will be a little late."
+        }
+      ]
+    },
+    "Morning_Bus": {
+      "notice": "Back in Tenkasi.",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "காலை பஸ் மதுரையை விட்டு கிளம்பியது. தென்காசி நோக்கி.",
+          "english": "The morning bus leaves Madurai, heading for Tenkasi."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "ஊர் திரும்பும்போது சூரியன் உதிச்சிருந்தது.",
+          "english": "The sun was up by the time you got home."
+        }
+      ]
+    },
+    "Rahmath_Madurai_Print": {
+      "setFlag": "Talked_Rahmath_Madurai",
+      "lines": [
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "மதுரைல நடந்தது இங்கேயும் தெரியுது. பத்திரிகையில பழனி பேரு வந்திருக்கு!",
+          "english": "What happened in Madurai is known here too. Pazhani's name is in the paper!"
+        },
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "ஊரே பேசுது. ஆனா அவங்க பழி வாங்குவாங்க அஜய். கவனமா இரு.",
+          "english": "The whole town is talking. But they will take revenge, Ajay. Be careful."
+        }
+      ]
+    },
+    "Rahmath_Madurai_Hold": {
+      "setFlag": "Talked_Rahmath_Madurai",
+      "lines": [
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "பெயர்களை நிறுத்தி வச்சது சரியான முடிவு. சட்டத்தோட நாம பேசலாம்.",
+          "english": "Holding the names was the right call. We can speak to the law now."
+        },
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "அடுத்து திருநெல்வேலி போகணும் அஜய். அங்க தான் ஆவணங்கள் இருக்கு.",
+          "english": "Next you must go to Tirunelveli, Ajay. The records are there."
+        }
+      ]
+    },
+    "Rahmath_Madurai_Protect": {
+      "setFlag": "Talked_Rahmath_Madurai",
+      "lines": [
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "பாலனை காப்பாத்தினது நல்ல காரியம். ஆனா செய்தி இன்னும் வரலையே...",
+          "english": "You did well protecting Balan. But the story has not come out yet..."
+        },
+        {
+          "speaker": "Rahmath Begum",
+          "tamil": "நமக்கு நேரம் இல்லை அஜய். அவங்க இன்னும் நெருங்கறாங்க.",
+          "english": "We are running out of time, Ajay. They are getting closer."
+        }
+      ]
+    }
+  },
+  "npcs": {
+    "Priya": {
+      "name": "Priya Dharshini",
+      "talks": [
+        {
+          "requiresMission": "M3_01",
+          "unlessFlag": "Talked_Priya",
+          "scene": "Priya_Meet"
+        },
+        {
+          "scene": "Priya_Idle"
+        }
+      ]
+    },
+    "Raghavan": {
+      "name": "Manager Raghavan",
+      "talks": [
+        {
+          "requiresMission": "M3_02",
+          "unlessFlag": "Talked_Raghavan",
+          "scene": "Raghavan_Meet"
+        },
+        {
+          "scene": "Raghavan_Idle"
+        }
+      ]
+    },
+    "Balan": {
+      "name": "Clerk Balan",
+      "talks": [
+        {
+          "requiresMission": "M3_03",
+          "requiresFlag": "Showroom_Pretend",
+          "unlessFlag": "Talked_Balan",
+          "scene": "Balan_Pretend"
+        },
+        {
+          "requiresMission": "M3_03",
+          "requiresFlag": "Showroom_Direct",
+          "unlessFlag": "Talked_Balan",
+          "scene": "Balan_Direct"
+        },
+        {
+          "requiresMission": "M3_03",
+          "requiresFlag": "Showroom_Sneak",
+          "unlessFlag": "Talked_Balan",
+          "scene": "Balan_Sneak"
+        },
+        {
+          "scene": "Balan_Idle"
+        }
+      ]
+    },
+    "PriyaSafe": {
+      "name": "Priya Dharshini",
+      "talks": [
+        {
+          "requiresMission": "M3_05",
+          "unlessFlag": "Talked_Priya_Night",
+          "scene": "Priya_Night"
+        },
+        {
+          "scene": "PriyaSafe_Idle"
+        }
+      ]
+    },
+    "Rahmath": {
+      "name": "Rahmath Begum",
+      "talks": [
+        {
+          "requiresMission": "M3_05",
+          "requiresFlag": "Priya_Print",
+          "unlessFlag": "Talked_Rahmath_Madurai",
+          "scene": "Rahmath_Madurai_Print"
+        },
+        {
+          "requiresMission": "M3_05",
+          "requiresFlag": "Priya_Hold",
+          "unlessFlag": "Talked_Rahmath_Madurai",
+          "scene": "Rahmath_Madurai_Hold"
+        },
+        {
+          "requiresMission": "M3_05",
+          "requiresFlag": "Priya_Protect",
+          "unlessFlag": "Talked_Rahmath_Madurai",
+          "scene": "Rahmath_Madurai_Protect"
+        }
+      ]
+    }
+  }
+}

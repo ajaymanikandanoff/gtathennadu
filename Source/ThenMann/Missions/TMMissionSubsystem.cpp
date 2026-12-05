@@ -73,7 +73,7 @@ void UTMMissionSubsystem::LoadData()
 {
 	Missions.Reset(); Scenes.Reset(); Npcs.Reset(); bLoaded = false;
 
-	for (const TCHAR* Chapter : { TEXT("chapter1"), TEXT("chapter2") })
+	for (const TCHAR* Chapter : { TEXT("chapter1"), TEXT("chapter2"), TEXT("chapter3") })
 	{
 	if (TSharedPtr<FJsonObject> Root = LoadJsonFile(FString::Printf(TEXT("Missions/%s.json"), Chapter)))
 	{
@@ -119,6 +119,13 @@ void UTMMissionSubsystem::LoadData()
 						S.SetFlag = FName(*Str(SO, TEXT("setFlag")));
 						S.Notice = Str(SO, TEXT("notice"));
 						S.Cutscene = FName(*Str(SO, TEXT("cutscene")));
+						S.TeleportTo = FName(*Str(SO, TEXT("teleportTo")));
+						const TSharedPtr<FJsonObject>* ChaseObj = nullptr;
+						if (SO->TryGetObjectField(TEXT("chase"), ChaseObj))
+						{
+							double Cnt = 0, Spd = 480; (*ChaseObj)->TryGetNumberField(TEXT("pursuers"), Cnt); (*ChaseObj)->TryGetNumberField(TEXT("speed"), Spd);
+							S.PursuerCount = (int32)Cnt; S.PursuerSpeed = (float)Spd; S.PursuerSpawn = FName(*Str(*ChaseObj, TEXT("spawn")));
+						}
 						const TSharedPtr<FJsonObject>* ChoiceObj = nullptr;
 						if (SO->TryGetObjectField(TEXT("choice"), ChoiceObj))
 						{
@@ -337,6 +344,7 @@ void UTMMissionSubsystem::BeginStep(const FTMMissionDef& M, const FTMMissionStep
 	if (!State) { return; }
 	State->SetObjective(S.Text);
 	UpdateMissionMarkers(S.ReachMarker);
+	if (S.PursuerCount > 0) { SpawnPursuers(S); } else { ClearPursuers(); }
 	FVector Where;
 	if (ResolveTarget(S.Target, Where)) { State->SetWaypoint(S.TargetName.IsEmpty() ? S.Text : S.TargetName, Where); }
 	else { State->ClearWaypoint(); }
@@ -364,9 +372,9 @@ void UTMMissionSubsystem::Evaluate()
 	UTMGameStateSubsystem* State = MissionStateOf(GetWorld());
 	if (!State || !State->CurrentSave) { return; }
 	const FTMMissionDef* M = ActiveDef();
-	if (!M) { return; }
+	if (!M) { ClearPursuers(); return; }
 	const int32 Index = GetStepIndex(M->Id);
-	if (!M->Steps.IsValidIndex(Index)) { CompleteMission(*M); return; }
+	if (!M->Steps.IsValidIndex(Index)) { ClearPursuers(); CompleteMission(*M); return; }
 	const FTMMissionStep& S = M->Steps[Index];
 
 	const FString Key = FString::Printf(TEXT("%s#%d"), *M->Id.ToString(), Index);
@@ -378,6 +386,95 @@ void UTMMissionSubsystem::Evaluate()
 	if (S.bHasChoice && !bDone) { OpenChoiceIfDue(); }
 	if (bDone && S.bHasChoice && bScenePlaying) { return; }   // let the answer's scene finish before the mission moves on
 	if (bDone) { FinishStep(*M, S, Index); }
+}
+
+// ---------------------------------------------------------------- travel and chase steps (Chapter 3)
+void UTMMissionSubsystem::TeleportPlayerTo(const FVector& Where)
+{
+	APawn* Pawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
+	if (!Pawn) { return; }
+	if (ATMVehicle* Car = Cast<ATMVehicle>(Pawn)) { Car->ExitVehicle(); Pawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0); if (!Pawn || Pawn == Car) { return; } }
+	FVector To = Where; To.Z = 94.f;
+	Pawn->TeleportTo(To, Pawn->GetActorRotation(), false, true);
+}
+
+void UTMMissionSubsystem::SpawnPursuers(const FTMMissionStep& S)
+{
+	ClearPursuers();
+	const APawn* Pawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
+	FVector Spawn;
+	if (!Pawn || !ResolveTarget(S.PursuerSpawn, Spawn)) { return; }
+	ChasePlayerStart = Pawn->GetActorLocation();
+	ChaseSpawnAt = Spawn; ChaseSpawnAt.Z = 94.f;
+	ChaseSpeed = S.PursuerSpeed;
+	for (int32 i = 0; i < S.PursuerCount; ++i)
+	{
+		const FVector At = ChaseSpawnAt + FVector(i * 120.f, (i % 2 ? 90.f : -90.f), 0.f);
+		const FTransform T(FRotator::ZeroRotator, At);
+		// NpcId is set before BeginPlay so the pursuers do not copy the player's saved outfit
+		ATMCharacter* C = GetWorld()->SpawnActorDeferred<ATMCharacter>(ATMCharacter::StaticClass(), T, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
+		if (!C) { continue; }
+		C->NpcId = TEXT("Pursuer");
+		C->NpcName = FText::FromString(TEXT("Pazhani's man"));
+		C->Tags.Add(TEXT("Pursuer"));
+		C->FinishSpawning(T);
+		Pursuers.Add(C);
+	}
+	GetWorld()->GetTimerManager().SetTimer(PursuitTimer, FTimerDelegate::CreateWeakLambda(this, [this]() { TickPursuit(0.1f); }), 0.1f, true);
+	UE_LOG(LogTemp, Display, TEXT("TM: chase started with %d pursuers"), Pursuers.Num());
+}
+
+void UTMMissionSubsystem::ClearPursuers()
+{
+	for (TWeakObjectPtr<ATMCharacter>& P : Pursuers) { if (P.IsValid()) { P->Destroy(); } }
+	Pursuers.Reset();
+	if (GetWorld()) { GetWorld()->GetTimerManager().ClearTimer(PursuitTimer); }
+}
+
+int32 UTMMissionSubsystem::GetPursuerCount() const
+{
+	int32 N = 0; for (const TWeakObjectPtr<ATMCharacter>& P : Pursuers) { if (P.IsValid()) { ++N; } } return N;
+}
+
+FVector UTMMissionSubsystem::GetPursuerLocation(int32 Index) const
+{
+	return (Pursuers.IsValidIndex(Index) && Pursuers[Index].IsValid()) ? Pursuers[Index]->GetActorLocation() : FVector::ZeroVector;
+}
+
+void UTMMissionSubsystem::TickPursuit(float DeltaSeconds)
+{
+	APawn* Pawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
+	if (!Pawn || Pursuers.IsEmpty() || bScenePlaying || IsChoicePending()) { return; }   // they wait while a conversation is on screen
+	const FVector Target = Pawn->GetActorLocation();
+	for (TWeakObjectPtr<ATMCharacter>& P : Pursuers)
+	{
+		if (!P.IsValid()) { continue; }
+		FVector Dir = Target - P->GetActorLocation(); Dir.Z = 0.f;
+		const float Dist = Dir.Size();
+		if (Dist < 140.f && FMath::Abs(Target.Z - P->GetActorLocation().Z) < 250.f)
+		{
+			// caught: back to the start of the chase, pursuers back to theirs
+			++CaughtCount;
+			if (UTMGameStateSubsystem* State = MissionStateOf(GetWorld())) { State->AddStoryScore(TEXT("ChaseCaught"), 1); }
+			ShowNotice(TEXT("They caught you! Back to the start - sprint (Shift) and keep moving."), 4.f);
+			UE_LOG(LogTemp, Display, TEXT("TM: caught by a pursuer (%d)"), CaughtCount);
+			if (ATMVehicle* Car = Cast<ATMVehicle>(Pawn)) { Car->ExitVehicle(); }
+			if (APawn* Foot = UGameplayStatics::GetPlayerPawn(GetWorld(), 0)) { if (!Cast<ATMVehicle>(Foot)) { Foot->TeleportTo(ChasePlayerStart, Foot->GetActorRotation(), false, true); } }
+			int32 k = 0;
+			for (TWeakObjectPtr<ATMCharacter>& Q : Pursuers) { if (Q.IsValid()) { Q->SetActorLocation(ChaseSpawnAt + FVector(k * 120.f, (k % 2 ? 90.f : -90.f), 0.f), false, nullptr, ETeleportType::TeleportPhysics); ++k; } }
+			return;
+		}
+		if (Dist < 1.f) { continue; }
+		const FVector Step = Dir / Dist * ChaseSpeed * DeltaSeconds;
+		FHitResult Hit;
+		P->SetActorRotation(FRotator(0.f, Dir.Rotation().Yaw, 0.f));
+		P->AddActorWorldOffset(Step, true, &Hit);
+		if (Hit.bBlockingHit)   // slide along the obstacle: try each axis alone
+		{
+			P->AddActorWorldOffset(FVector(Step.X, 0.f, 0.f), true);
+			P->AddActorWorldOffset(FVector(0.f, Step.Y, 0.f), true);
+		}
+	}
 }
 
 const FTMChoice* UTMMissionSubsystem::PendingChoiceDef() const
@@ -447,6 +544,13 @@ void UTMMissionSubsystem::FinishStep(const FTMMissionDef& M, const FTMMissionSte
 	State->AddStoryScore(FName(*FString::Printf(TEXT("Step_%s"), *M.Id.ToString())), 1);
 	State->ClearWaypoint();
 	UE_LOG(LogTemp, Display, TEXT("TM: mission %s step %d done: %s"), *M.Id.ToString(), Index + 1, *S.Text.ToString());
+	if (S.PursuerCount > 0) { ClearPursuers(); }
+	if (!S.TeleportTo.IsNone())
+	{
+		FVector Where;
+		if (ResolveTarget(S.TeleportTo, Where)) { TeleportPlayerTo(Where); }
+		else { UE_LOG(LogTemp, Warning, TEXT("TM: teleport destination %s not found"), *S.TeleportTo.ToString()); }
+	}
 	if (!S.SceneId.IsNone()) { PlayScene(S.SceneId); }
 	if (!S.Cutscene.IsNone()) { if (UTMCutsceneSubsystem* Cs = GetWorld()->GetSubsystem<UTMCutsceneSubsystem>()) { Cs->Play(S.Cutscene); } }
 	if (Index + 1 >= M.Steps.Num()) { CompleteMission(M); }
