@@ -3,7 +3,7 @@
   "destinations": [
     {
       "id": "TeaShop",
-      "name": "Tea Shop (placeholder)",
+      "name": "Tea Shop, Main Road",
       "locked": false,
       "lockedReason": "",
       "arrivalTamil": "வந்துட்டோம்! இன்னைக்கு டீ உன் செலவு.",
@@ -11,7 +11,7 @@
     },
     {
       "id": "Courtallam",
-      "name": "Courtallam Road (placeholder)",
+      "name": "Courtallam (waterfall road)",
       "locked": false,
       "lockedReason": "",
       "arrivalTamil": "இந்த இடம் எனக்கு ரொம்ப பிடிக்கும்.",

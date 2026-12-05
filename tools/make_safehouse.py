@@ -294,9 +294,16 @@ asvi.set_actor_label('ASVI_NPC')
 spot = eas.spawn_actor_from_class(unreal.TMVehicleSpawnPoint, unreal.Vector(-250, 260, 50), unreal.Rotator(0, 0, -90))
 spot.set_actor_label('Garage_CarSpawn')
 
-# Hangout destinations (placeholders until Tenkasi town exists). Names/dialogue come from Content/Dialogue/hangout.json.
+# The town (stylised blockout) is built by town_blockout.py, which shares this script's helpers.
+_town = unreal.Paths.project_dir() + 'tools/town_blockout.py'
+exec(compile(open(_town, encoding='utf-8').read(), _town, 'exec'), globals())
+verdict = verdict and all(town_results)
+unreal.log('SAFEHOUSE_AND_TOWN_FINAL %s' % ('PASS' if verdict else 'FAIL'))
+
+# Hangout destinations. Names/dialogue come from Content/Dialogue/hangout.json.
+# Tea Shop: roadside pad in front of the town's Tea Shop. Courtallam: the west end of Main Road, by the waterfall pool.
 # "SwapnPoint" is deliberately NOT placed: its real location is unverified, so it stays locked in the menu.
-for dest_id, x, y in (('TeaShop', -250, -450), ('Courtallam', 1300, -450)):
+for dest_id, x, y in (('TeaShop', 2600, -4600), ('Courtallam', -50000, -4600)):
     marker = eas.spawn_actor_from_class(unreal.TMDestinationMarker, unreal.Vector(x, y, 1))
     marker.set_actor_label('Destination_' + dest_id)
     marker.set_editor_property('destination_id', dest_id)

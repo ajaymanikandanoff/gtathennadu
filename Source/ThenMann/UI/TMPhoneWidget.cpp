@@ -34,7 +34,7 @@
 
 namespace
 {
-	UTMGameStateSubsystem* StateOf(const UUserWidget* W)
+	UTMGameStateSubsystem* PhoneStateOf(const UUserWidget* W)
 	{
 		const UGameInstance* GI = W->GetGameInstance();
 		return GI ? GI->GetSubsystem<UTMGameStateSubsystem>() : nullptr;
@@ -430,7 +430,7 @@ void UTMPhoneWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 void UTMPhoneWidget::RefreshClock()
 {
 	if (!bBuilt) { return; }
-	if (const UTMGameStateSubsystem* State = StateOf(this))
+	if (const UTMGameStateSubsystem* State = PhoneStateOf(this))
 	{
 		const FString Time = HourText(State->CurrentSave->GameHour);
 		StatusTime->SetText(FText::FromString(Time));
@@ -441,7 +441,7 @@ void UTMPhoneWidget::RefreshClock()
 
 void UTMPhoneWidget::RefreshHomeBadges()
 {
-	const UTMGameStateSubsystem* State = StateOf(this);
+	const UTMGameStateSubsystem* State = PhoneStateOf(this);
 	if (!State || !MessagesLabel) { return; }
 	const int32 Unread = State->GetUnreadMessageCount();
 	MessagesLabel->SetText(Unread > 0 ? FText::FromString(FString::Printf(TEXT("Messages (%d)"), Unread)) : FText::FromString(TEXT("Messages")));
@@ -468,7 +468,7 @@ void UTMPhoneWidget::RefreshScreen(ETMPhoneScreen S)
 // ---------------------------------------------------------------- screens
 void UTMPhoneWidget::RebuildMessages()
 {
-	UTMGameStateSubsystem* State = StateOf(this);
+	UTMGameStateSubsystem* State = PhoneStateOf(this);
 	if (!State || !MessagesBox) { return; }
 	MessagesBox->ClearChildren();
 	MessageRowCount = 0;
@@ -493,7 +493,7 @@ void UTMPhoneWidget::RebuildMessages()
 
 void UTMPhoneWidget::RebuildNotifications()
 {
-	UTMGameStateSubsystem* State = StateOf(this);
+	UTMGameStateSubsystem* State = PhoneStateOf(this);
 	if (!State || !NotificationsBox) { return; }
 	NotificationsBox->ClearChildren();
 	const int32 Unread = State->GetUnreadMessageCount();
@@ -513,7 +513,7 @@ void UTMPhoneWidget::RebuildNotifications()
 
 void UTMPhoneWidget::RebuildCalendar()
 {
-	UTMGameStateSubsystem* State = StateOf(this);
+	UTMGameStateSubsystem* State = PhoneStateOf(this);
 	if (!State || !CalendarBox) { return; }
 	CalendarBox->ClearChildren();
 	CalendarSummaryBlock->SetText(FText::FromString(FString::Printf(TEXT("Day %d, %s"), State->CurrentSave->Day, *HourText(State->CurrentSave->GameHour))));
@@ -532,7 +532,7 @@ void UTMPhoneWidget::RebuildCalendar()
 
 void UTMPhoneWidget::RebuildGallery()
 {
-	const UTMGameStateSubsystem* State = StateOf(this);
+	const UTMGameStateSubsystem* State = PhoneStateOf(this);
 	if (!State) { return; }
 	const TArray<FString>& Files = State->CurrentSave->PhotoFiles;
 	GalleryCountBlock->SetText(GetGalleryCountText());
@@ -586,7 +586,7 @@ void UTMPhoneWidget::RebuildMap()
 
 void UTMPhoneWidget::RefreshSettingsLabels()
 {
-	const UTMGameStateSubsystem* State = StateOf(this);
+	const UTMGameStateSubsystem* State = PhoneStateOf(this);
 	if (!State || !SettingsTamil) { return; }
 	SettingsTamil->SetText(FText::FromString(FString::Printf(TEXT("Tamil subtitles: %s"), State->bShowTamilSubtitles ? TEXT("ON") : TEXT("OFF"))));
 	SettingsEnglish->SetText(FText::FromString(FString::Printf(TEXT("English subtitles: %s"), State->bShowEnglishSubtitles ? TEXT("ON") : TEXT("OFF"))));
@@ -635,7 +635,7 @@ FText UTMPhoneWidget::GetCallStatus() const { return CallStatusBlock ? CallStatu
 
 FString UTMPhoneWidget::TakePhoto()
 {
-	UTMGameStateSubsystem* State = StateOf(this);
+	UTMGameStateSubsystem* State = PhoneStateOf(this);
 	if (!State) { return FString(); }
 	const FString Dir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("TMPhotos"));
 	IFileManager::Get().MakeDirectory(*Dir, true);
@@ -650,14 +650,14 @@ FText UTMPhoneWidget::GetCameraStatus() const { return CameraStatusBlock ? Camer
 
 FText UTMPhoneWidget::GetGalleryCountText() const
 {
-	const UTMGameStateSubsystem* State = StateOf(this);
+	const UTMGameStateSubsystem* State = PhoneStateOf(this);
 	const int32 N = State ? State->CurrentSave->PhotoFiles.Num() : 0;
 	return FText::FromString(FString::Printf(TEXT("%d photo%s"), N, N == 1 ? TEXT("") : TEXT("s")));
 }
 
 bool UTMPhoneWidget::SetWaypointTo(int32 Index)
 {
-	UTMGameStateSubsystem* State = StateOf(this);
+	UTMGameStateSubsystem* State = PhoneStateOf(this);
 	if (!State || !MapEntries.IsValidIndex(Index)) { return false; }
 	State->SetWaypoint(MapEntries[Index].Name, MapEntries[Index].Location);
 	return true;
@@ -665,18 +665,18 @@ bool UTMPhoneWidget::SetWaypointTo(int32 Index)
 
 void UTMPhoneWidget::ClearWaypoint()
 {
-	if (UTMGameStateSubsystem* State = StateOf(this)) { State->ClearWaypoint(); }
+	if (UTMGameStateSubsystem* State = PhoneStateOf(this)) { State->ClearWaypoint(); }
 }
 
 void UTMPhoneWidget::ToggleTamilSubtitles()
 {
-	if (UTMGameStateSubsystem* State = StateOf(this)) { State->bShowTamilSubtitles = !State->bShowTamilSubtitles; }
+	if (UTMGameStateSubsystem* State = PhoneStateOf(this)) { State->bShowTamilSubtitles = !State->bShowTamilSubtitles; }
 	RefreshSettingsLabels();
 }
 
 void UTMPhoneWidget::ToggleEnglishSubtitles()
 {
-	if (UTMGameStateSubsystem* State = StateOf(this)) { State->bShowEnglishSubtitles = !State->bShowEnglishSubtitles; }
+	if (UTMGameStateSubsystem* State = PhoneStateOf(this)) { State->bShowEnglishSubtitles = !State->bShowEnglishSubtitles; }
 	RefreshSettingsLabels();
 }
 

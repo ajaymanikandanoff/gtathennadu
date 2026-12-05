@@ -73,8 +73,8 @@ namespace
 		{ FVector(-80, 360, 92),  180.f, -8.f,  TEXT("12_garage_car") },         // the parked car, seen from the garage door side
 		{ FVector(-90, 260, 92),  180.f, -8.f,  TEXT("13_driving_out_of_garage"), 1.8f },   // gets in (Interact) and drives for ~1.8s, speed on HUD
 		{ FVector(680, 250, 92),   90.f, -6.f,  TEXT("14_hangout_menu"), 2.0f },             // talks to ASVI: destination menu
-		{ FVector(680, 250, 92),   90.f, -6.f,  TEXT("15_hangout_ride"), 0.5f },             // picks Tea Shop: ASVI boards, boarding subtitle, driving
-		{ FVector(-120, -300, 92), 163.f, -6.f, TEXT("16_hangout_arrival"), 0.8f },          // arrived: ASVI out, arrival subtitle + friendship notice
+		{ FVector(680, 250, 92),   90.f, -6.f,  TEXT("15_hangout_ride"), 0.9f },             // picks Tea Shop: ASVI boards, boarding subtitle, driving
+		{ FVector(2550, -4150, 92), -90.f, -6.f, TEXT("16_hangout_arrival"), 0.8f },         // arrived at the town Tea Shop: ASVI out, arrival subtitle + friendship notice
 		// Phones (the player stands at the gate; the phone is drawn over the scene)
 		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("17_phone_ajay_home"), 1.0f },
 		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("18_phone_ajay_messages"), 1.0f },
@@ -84,6 +84,15 @@ namespace
 		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("22_phone_asvi_home"), 1.0f },
 		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("23_phone_asvi_contacts"), 1.0f },
 		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("24_phone_asvi_messages"), 1.0f },
+		// Tenkasi town (stylised blockout)
+		{ FVector(600, -1200, 92), -90.f, -4.f, TEXT("25_town_gate_lane"), 3.0f },
+		{ FVector(600, -4600, 92),   0.f, -3.f, TEXT("26_town_main_road_east"), 1.0f },
+		{ FVector(2600, -4500, 92), 90.f, -3.f, TEXT("27_town_tea_shop"), 1.0f },
+		{ FVector(3000, -4300, 92), -25.f, 24.f, TEXT("28_town_temple_gopuram"), 1.0f },
+		{ FVector(7000, -9000, 92), -90.f, 8.f, TEXT("29_town_temple_courtyard"), 1.0f },
+		{ FVector(-2550, -5300, 92), -90.f, -4.f, TEXT("30_town_bus_stand"), 1.0f },
+		{ FVector(9000, -4600, 92),  0.f, -3.f, TEXT("31_town_market_street"), 1.0f },
+		{ FVector(-48000, -4600, 92), 180.f, 12.f, TEXT("32_town_courtallam_falls"), 1.0f },
 	};
 }
 
@@ -151,8 +160,15 @@ void ATMGameMode::TourStep()
 	{
 		bool bStarted = false;
 		if (UTMHangoutWidget* Menu = PC->GetHangoutMenu()) { bStarted = Menu->ChooseDestination(TEXT("TeaShop")); }
-		UE_LOG(LogTemp, Display, TEXT("TM TOUR hangout started from the menu = %d"), bStarted ? 1 : 0);
-		if (ATMVehicle* Car = Cast<ATMVehicle>(UGameplayStatics::GetPlayerPawn(this, 0))) { Car->DoSteering(0.f); Car->DoThrottle(0.5f); }
+		UE_LOG(LogTemp, Display, TEXT("TM TOUR hangout started from the menu = %d (menu %s, status '%s')"), bStarted ? 1 : 0,
+			PC->GetHangoutMenu() ? TEXT("open") : TEXT("missing"), PC->GetHangoutMenu() ? *PC->GetHangoutMenu()->GetStatusText().ToString() : TEXT(""));
+		// The Tea Shop is ~50 m away in town: put the car on Main Road just before the pad and let it roll in.
+		if (ATMVehicle* Car = Cast<ATMVehicle>(UGameplayStatics::GetPlayerPawn(this, 0)))
+		{
+			Car->SetActorTransform(FTransform(FRotator(0.f, 0.f, 0.f), FVector(2000.f, -4600.f, 30.f)), false, nullptr, ETeleportType::TeleportPhysics);
+			Car->GetMesh()->WakeAllRigidBodies();
+			Car->DoSteering(0.f); Car->DoThrottle(0.4f);
+		}
 	}
 	if (FCString::Strstr(Stop.Name, TEXT("driving")))
 	{
@@ -664,6 +680,7 @@ void ATMGameMode::RunHangoutSelfTest()
 
 	// Autopilot to the marker (test only): steer towards it, throttle, then coast and brake near it.
 	HangoutElapsed = 0.f;
+	HangoutWaypoint = 0;
 	GetWorldTimerManager().SetTimer(HangoutDriveTimer, this, &ATMGameMode::HangoutDriveTick, 0.2f, true);
 }
 
@@ -671,26 +688,37 @@ void ATMGameMode::HangoutDriveTick()
 {
 	UTMHangoutSubsystem* Hang = GetWorld()->GetSubsystem<UTMHangoutSubsystem>();
 	HangoutElapsed += 0.2f;
-	if (!Hang->IsHangoutActive() || HangoutElapsed > 25.f) { HangoutFinish(); return; }
+	if (!Hang->IsHangoutActive() || HangoutElapsed > 70.f) { HangoutFinish(); return; }
 
 	FVector Target = FVector::ZeroVector;
 	for (TActorIterator<ATMDestinationMarker> It(GetWorld()); It; ++It) { if (It->DestinationId == TEXT("TeaShop")) { Target = It->GetActorLocation(); } }
 	const FVector CarLoc = HangoutCar->GetActorLocation();
 	const float Dist = FVector::Dist2D(CarLoc, Target);
+	// The Tea Shop is in the town now: out of the garage, through the gate (x 300..900), down the lane, along Main Road.
+	static const FVector Route[] = { FVector(-250, -250, 0), FVector(600, -650, 0), FVector(600, -1400, 0), FVector(600, -3600, 0), FVector(1000, -4400, 0), FVector(1800, -4600, 0) };
+	const FVector Steer = HangoutWaypoint < UE_ARRAY_COUNT(Route) ? Route[HangoutWaypoint] : Target;
+	if (HangoutWaypoint < UE_ARRAY_COUNT(Route) && FVector::Dist2D(CarLoc, Steer) < 450.f) { ++HangoutWaypoint; }
 	if (FMath::Fmod(HangoutElapsed, 2.0f) < 0.19f)   // roughly every 2 seconds
 	{
 		UE_LOG(LogTemp, Display, TEXT("TM HANGOUT trace t=%.1f dist=%.0f speed=%.1f km/h pos=%s"), HangoutElapsed, Dist, HangoutCar->GetSpeedKmh(), *CarLoc.ToCompactString());
 	}
-	const float DesiredYaw = (Target - CarLoc).Rotation().Yaw;
+	const float DesiredYaw = (Steer - CarLoc).Rotation().Yaw;
 	const float Delta = FMath::FindDeltaAngleDegrees(HangoutCar->GetActorRotation().Yaw, DesiredYaw);
 	HangoutCar->DoSteering(FMath::Clamp(Delta / 25.f, -1.f, 1.f));
 	// The garage is only ~710 cm from the Tea Shop marker, so start braking late (450 cm) and only while moving
 	// forward fast: braking from a standstill engages reverse by design and would back the car out again.
-	if (Dist > 450.f) { HangoutCar->DoThrottle(0.5f); }
+	// Now the Tea Shop is ~50 m away through the gate: cruise, slow down inside 1500 cm, then creep onto the pad.
+	// (Only brake while moving forward fast: braking from a standstill engages reverse by design.)
+	if (HangoutWaypoint < UE_ARRAY_COUNT(Route) || Dist > 1500.f)
+	{
+		// Speed governor (~22 km/h): corners at the lane/road junction must not be taken at full speed.
+		HangoutCar->DoThrottle(HangoutCar->GetSpeedKmh() < 22.f ? 0.5f : 0.f); HangoutCar->DoBrake(0.f);
+	}
 	else
 	{
-		HangoutCar->DoThrottle(0.f);
-		HangoutCar->DoBrake(HangoutCar->GetSpeedKmh() > 18.f ? 0.4f : 0.f);
+		const bool bFast = HangoutCar->GetSpeedKmh() > 20.f;
+		HangoutCar->DoThrottle(bFast ? 0.f : 0.25f);
+		HangoutCar->DoBrake(bFast ? 0.5f : 0.f);
 	}
 }
 
