@@ -359,8 +359,8 @@ madurai_npc('NPC_PriyaSafe', 'PriyaSafe', 'Priya Dharshini', 'afi', M_SAFE[0], M
 # ---------------------------------------------------------------- Chapter 4 places (Nellai Chronicles, Tirunelveli)
 # Same method as Madurai: every site sits beside a REAL Tirunelveli road point (Content/World/tirunelveli_world.json, checked against the
 # building footprints). The Sub-Registrar office, hospital and Collectorate are FICTIONAL stand-in boxes; positions are chosen, not copied.
-def nellai_stake(label, tag, scene, photo, prompt, rx, ry, yaw, wd, lx):
-    sx_, sy_ = wp(rx, ry, yaw, lx, wd / 2.0 + 150.0)
+def nellai_stake(label, tag, scene, photo, prompt, rx, ry, yaw, wd, lx, side=1):
+    sx_, sy_ = wp(rx, ry, yaw, lx, side * (wd / 2.0 + 150.0))
     st = eas.spawn_actor_from_class(unreal.TMSurveyStake, unreal.Vector(sx_, sy_, 85))
     st.set_actor_label(label)
     st.set_actor_scale3d(unreal.Vector(0.8, 0.5, 0.5))
@@ -401,6 +401,31 @@ N_CHASE_SPAWN = (-376284.0, 1993191.0)
 N_SAFE = (-357414.0, 1998138.0, 23.3, 900.0)
 madurai_npc('NPC_KareemSafe', 'KareemSafe', 'Abdul Kareem', 'ajay', N_SAFE[0], N_SAFE[1], N_SAFE[2], N_SAFE[3], 0)
 
+# ---------------------------------------------------------------- Chapter 5 places (Nambikkai, Kalasalingam University)
+# Same method again: sites beside REAL road points of Content/World/kalasalingam_world.json, checked against the building footprints
+# (the data has very few buildings there). The gate arch, canteen and lawn are FICTIONAL stand-ins; the auditorium is the real-position
+# stand-in block the landmark loop already places. Swapn Point and AFI are NOT used (location / role still unknown).
+K_GATE = (3128648.0, 465063.0, 121.8, 550.0)
+rbox('Campus_Gate_PillarL', K_GATE[0], K_GATE[1], K_GATE[2], -150, 150, K_GATE[3] / 2.0 + 100, K_GATE[3] / 2.0 + 400, 0, 600, 'stone')
+rbox('Campus_Gate_PillarR', K_GATE[0], K_GATE[1], K_GATE[2], -150, 150, -K_GATE[3] / 2.0 - 400, -K_GATE[3] / 2.0 - 100, 0, 600, 'stone')
+rbox('Campus_Gate_Arch', K_GATE[0], K_GATE[1], K_GATE[2], -150, 150, -K_GATE[3] / 2.0 - 400, K_GATE[3] / 2.0 + 400, 600, 760, 'temple')
+madurai_board('Campus_Gate_Sign', K_GATE[0], K_GATE[1], K_GATE[2], K_GATE[3], 0, 800, 'University Gate (stand-in)')
+madurai_npc('NPC_AsviCampus', 'AsviCampus', 'ASVI', 'asvi', K_GATE[0], K_GATE[1], K_GATE[2], K_GATE[3], 1500)
+K_CANT = (3135715.0, 453671.0, 121.8, 550.0)           # canteen (fictional), on the right of the road; bench and ASVI on the open left side
+madurai_site('Canteen', *K_CANT[:2], K_CANT[2], K_CANT[3], 1200, 1500, 500, 'shop4', 'teared', side=-1)
+madurai_board('Canteen_Sign', K_CANT[0], K_CANT[1], K_CANT[2], K_CANT[3], 0, 560, 'Canteen (fictional)', side=-1)
+nellai_stake('CampusBench', 'CampusBench', 'BenchExamine', 'Photo_Bench', 'Look at the old bench', K_CANT[0], K_CANT[1], K_CANT[2], K_CANT[3], 700)
+madurai_npc('NPC_AsviCanteen', 'AsviCanteen', 'ASVI', 'asvi', K_CANT[0], K_CANT[1], K_CANT[2], K_CANT[3], -500)
+K_AUD = (3117128.0, 438372.0, -66.3, 550.0)            # real auditorium stand-in is across the road (right side); people on the left side
+madurai_npc('NPC_Prof', 'Prof', 'Prof. Lakshmi Narayanan', 'afi', K_AUD[0], K_AUD[1], K_AUD[2], K_AUD[3], -500)
+madurai_npc('NPC_AsviAud', 'AsviAud', 'ASVI', 'asvi', K_AUD[0], K_AUD[1], K_AUD[2], K_AUD[3], 500)
+K_LAWN = (3119964.0, 479064.0, 121.8, 550.0)          # lawn (fictional): a bench, a lamp, ASVI
+rbox('Lawn_Bench_Seat', K_LAWN[0], K_LAWN[1], K_LAWN[2], 300, 360, K_LAWN[3] / 2.0 + 500, K_LAWN[3] / 2.0 + 1100, 45, 60, 'wood')
+rbox('Lawn_Bench_Back', K_LAWN[0], K_LAWN[1], K_LAWN[2], 360, 380, K_LAWN[3] / 2.0 + 500, K_LAWN[3] / 2.0 + 1100, 60, 110, 'wood')
+rbox('Lawn_Lamp', K_LAWN[0], K_LAWN[1], K_LAWN[2], 700, 730, K_LAWN[3] / 2.0 + 300, K_LAWN[3] / 2.0 + 330, 0, 450, 'pole')
+madurai_board('Lawn_Sign', K_LAWN[0], K_LAWN[1], K_LAWN[2], K_LAWN[3], 0, 300, 'Campus lawn (stand-in)')
+madurai_npc('NPC_AsviLawn', 'AsviLawn', 'ASVI', 'asvi', K_LAWN[0], K_LAWN[1], K_LAWN[2], K_LAWN[3], 0)
+
 # ---------------------------------------------------------------- destination and mission pads
 # Ids starting "M_" are mission-only pads shown only while a mission step uses them.
 for dest_id, x, y, radius in (('TeaShop', A['teaRoad'][0], A['teaRoad'][1], 500.0),
@@ -415,7 +440,9 @@ for dest_id, x, y, radius in (('TeaShop', A['teaRoad'][0], A['teaRoad'][1], 500.
                               ('M_NellaiArrival', N_ARR[0], N_ARR[1], 600.0), ('M_Records', N_REC[0], N_REC[1], 800.0),
                               ('M_Hospital', N_HOS[0], N_HOS[1], 800.0), ('M_Collectorate', N_COL[0], N_COL[1], 800.0),
                               ('M_NellaiRoad', N_ROAD[0], N_ROAD[1], 400.0), ('M_NellaiChaseSpawn', N_CHASE_SPAWN[0], N_CHASE_SPAWN[1], 300.0),
-                              ('M_NellaiSafe', N_SAFE[0], N_SAFE[1], 700.0)):
+                              ('M_NellaiSafe', N_SAFE[0], N_SAFE[1], 700.0),
+                              ('M_KalGate', K_GATE[0], K_GATE[1], 600.0), ('M_KalCanteen', K_CANT[0], K_CANT[1], 800.0),
+                              ('M_KalAud', K_AUD[0], K_AUD[1], 800.0), ('M_KalLawn', K_LAWN[0], K_LAWN[1], 800.0)):
     marker = eas.spawn_actor_from_class(unreal.TMDestinationMarker, unreal.Vector(x, y, 1))
     marker.set_actor_label('Destination_' + dest_id)
     marker.set_editor_property('destination_id', dest_id)

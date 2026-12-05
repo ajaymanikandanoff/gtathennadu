@@ -73,7 +73,7 @@ void UTMMissionSubsystem::LoadData()
 {
 	Missions.Reset(); Scenes.Reset(); Npcs.Reset(); bLoaded = false;
 
-	for (const TCHAR* Chapter : { TEXT("chapter1"), TEXT("chapter2"), TEXT("chapter3"), TEXT("chapter4") })
+	for (const TCHAR* Chapter : { TEXT("chapter1"), TEXT("chapter2"), TEXT("chapter3"), TEXT("chapter4"), TEXT("chapter5") })
 	{
 	if (TSharedPtr<FJsonObject> Root = LoadJsonFile(FString::Printf(TEXT("Missions/%s.json"), Chapter)))
 	{
@@ -329,7 +329,7 @@ bool UTMMissionSubsystem::ResolveTarget(FName TargetId, FVector& OutLocation) co
 	for (TActorIterator<ATMCharacter> It(W); It; ++It)
 	{
 		if (It->IsPlayerControlled()) { continue; }
-		if (It->NpcId == TargetId || (TargetId == TEXT("Asvi") && It->CharacterId == ETMCharacterId::Asvi && !It->IsOffstage()))
+		if (It->NpcId == TargetId || (TargetId == TEXT("Asvi") && It->CharacterId == ETMCharacterId::Asvi && It->NpcId.IsNone() && !It->IsOffstage()))
 		{
 			OutLocation = It->GetActorLocation(); return true;
 		}

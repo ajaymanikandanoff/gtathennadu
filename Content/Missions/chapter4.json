@@ -80,11 +80,10 @@
     {
       "id": "M4_05",
       "title": "The Last Bus",
-      "next": "",
+      "next": "M5_01",
       "reward": 300,
       "saveSlot": 0,
       "completeFlag": "Chapter4_Complete",
-      "endObjective": "Chapter 4 is complete. Chapter 5 (Chennai) is not built yet - explore the cities or hang out with ASVI.",
       "steps": [
         { "text": "Get out of the Collectorate's street", "reach": "M_NellaiRoad", "radius": 600, "targetName": "Nellai road", "scene": "Subbiah_Men" },
         { "text": "RUN! Sprint (hold Shift) to Kareem's auto before they catch you", "reach": "M_NellaiSafe", "radius": 800, "targetName": "Kareem's auto", "chase": { "pursuers": 3, "spawn": "M_NellaiChaseSpawn", "speed": 480 }, "scene": "Nellai_Safe", "setFlag": "Escaped_Nellai", "notice": "Three of Subbiah's men are after you. Sprint with Shift: you are faster than they are. If they catch you, you start again." },

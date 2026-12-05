@@ -185,7 +185,7 @@ bool ATMCharacter::IsOffstage() const
 bool ATMCharacter::IsHangoutPartner() const
 {
 	// A non-player ASVI can be asked to hang out.
-	return CharacterId == ETMCharacterId::Asvi && !IsPlayerControlled() && !IsOffstage();
+	return CharacterId == ETMCharacterId::Asvi && NpcId.IsNone() && !IsPlayerControlled() && !IsOffstage();   // story NPCs that look like ASVI (campus scenes) have an NpcId and are not the hangout companion
 }
 
 ATMCharacter* ATMCharacter::FindCompanion() const

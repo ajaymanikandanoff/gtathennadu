@@ -237,6 +237,14 @@ namespace
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("76_ch4_choice_subbiah"), 2.5f },
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("77_ch4_chase"), 2.2f },
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("78_ch4_kareem_safe"), 2.0f },
+		// Chapter 5 at Kalasalingam (dynamic poses; each stop starts the right mission)
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("79_ch5_campus_gate"), 4.0f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("80_ch5_canteen"), 2.5f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("81_ch5_bench_prompt"), 2.0f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("82_ch5_auditorium"), 2.5f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("83_ch5_choice_future"), 2.5f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("84_ch5_lawn"), 2.5f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("85_ch5_choice_reconcile"), 2.5f },
 	};
 
 	// ---- poses that depend on where the real-map places are ----
@@ -391,6 +399,25 @@ namespace
 			{
 				if (!It->ActorHasTag(Tag)) { continue; }
 				Loc = It->GetActorLocation() - It->GetActorRightVector() * (Is(TEXT("register_prompt")) ? 150.f : 900.f); Loc.Z = 92.f; Yaw = YawTo(Loc, It->GetActorLocation()); return true;
+			}
+		}
+		if (Is(TEXT("ch5_campus_gate")) || Is(TEXT("ch5_canteen")) || Is(TEXT("ch5_auditorium")) || Is(TEXT("ch5_choice_future")) || Is(TEXT("ch5_lawn")) || Is(TEXT("ch5_choice_reconcile")))
+		{
+			const FName Who = Is(TEXT("campus_gate")) ? FName("AsviCampus") : (Is(TEXT("canteen")) ? FName("AsviCanteen") : (Is(TEXT("auditorium")) ? FName("Prof") : (Is(TEXT("choice_future")) ? FName("AsviAud") : FName("AsviLawn"))));
+			if (ATMCharacter* N = TourNpc(W, Who))
+			{
+				const FVector F = N->GetActorForwardVector(), Perp(-F.Y, F.X, 0.f), Road = N->GetActorRightVector();   // the NPC faces the road, so its right is the road direction
+				if (Is(TEXT("campus_gate"))) { Loc = N->GetActorLocation() + Road * 2000.f; Loc.Z = 92.f; Yaw = YawTo(Loc, N->GetActorLocation() - Road * 1500.f); return true; }   // the gate arch is 15 m behind ASVI
+				if (Is(TEXT("canteen"))) { Loc = N->GetActorLocation() - F * 500.f; Loc.Z = 92.f; Yaw = YawTo(Loc, N->GetActorLocation() + F * 1500.f); return true; }   // look across the road at the canteen
+				Loc = N->GetActorLocation() + F * 260.f + Perp * 60.f; Loc.Z = 92.f; Yaw = YawTo(Loc, N->GetActorLocation()); return true;
+			}
+		}
+		if (Is(TEXT("ch5_bench_prompt")))
+		{
+			for (TActorIterator<ATMSurveyStake> It(W); It; ++It)
+			{
+				if (!It->ActorHasTag(TEXT("CampusBench"))) { continue; }
+				Loc = It->GetActorLocation() - It->GetActorRightVector() * 150.f; Loc.Z = 92.f; Yaw = YawTo(Loc, It->GetActorLocation()); return true;
 			}
 		}
 		if (Is(TEXT("ch4_chase")))
@@ -557,6 +584,27 @@ void ATMGameMode::TourStep()
 			else if (FCString::Strstr(Stop.Name, TEXT("_collectorate"))) { Mission = TEXT("M4_04"); StepIndex = 1; }
 			else if (FCString::Strstr(Stop.Name, TEXT("_chase"))) { Mission = TEXT("M4_05"); StepIndex = 1; }
 			else if (FCString::Strstr(Stop.Name, TEXT("kareem_safe"))) { Mission = TEXT("M4_05"); StepIndex = 2; St->SetStoryFlag(TEXT("Subbiah_Record")); }
+			Mis->StartMission(Mission);
+			if (StepIndex > 0) { St->AddStoryScore(FName(*FString::Printf(TEXT("Step_%s"), *Mission.ToString())), StepIndex); }
+			Mis->Evaluate();
+		}
+	}
+	if (FCString::Strstr(Stop.Name, TEXT("_ch5_")))
+	{
+		UTMGameStateSubsystem* St = GetGameInstance()->GetSubsystem<UTMGameStateSubsystem>();
+		UTMMissionSubsystem* Mis = GetWorld()->GetSubsystem<UTMMissionSubsystem>();
+		if (St && Mis)
+		{
+			if (Mis->IsChoicePending()) { Mis->MakeChoice(0); Mis->SkipScene(); }   // clear the previous stop's decision screen
+			St->NewGame();
+			FName Mission = TEXT("M5_01"); int32 StepIndex = 0;
+			if (FCString::Strstr(Stop.Name, TEXT("campus_gate"))) { StepIndex = 2; }
+			else if (FCString::Strstr(Stop.Name, TEXT("bench_prompt"))) { Mission = TEXT("M5_02"); StepIndex = 2; }
+			else if (FCString::Strstr(Stop.Name, TEXT("_canteen"))) { Mission = TEXT("M5_02"); StepIndex = 1; }
+			else if (FCString::Strstr(Stop.Name, TEXT("choice_future"))) { Mission = TEXT("M5_03"); StepIndex = 3; }
+			else if (FCString::Strstr(Stop.Name, TEXT("_auditorium"))) { Mission = TEXT("M5_03"); StepIndex = 1; }
+			else if (FCString::Strstr(Stop.Name, TEXT("choice_reconcile"))) { Mission = TEXT("M5_04"); StepIndex = 2; St->SetStoryFlag(TEXT("Asvi_Stay")); }
+			else if (FCString::Strstr(Stop.Name, TEXT("_lawn"))) { Mission = TEXT("M5_04"); StepIndex = 1; St->SetStoryFlag(TEXT("Asvi_Stay")); }
 			Mis->StartMission(Mission);
 			if (StepIndex > 0) { St->AddStoryScore(FName(*FString::Printf(TEXT("Step_%s"), *Mission.ToString())), StepIndex); }
 			Mis->Evaluate();
@@ -1147,7 +1195,7 @@ void ATMGameMode::RunHangoutSelfTest()
 
 	for (TActorIterator<ATMCharacter> It(World); It; ++It)
 	{
-		if (*It != Player && It->CharacterId == ETMCharacterId::Asvi) { HangoutAsvi = *It; break; }
+		if (*It != Player && It->CharacterId == ETMCharacterId::Asvi && It->NpcId.IsNone()) { HangoutAsvi = *It; break; }
 	}
 	HangoutCheck(HangoutAsvi != nullptr, "ASVI is standing in the safehouse");
 	for (TActorIterator<ATMVehicle> It(World); It; ++It) { if (!It->IsOccupied()) { HangoutCar = *It; break; } }
@@ -1494,7 +1542,7 @@ void ATMGameMode::RunMissionSelfTest()
 	UTMHudWidget* Hud = PC->GetHudWidget();
 	auto Pump = [Mis]() { Mis->Evaluate(); Mis->Evaluate(); };   // first pass begins a step, second completes it
 
-	MissionCheck(Mis->WasLoaded() && Mis->GetMissionCount() == 22, "chapters 1, 2, 3 and 4 data loaded: 22 missions");
+	MissionCheck(Mis->WasLoaded() && Mis->GetMissionCount() == 27, "chapters 1, 2, 3, 4 and 5 data loaded: 27 missions");
 	MissionCheck(Mis->GetStepCount(TEXT("M1_01")) == 3 && Mis->GetStepCount(TEXT("M1_02")) == 3 && Mis->GetStepCount(TEXT("M1_03")) == 2
 		&& Mis->GetStepCount(TEXT("M1_04")) == 3 && Mis->GetStepCount(TEXT("M1_05")) == 1, "step counts 3,3,2,3,1");
 	MissionCheck(Mis->GetMissionTitle(TEXT("M1_01")).ToString() == TEXT("Oru Nalla Kaalai") && Mis->GetMissionTitle(TEXT("M1_05")).ToString() == TEXT("Garage Day"), "mission titles");
@@ -1567,7 +1615,7 @@ void ATMGameMode::RunMissionSelfTest()
 	MissionCheck(Hang->GetDestinations().Num() == 4, "the hangout menu now lists Thaluk Mama's field (4 destinations)");
 	Pump();
 	MissionCheck(State->WaypointName.ToString() == TEXT("ASVI"), "step 1 points at ASVI");
-	for (TActorIterator<ATMCharacter> It(World); It; ++It) { if (*It != Player && It->CharacterId == ETMCharacterId::Asvi) { HangoutAsvi = *It; } }
+	for (TActorIterator<ATMCharacter> It(World); It; ++It) { if (*It != Player && It->CharacterId == ETMCharacterId::Asvi && It->NpcId.IsNone()) { HangoutAsvi = *It; } }
 	MissionCheck(HangoutAsvi && HangoutCar, "ASVI and the car are available for the ride");
 	if (!HangoutAsvi || !HangoutCar) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
 	HangoutAsvi->SetActorLocationAndRotation(FVector(680.f, 350.f, 92.f), FRotator(0.f, -90.f, 0.f), false, nullptr, ETeleportType::ResetPhysics);
@@ -2050,10 +2098,107 @@ void ATMGameMode::RunMissionPhaseB()
 	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Recording it")), "Rahmath reacts to the recording (Subbiah_Record)");
 	Mis->SkipScene(); Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M4_05")) && State->HasStoryFlag(TEXT("Chapter4_Complete")) && State->CurrentSave->Money == 4350, "M4_05 complete: Rs. 300, Chapter4_Complete set");
-	MissionCheck(State->CurrentSave->CurrentObjective.ToString().Contains(TEXT("Chapter 4 is complete")) && Mis->GetActiveMissionId().IsNone(), "objective says Chapter 4 is complete (Chapter 5 not built)");
+	MissionCheck(Mis->GetActiveMissionId() == TEXT("M5_01") && State->DoesSlotExist(0), "finishing Chapter 4 starts Chapter 5 (M5_01 A Good Piece of News) and autosaves");
 	State->NewGame();
 	MissionCheck(State->LoadFromSlot(0) && State->HasStoryFlag(TEXT("Chapter4_Complete")) && State->HasStoryFlag(TEXT("Subbiah_Record")) && State->HasStoryFlag(TEXT("Fathima_Quiet"))
 		&& State->HasStoryFlag(TEXT("Register_Fee")) && State->HasStoryFlag(TEXT("Priya_Print")) && State->CurrentSave->Money == 4350, "after reloading, the Chapter 3 and Chapter 4 decisions and the money are back");
+	MissionCheck(Mis->GetActiveMissionId() == TEXT("M5_01"), "the reloaded save continues with M5_01 active");
+
+	// ======================= Chapter 5: Nambikkai (Kalasalingam: ASVI's presentation, the fellowship, the friendship test)
+	Pump();
+	ATMCharacter* AsviCampus = FindNpc(World, TEXT("AsviCampus"));
+	ATMCharacter* AsviCanteen = FindNpc(World, TEXT("AsviCanteen"));
+	ATMCharacter* Prof = FindNpc(World, TEXT("Prof"));
+	ATMCharacter* AsviAud = FindNpc(World, TEXT("AsviAud"));
+	ATMCharacter* AsviLawn = FindNpc(World, TEXT("AsviLawn"));
+	ATMCharacter* SheruC5 = FindNpc(World, TEXT("Sheru"));
+	ATMSurveyStake* Bench = nullptr;
+	for (TActorIterator<ATMSurveyStake> It(World); It; ++It) { if (It->ActorHasTag(TEXT("CampusBench"))) { Bench = *It; } }
+	MissionCheck(AsviCampus && AsviCanteen && Prof && AsviAud && AsviLawn && SheruC5 && Bench, "ASVI (four places), Prof. Lakshmi Narayanan, Sheru Bhai and the old bench are placed");
+	if (!AsviCampus || !AsviCanteen || !Prof || !AsviAud || !AsviLawn || !SheruC5 || !Bench) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
+	MissionCheck(Mis->GetStepCount(TEXT("M5_01")) == 3 && Mis->GetStepCount(TEXT("M5_02")) == 4 && Mis->GetStepCount(TEXT("M5_03")) == 4
+		&& Mis->GetStepCount(TEXT("M5_04")) == 3 && Mis->GetStepCount(TEXT("M5_05")) == 2, "Chapter 5 step counts 3,4,4,3,2");
+	MissionCheck(MarkerLoc(World, TEXT("M_KalGate")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_KalCanteen")) != FVector::ZeroVector
+		&& MarkerLoc(World, TEXT("M_KalAud")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_KalLawn")) != FVector::ZeroVector, "the four Kalasalingam mission pads exist");
+	MissionCheck(MarkerLoc(World, TEXT("M_KalGate")).X > 3000000.f && FVector::Dist2D(AsviCampus->GetActorLocation(), MarkerLoc(World, TEXT("M_KalGate"))) < 3000.f, "campus places stand on the real Kalasalingam map, ASVI at the gate");
+
+	// ---------- M5_01 A Good Piece of News (ASVI at home, bus to the campus)
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_AsviMeet")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M5_01")) == 1 && Mis->IsScenePlaying() && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("catch our breath")), "ASVI tells her news at home (scene on reaching her)");
+	Mis->SkipScene();
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_OldBusStand")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M5_01")) == 2 && FVector::Dist2D(Player->GetActorLocation(), MarkerLoc(World, TEXT("M_KalGate"))) < 400.f, "the bus takes the player to the university gate");
+	Mis->SkipScene();
+	StandNear(Player, AsviCampus->GetActorLocation(), AsviCampus->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("AsviCampus")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("knots")), "ASVI is nervous at the gate");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M5_01")) && State->CurrentSave->Money == 4450 && Mis->GetActiveMissionId() == TEXT("M5_02"), "M5_01 complete: Rs. 100, M5_02 starts");
+
+	// ---------- M5_02 Campus Memories (shared with ASVI)
+	Pump();
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_KalCanteen")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M5_02")) == 1, "reaching the canteen completes step 1");
+	StandNear(Player, AsviCanteen->GetActorLocation(), AsviCanteen->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("AsviCanteen")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("same bench")), "ASVI remembers the exam-week bench");
+	Mis->SkipScene(); Pump();
+	StandNear(Player, Bench->GetActorLocation(), FVector(0.f, 1.f, 0.f), 150.f);
+	MissionCheck(Player->GetInteractionPrompt().ToString() == TEXT("Look at the old bench"), "the bench shows 'Look at the old bench'");
+	MissionCheck(Player->TryInteract() && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Exam week")), "the bench still has the old scratch");
+	Mis->SkipScene(); Pump();
+	UTMPhoneWidget* P8 = PC->OpenPhone(ETMCharacterId::Ajay);
+	P8->TakePhoto();
+	MissionCheck(State->HasStoryFlag(TEXT("Photo_Bench")), "a photo taken next to the bench counts (Photo_Bench)");
+	P8->ClosePhone(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M5_02")) && State->HasStoryFlag(TEXT("Memory_Kept")) && State->CurrentSave->Money == 4600 && Mis->GetActiveMissionId() == TEXT("M5_03"), "M5_02 complete: Rs. 150, Memory_Kept, M5_03 starts");
+
+	// ---------- M5_03 The Presentation (the fellowship decision)
+	Pump();
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_KalAud")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M5_03")) == 1, "reaching the auditorium completes step 1");
+	StandNear(Player, Prof->GetActorLocation(), Prof->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Prof")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("ten minutes late")), "the strict professor scolds ASVI's lateness");
+	Mis->SkipScene(); Pump();
+	StandNear(Player, AsviAud->GetActorLocation(), AsviAud->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("AsviAud")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("clapped")), "ASVI reports that the presentation went well");
+	Mis->SkipScene(); Pump(); Pump();
+	const int32 CommB5 = Score(TEXT("Community")), LoyB5 = Score(TEXT("Loyalty"));
+	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the fellowship decision appears with 3 answers");
+	MissionCheck(Mis->MakeChoice(1) && State->HasStoryFlag(TEXT("Asvi_Stay")) && Score(TEXT("Community")) == CommB5 + 1 && Score(TEXT("Loyalty")) == LoyB5 - 1, "answer 2 (ask her to stay): Community +1, Loyalty -1");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M5_03")) && State->HasStoryFlag(TEXT("Asvi_Presented")) && State->CurrentSave->Money == 4750 && Mis->GetActiveMissionId() == TEXT("M5_04"), "M5_03 complete: Rs. 150, Asvi_Presented, M5_04 starts");
+
+	// ---------- M5_04 The Lawn at Dusk (the friendship test)
+	Pump();
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_KalLawn")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M5_04")) == 1, "reaching the lawn completes step 1");
+	StandNear(Player, AsviLawn->GetActorLocation(), AsviLawn->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("AsviLawn")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("should stay")), "ASVI is hurt that you asked her to stay (Asvi_Stay)");
+	Mis->SkipScene(); Pump(); Pump();
+	const int32 LoyB6 = Score(TEXT("Loyalty"));
+	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 3, "the reconciliation decision appears with 3 answers");
+	MissionCheck(Mis->MakeChoice(0) && State->HasStoryFlag(TEXT("Reconcile_Apology")) && Score(TEXT("Loyalty")) == LoyB6 + 2, "answer 1 (apologise): Loyalty +2");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M5_04")) && State->HasStoryFlag(TEXT("Friendship_Tested")) && State->CurrentSave->Money == 4900 && Mis->GetActiveMissionId() == TEXT("M5_05"), "M5_04 complete: Rs. 150, Friendship_Tested, M5_05 starts");
+
+	// ---------- M5_05 Nambikkai (bus home, Sheru reacts)
+	Pump();
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_KalGate")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M5_05")) == 1 && FVector::Dist2D(Player->GetActorLocation(), MarkerLoc(World, TEXT("TeaShop"))) < 400.f, "the last bus takes the player back to Tenkasi (tea shop)");
+	Mis->SkipScene();
+	StandNear(Player, SheruC5->GetActorLocation(), SheruC5->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Sheru")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("very quiet")), "Sheru Bhai noticed ASVI was quiet (Asvi_Stay)");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M5_05")) && State->HasStoryFlag(TEXT("Chapter5_Complete")) && State->CurrentSave->Money == 5200, "M5_05 complete: Rs. 300, Chapter5_Complete set");
+	MissionCheck(State->CurrentSave->CurrentObjective.ToString().Contains(TEXT("Chapter 5 is complete")) && Mis->GetActiveMissionId().IsNone(), "objective says Chapter 5 is complete (Chapter 6 not built)");
+	State->NewGame();
+	MissionCheck(State->LoadFromSlot(0) && State->HasStoryFlag(TEXT("Chapter5_Complete")) && State->HasStoryFlag(TEXT("Asvi_Stay")) && State->HasStoryFlag(TEXT("Reconcile_Apology"))
+		&& State->HasStoryFlag(TEXT("Subbiah_Record")) && State->CurrentSave->Money == 5200, "after reloading, the Chapter 4 and Chapter 5 decisions and the money are back");
 	State->DeleteSlot(0);
 	HangoutCar->ExitVehicle();
 	State->NewGame();
@@ -2108,7 +2253,7 @@ void ATMGameMode::RunTeaShopSelfTest()
 	State->CurrentSave->Money = 500;
 
 	// Treat ASVI: she must be nearby
-	for (TActorIterator<ATMCharacter> It(World); It; ++It) { if (*It != Player && It->CharacterId == ETMCharacterId::Asvi) { HangoutAsvi = *It; } }
+	for (TActorIterator<ATMCharacter> It(World); It; ++It) { if (*It != Player && It->CharacterId == ETMCharacterId::Asvi && It->NpcId.IsNone()) { HangoutAsvi = *It; } }
 	TeaCheck(HangoutAsvi != nullptr, "ASVI exists");
 	if (!HangoutAsvi) { UE_LOG(LogTemp, Display, TEXT("TM TEA RESULT: FAIL")); return; }
 	HangoutAsvi->SetActorHiddenInGame(false);
@@ -2192,7 +2337,7 @@ void ATMGameMode::RunRealismSelfTest()
 
 	// ---------- heights
 	ATMCharacter* Asvi = nullptr;
-	for (TActorIterator<ATMCharacter> It(World); It; ++It) { if (*It != Player && It->CharacterId == ETMCharacterId::Asvi) { Asvi = *It; } }
+	for (TActorIterator<ATMCharacter> It(World); It; ++It) { if (*It != Player && It->CharacterId == ETMCharacterId::Asvi && It->NpcId.IsNone()) { Asvi = *It; } }
 	RealismCheck(Asvi != nullptr && Player->CharacterId == ETMCharacterId::Ajay, "AJAY (player) and ASVI exist");
 	if (Asvi)
 	{

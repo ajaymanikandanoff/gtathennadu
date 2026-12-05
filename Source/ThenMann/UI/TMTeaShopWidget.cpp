@@ -199,7 +199,7 @@ bool UTMTeaShopWidget::TreatAsvi()
 	ATMCharacter* Asvi = nullptr;
 	for (TActorIterator<ATMCharacter> It(GetWorld()); It; ++It)
 	{
-		if (*It != Player && It->CharacterId == ETMCharacterId::Asvi && !It->IsOffstage() && !It->IsPlayerControlled()) { Asvi = *It; break; }
+		if (*It != Player && It->CharacterId == ETMCharacterId::Asvi && It->NpcId.IsNone() && !It->IsOffstage() && !It->IsPlayerControlled()) { Asvi = *It; break; }
 	}
 	if (!Asvi || FVector::Dist2D(Asvi->GetActorLocation(), Player->GetActorLocation()) > TreatMaxDistance)
 	{

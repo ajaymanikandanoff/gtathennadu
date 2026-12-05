@@ -1,0 +1,530 @@
+{
+  "_note": "DRAFT Tamil lines for Chapter 5 (Nambikkai). Written by an AI assistant: MUST be reviewed and corrected by a fluent Tamil speaker before release. English is the subtitle. Prof. Lakshmi Narayanan and all conversations are fictional; Kalasalingam University is a real institution shown only as an exterior stand-in. Swapn Point is NOT used (its location is still unknown) and AFI is NOT used (her role is still unknown).",
+  "scenes": {
+    "Asvi_News": {
+      "notice": "ASVI is going to Kalasalingam University to present her research. Join her: take the bus from the Old Bus Stand.",
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "அஜய், நெல்லை கதையெல்லாம் கேட்டேன். கொஞ்சம் மூச்சு விடுவோம். எனக்கு ஒரு நல்ல செய்தி இருக்கு.",
+          "english": "Ajay, I heard everything about Nellai. Let us catch our breath. I have some good news."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "களசலிங்கம் பல்கலைக்கழகத்துல பேராசிரியர் லட்சுமி நாராயணன் என்னை கூப்பிட்டிருக்காங்க. என் நிலத்தடி நீர் ஆய்வை அங்க சமர்ப்பிக்கணும்.",
+          "english": "Prof. Lakshmi Narayanan at Kalasalingam has invited me. I have to present my groundwater study there."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "நீயும் கூட வா. உன்னை பார்த்தா எனக்கு தைரியம் வரும். பஸ் ஸ்டாண்ட்ல பாக்கலாம்.",
+          "english": "Come with me. Seeing you gives me courage. See you at the bus stand."
+        }
+      ]
+    },
+    "Bus_To_Campus": {
+      "notice": "Kalasalingam University. The bus is a short cut across the region.",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "காலை பஸ் கிருஷ்ணன்கோவில் நோக்கி கிளம்பியது. ஜன்னல் வழியே வயல்கள் கடந்து போனது.",
+          "english": "The morning bus heads for Krishnankoil. Fields slide past the window."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "பல்கலைக்கழக வாசல் முன்னாடி இறங்கினீங்க. ஆஸ்வி ஏற்கனவே காத்திருந்தாள்.",
+          "english": "You step off in front of the university gate. ASVI is already waiting."
+        }
+      ]
+    },
+    "AsviCampus_Meet": {
+      "setFlag": "Talked_AsviCampus",
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "வந்துட்டியா! எனக்கு வயிறு கலங்குது. பிரசன்டேஷன் ஒண்ணு தான் ஆனா பேராசிரியர் ரொம்ப கண்டிப்பு.",
+          "english": "You came! My stomach is in knots. It is just one presentation but the professor is so strict."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "நீ தயார் ஆகிட்ட ஆஸ்வி. நம்ம கான்டீன் பெஞ்சுக்கு போய் கொஞ்சம் உட்காரலாம்.",
+          "english": "You are ready, Asvi. Let us sit on our old canteen bench for a while."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "சரி. அதே பெஞ்ச் இன்னும் இருக்கான்னு பார்க்கலாம்!",
+          "english": "Fine. Let us see if that same bench is still there!"
+        }
+      ]
+    },
+    "AsviCampus_Idle": {
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "போகலாம் அஜய், நேரம் ஆகுது.",
+          "english": "Let us go, Ajay, time is passing."
+        }
+      ]
+    },
+    "AsviCanteen_Meet": {
+      "setFlag": "Talked_AsviCanteen",
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "பாரு அஜய், இதே பெஞ்ச்! தேர்வு வாரம் நாம இங்க தான் ராத்திரி வரை படிச்சோம்.",
+          "english": "Look, Ajay, the same bench! We studied here till night every exam week."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "நீ தூங்கிடுவ, நான் உன்னை எழுப்புவேன். சரியான ஜோடி!",
+          "english": "You would fall asleep, I would wake you. What a pair!"
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "அந்த நாட்கள்ல இருந்து இந்த ஆய்வு வரை வந்தது ஆச்சரியம். இன்னைக்கு எல்லாம் நல்லா நடக்கணும்.",
+          "english": "It is amazing how those days led to this study. I hope everything goes well today."
+        }
+      ]
+    },
+    "AsviCanteen_Idle": {
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "அந்த பெஞ்சை ஒரு போட்டோ எடுத்துக்கலாம் அஜய்.",
+          "english": "Let us take a photo of that bench, Ajay."
+        }
+      ]
+    },
+    "BenchExamine": {
+      "setFlag": "Bench_Read",
+      "notice": "A memory: the old canteen bench.",
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "பெஞ்சுல இன்னும் அந்த கீறல் இருக்கு: \"தேர்வு வாரம் - இனிமே வேணாம்!\" கூடவே ஒரு கிரிக்கெட் ஸ்டம்ப் படம்.",
+          "english": "The scratch is still on the bench: \"Exam week - never again!\" and a little cricket-stump drawing."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "இதை போட்டோ எடு அஜய். தைரியம் வேணும்னா இதை பார்த்துக்குவேன்.",
+          "english": "Take a photo of it, Ajay. I will look at it when I need courage."
+        }
+      ]
+    },
+    "Prof_Meet": {
+      "setFlag": "Talked_Prof",
+      "lines": [
+        {
+          "speaker": "Prof. Lakshmi Narayanan",
+          "tamil": "ஆஸ்வி, நீங்க பத்து நிமிஷம் தாமதம். ஆராய்ச்சியில நேரம் என்பது தரவு போல முக்கியம்.",
+          "english": "Asvi, you are ten minutes late. In research, time matters as much as data."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "மன்னிக்கணும் மேடம். பஸ் பிந்திடுச்சு.",
+          "english": "Sorry, madam. The bus was late."
+        },
+        {
+          "speaker": "Prof. Lakshmi Narayanan",
+          "tamil": "போதும். உள்ளே போங்க. உங்க நண்பர் வெளியே காத்திருக்கட்டும். மேடையில கூட்டம் தயாரா இருக்கு.",
+          "english": "Enough. Go in. Let your friend wait outside. The hall is ready."
+        }
+      ]
+    },
+    "Prof_Idle": {
+      "lines": [
+        {
+          "speaker": "Prof. Lakshmi Narayanan",
+          "tamil": "நேரம் வீணாக்காதீங்க.",
+          "english": "Do not waste time."
+        }
+      ]
+    },
+    "AsviAud_After": {
+      "setFlag": "Talked_AsviAud",
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "அஜய்! முடிஞ்சுது! பேராசிரியர் கூட கைதட்டினாங்க!",
+          "english": "Ajay! It is over! Even the professor clapped!"
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "ஆனா ஒரு விஷயம்... அவங்க எனக்கு இரண்டு வருஷ ஆய்வு உதவித்தொகை தரணும்னு சிபாரிசு பண்றாங்க. வேற ஊர்ல.",
+          "english": "But one thing... she is recommending me for a two-year research fellowship. In another city."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "எனக்கு போகணும்னு ஆசை. ஆனா நம்ம ஊர் போராட்டம்... உன்னை விட்டுட்டு.... என்ன சொல்ற?",
+          "english": "I want to go. But our town's fight... leaving you... what do you say?"
+        }
+      ]
+    },
+    "AsviAud_Idle": {
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "யோசிக்கறேன் அஜய்.",
+          "english": "I am thinking, Ajay."
+        }
+      ]
+    },
+    "Asvi_Go": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "போ ஆஸ்வி. இது உன் கனவு. நம்ம போராட்டம் உனக்கு காத்திருக்கும்.",
+          "english": "Go, Asvi. This is your dream. Our fight will wait for you."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "உண்மையாவா? நீ கோபப்படலையா?",
+          "english": "Really? You are not angry?"
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "கோபம் இல்ல. பெருமையா இருக்கு. ஆனா தினமும் போன் பண்ணு!",
+          "english": "Not angry. Proud. But call me every day!"
+        }
+      ]
+    },
+    "Asvi_Stay": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "ஆஸ்வி, இப்போ போகாத. நிலம் போராட்டம் முடியற வரை எனக்கு நீ வேணும்.",
+          "english": "Asvi, do not go now. I need you until the land fight is over."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "...ஓ. அப்போ என் கனவு காத்திருக்கணுமா?",
+          "english": "...Oh. So my dream has to wait?"
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "அவள் குரல் மெல்ல தாழ்ந்தது. அவள் பேசாமல் வெளியே போனாள்.",
+          "english": "Her voice dropped. She walked out without another word."
+        }
+      ]
+    },
+    "Asvi_Choose": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "இது உன் முடிவு ஆஸ்வி. எதை தேர்ந்தெடுத்தாலும் நான் பக்கத்துல இருப்பேன்.",
+          "english": "It is your decision, Asvi. Whatever you choose, I will be beside you."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "நன்றி அஜய். யோசிச்சு சொல்றேன். சாயந்தரம் புல்வெளில பேசலாம்.",
+          "english": "Thank you, Ajay. I will think and tell you. Let us talk on the lawn this evening."
+        }
+      ]
+    },
+    "AsviLawn_Meet_Deal": {
+      "setFlag": "Talked_AsviLawn",
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "சுப்பையா கவர் கொடுத்தப்போ நீ வாங்கினன்னு கேள்விப்பட்டேன் அஜய். என் நம்பிக்கையே ஆடிடுச்சு.",
+          "english": "I heard you took the envelope when Subbiah offered it, Ajay. It shook my trust."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "நம்ம ரெண்டு பேரும் மனசு விட்டு பேசணும்.",
+          "english": "We two need to talk openly."
+        }
+      ]
+    },
+    "AsviLawn_Meet_Stay": {
+      "setFlag": "Talked_AsviLawn",
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "நான் உன்கூட தான் இருக்கணும்னு நீ சொன்னப்போ என் கனவை நீ பெரிசா நினைக்கலைன்னு தோணுச்சு.",
+          "english": "When you said I should stay, it felt like you did not value my dream."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "நம்ம ரெண்டு பேரும் மனசு விட்டு பேசணும்.",
+          "english": "We two need to talk openly."
+        }
+      ]
+    },
+    "AsviLawn_Meet_Go": {
+      "setFlag": "Talked_AsviLawn",
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "நீ போ-ன்னு சொன்னது எனக்கு பெருமை. ஆனா உள்ளுக்குள்ள நான் இல்லாம நீ சமாளிப்பியான்னு பயம்.",
+          "english": "You telling me to go made me proud. But inside I fear you will not cope without me."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "நம்ம ரெண்டு பேரும் மனசு விட்டு பேசணும்.",
+          "english": "We two need to talk openly."
+        }
+      ]
+    },
+    "AsviLawn_Meet_Choose": {
+      "setFlag": "Talked_AsviLawn",
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "நீ முடிவை என் கிட்டயே விட்டது நல்லது. ஆனா சில நேரம் \"வேணாம்\"ன்னு சொல்லணும்னு கூட தோணுது.",
+          "english": "Leaving the decision to me was good. But sometimes part of me wants you to say \"do not go\"."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "நம்ம ரெண்டு பேரும் மனசு விட்டு பேசணும்.",
+          "english": "We two need to talk openly."
+        }
+      ]
+    },
+    "AsviLawn_Idle": {
+      "lines": [
+        {
+          "speaker": "ASVI",
+          "tamil": "கொஞ்சம் உட்காரு அஜய்.",
+          "english": "Sit for a while, Ajay."
+        }
+      ]
+    },
+    "Reconcile_Apology": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "மன்னிச்சுக்கோ ஆஸ்வி. சில நேரம் நான் என் பயத்தை உன் மேல திணிச்சுடறேன்.",
+          "english": "I am sorry, Asvi. Sometimes I push my fears onto you."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "நானும் கேள்வி கேட்காம கோவிச்சுக்கிட்டேன். இனிமே முதல்ல பேசுவோம், பிறகு முடிவு.",
+          "english": "I got angry without asking, too. From now on we talk first, then decide."
+        }
+      ]
+    },
+    "Reconcile_Explain": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "ஆஸ்வி, நான் ஏன் அப்படி செய்தேன்னு சொல்றேன். அதை கேட்டு நீ முடிவு பண்ணு.",
+          "english": "Asvi, let me tell you why I did what I did. Then you decide."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "சரி... கேட்டேன். புரியுது. நீ சொன்னதை நான் ஏத்துக்கிறேன். ஆனா அடுத்த முறை முதல்ல சொல்லு.",
+          "english": "All right... I heard. I understand. I accept what you said. But next time tell me first."
+        }
+      ]
+    },
+    "Reconcile_Space": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "நீ யோசிக்கணும்னா யோசி ஆஸ்வி. நான் வெளியே காத்திருக்கேன்.",
+          "english": "Think if you need to, Asvi. I will wait outside."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "...சரி. நன்றி அஜய்.",
+          "english": "...Fine. Thank you, Ajay."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "அவள் நிமிடங்கள் பேசவில்லை. சூரியன் மெல்ல இறங்கியது. ஒரு விரிசல் இன்னும் மிச்சம் இருந்தது.",
+          "english": "She said nothing for minutes. The sun sank slowly. A small crack remained between you."
+        }
+      ]
+    },
+    "Bus_Home_Ch5": {
+      "notice": "Back in Tenkasi.",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "tamil": "கடைசி பஸ்ல ரெண்டு பேரும் ஜன்னல் ஓரம் உட்கார்ந்தீங்க. தென்காசி நோக்கி.",
+          "english": "You both sit by the window on the last bus, heading for Tenkasi."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "இன்னைக்கு நான் புரிஞ்சுக்கிட்டேன் அஜய்: நம்பிக்கை சொல்றது இல்ல, செய்றது.",
+          "english": "Today I understood, Ajay: trust is not what you say, it is what you do."
+        }
+      ]
+    },
+    "Sheru_Ch5_Go": {
+      "setFlag": "Talked_Sheru_Ch5",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "ஆஸ்வி உதவித்தொகைக்கு போறாங்கன்னு கேள்விப்பட்டேன். நீ அவளை அனுப்பறியா? தைரியம்டா!",
+          "english": "I heard Asvi may go for the fellowship. You are sending her off? That takes guts!"
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "சரி சரி, இனி அடுத்த சண்டைக்கு தயாராகுங்க. வீராங்குளத்துல புதுசா ஏதோ சத்தம் கேக்குது.",
+          "english": "All right, get ready for the next fight. I hear fresh noise from Veerankulam."
+        }
+      ]
+    },
+    "Sheru_Ch5_Stay": {
+      "setFlag": "Talked_Sheru_Ch5",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "ஆஸ்வி இன்னைக்கு ரொம்ப அமைதியா இருந்தாளே. ஏதோ நீ சொல்லிட்டியா? மன்னிப்பு கேளு, டீ நான் வாங்கித்தரேன்.",
+          "english": "Asvi was very quiet today. Did you say something? Apologise, and I will buy the tea."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "சரி சரி, இனி அடுத்த சண்டைக்கு தயாராகுங்க. வீராங்குளத்துல புதுசா ஏதோ சத்தம் கேக்குது.",
+          "english": "All right, get ready for the next fight. I hear fresh noise from Veerankulam."
+        }
+      ]
+    },
+    "Sheru_Ch5_Choose": {
+      "setFlag": "Talked_Sheru_Ch5",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "ஆஸ்வி முடிவை உன் கிட்டயே விட்டாளா? நல்ல ஜோடிடா நீங்க. டீ குடி.",
+          "english": "Asvi left the decision to you two? You are a fine pair. Have some tea."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "சரி சரி, இனி அடுத்த சண்டைக்கு தயாராகுங்க. வீராங்குளத்துல புதுசா ஏதோ சத்தம் கேக்குது.",
+          "english": "All right, get ready for the next fight. I hear fresh noise from Veerankulam."
+        }
+      ]
+    },
+    "Sheru_Ch5": {
+      "setFlag": "Talked_Sheru_Ch5",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "கல்லூரி போய் வந்தீங்களா? டீ குடி.",
+          "english": "Back from college? Have some tea."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "சரி சரி, இனி அடுத்த சண்டைக்கு தயாராகுங்க. வீராங்குளத்துல புதுசா ஏதோ சத்தம் கேக்குது.",
+          "english": "All right, get ready for the next fight. I hear fresh noise from Veerankulam."
+        }
+      ]
+    }
+  },
+  "npcs": {
+    "AsviCampus": {
+      "name": "ASVI",
+      "talks": [
+        {
+          "requiresMission": "M5_01",
+          "unlessFlag": "Talked_AsviCampus",
+          "scene": "AsviCampus_Meet"
+        },
+        {
+          "scene": "AsviCampus_Idle"
+        }
+      ]
+    },
+    "AsviCanteen": {
+      "name": "ASVI",
+      "talks": [
+        {
+          "requiresMission": "M5_02",
+          "unlessFlag": "Talked_AsviCanteen",
+          "scene": "AsviCanteen_Meet"
+        },
+        {
+          "scene": "AsviCanteen_Idle"
+        }
+      ]
+    },
+    "Prof": {
+      "name": "Prof. Lakshmi Narayanan",
+      "talks": [
+        {
+          "requiresMission": "M5_03",
+          "unlessFlag": "Talked_Prof",
+          "scene": "Prof_Meet"
+        },
+        {
+          "scene": "Prof_Idle"
+        }
+      ]
+    },
+    "AsviAud": {
+      "name": "ASVI",
+      "talks": [
+        {
+          "requiresMission": "M5_03",
+          "requiresFlag": "Talked_Prof",
+          "unlessFlag": "Talked_AsviAud",
+          "scene": "AsviAud_After"
+        },
+        {
+          "scene": "AsviAud_Idle"
+        }
+      ]
+    },
+    "AsviLawn": {
+      "name": "ASVI",
+      "talks": [
+        {
+          "requiresMission": "M5_04",
+          "requiresFlag": "Subbiah_Deal",
+          "unlessFlag": "Talked_AsviLawn",
+          "scene": "AsviLawn_Meet_Deal"
+        },
+        {
+          "requiresMission": "M5_04",
+          "requiresFlag": "Asvi_Stay",
+          "unlessFlag": "Talked_AsviLawn",
+          "scene": "AsviLawn_Meet_Stay"
+        },
+        {
+          "requiresMission": "M5_04",
+          "requiresFlag": "Asvi_Go",
+          "unlessFlag": "Talked_AsviLawn",
+          "scene": "AsviLawn_Meet_Go"
+        },
+        {
+          "requiresMission": "M5_04",
+          "requiresFlag": "Asvi_Choose",
+          "unlessFlag": "Talked_AsviLawn",
+          "scene": "AsviLawn_Meet_Choose"
+        },
+        {
+          "scene": "AsviLawn_Idle"
+        }
+      ]
+    },
+    "Sheru": {
+      "name": "Sheru Bhai",
+      "talks": [
+        {
+          "requiresMission": "M5_05",
+          "requiresFlag": "Asvi_Go",
+          "unlessFlag": "Talked_Sheru_Ch5",
+          "scene": "Sheru_Ch5_Go"
+        },
+        {
+          "requiresMission": "M5_05",
+          "requiresFlag": "Asvi_Stay",
+          "unlessFlag": "Talked_Sheru_Ch5",
+          "scene": "Sheru_Ch5_Stay"
+        },
+        {
+          "requiresMission": "M5_05",
+          "requiresFlag": "Asvi_Choose",
+          "unlessFlag": "Talked_Sheru_Ch5",
+          "scene": "Sheru_Ch5_Choose"
+        },
+        {
+          "requiresMission": "M5_05",
+          "unlessFlag": "Talked_Sheru_Ch5",
+          "scene": "Sheru_Ch5"
+        }
+      ]
+    }
+  }
+}
