@@ -1,0 +1,40 @@
+# 11 - Multi-city map plan (agreed 2026-12-05)
+
+The owner wants Madurai, Sivaganga, Tirunelveli, Tenkasi, Virudhunagar, Kalasalingam University (Krishnankoil), Thoothukudi and Kanyakumari in the game, each with NPCs, as close to the real places as possible. A faithful 1:1 copy of the whole region is not possible (Madurai to Kanyakumari is 214 km in a straight line; real building heights, facades and terrain are not in any free dataset). Agreed approach (the owner chose it): **true-scale cities joined by shortened highways.**
+
+## What "true scale" and "shortened" mean
+- Each city is built at 1:1 from its real roads, water, farmland and building outlines, exactly like Tenkasi today (streamed in 300 m squares).
+- The gaps between cities are shortened: real relative directions are kept, distances are divided by about 4 (to be tuned so the town windows do not overlap). Example at 1/4: Tenkasi to Tirunelveli 13 km, to Madurai 35 km, Madurai to Kanyakumari 53 km. The highways are the real route shapes, shortened, with generated scenery (fields, trees, villages, filler road traffic) in between.
+- Real data windows (size of the true-scale part of each place): Tenkasi/Courtallam 7 x 7 km (done), Madurai 15 x 15 km, Tirunelveli 11 x 13 km, Thoothukudi 10 x 10 km, Virudhunagar, Sivaganga, Kanyakumari about 9 x 9 km, Kalasalingam campus area 10 x 10 km.
+
+## Real distances from Tenkasi (straight line)
+| Place | km | bearing | at 1/6 | at 1/4 |
+|---|---|---|---|---|
+| Tirunelveli | 51 | 120 | 8.4 | 12.8 |
+| Kalasalingam (Krishnankoil) | 80 | 32 | 13.3 | 20 |
+| Thoothukudi | 93 | 103 | 15.6 | 23 |
+| Virudhunagar | 99 | 46 | 16.6 | 25 |
+| Kanyakumari | 101 | 165 | 16.9 | 25 |
+| Madurai | 139 | 40 | 23.2 | 35 |
+| Sivaganga | 163 | 52 | 27.2 | 41 |
+(Kalasalingam and Virudhunagar are only 29 km apart, so their 9 km windows would overlap at 1/6: the spacing factor must be about 1/3 for that pair, or the layout is pushed apart.)
+
+## Data status (2026-12-05)
+- OpenStreetMap roads, water and land use: downloaded for all seven new places into `D:/projects/ThenMann/data/osm_raw/cities` (outside the repo).
+- Google Open Buildings: all eight places lie in one tile (`3b1`, 1.59 GB). One more streaming pass cuts all seven windows into `D:/projects/ThenMann/data/google_buildings/3b1_cities` (outside the repo).
+- Coordinates used (OpenStreetMap geocoder / landmarks): Madurai 9.9195 N 78.1188 E (Meenakshi temple), Sivaganga 9.8487 78.4870, Tirunelveli 8.7312 77.7083 (junction), Virudhunagar 9.5822 77.9537, Krishnankoil 9.5668 77.6896 (the university campus is searched by name in the map data), Thoothukudi 8.7642 78.1348, Kanyakumari 8.0793 77.5499.
+
+## Work to do (in this order; none of it is built yet)
+1. **Per-city data files**: generalise `tools/process_osm.py` so each city produces its own world file (roads, water, land, filtered building outlines) in its own local frame. Tenkasi keeps its rotated frame.
+2. **World composer**: place each city's local frame at a scaled position, with real bearings. Generate the shortened highways between them (smooth route curves, 8-12 m wide, lane markings, road signs with city names).
+3. **Streaming for the whole world**: one `ATMRealWorld` per city (or per region), loaded when the player comes within about 8 km, so the engine never holds more than a couple of cities at once.
+4. **Landmarks per city**: real positions from OpenStreetMap (Meenakshi Amman Temple, Madurai Junction, Tirunelveli Nellaiappar Temple, Kanyakumari Vivekananda Rock/Thiruvalluvar statue viewpoint, Thoothukudi port and beach, Kalasalingam campus buildings, Sivaganga and Virudhunagar bus stands). Each is a recognisable stand-in, not an accurate model.
+5. **NPCs per city**: pedestrians and shopkeepers from the imported CC0 character set (10 imported, 45 more on disk), standing, sitting or walking short paths; named story NPCs where chapters need them.
+6. **Missions and chapters** (2-8) per `02_Story_Bible.md` set in these cities.
+7. **Terrain** (hills near Courtallam, Kanyakumari coast): needs an elevation download (for example SRTM/Copernicus), not yet approved or done.
+
+## Honest limits that will remain
+- Building heights are guesses; walls are plain boxes; no facades, signs or interiors (so a particular shop cannot be recognised).
+- Satellite-detected outlines miss or merge some buildings; OpenStreetMap coverage differs by city.
+- Distances between cities are shortened by design; times and distances will not match real travel.
+- Every NPC is a low-poly stand-in, not a real person.
