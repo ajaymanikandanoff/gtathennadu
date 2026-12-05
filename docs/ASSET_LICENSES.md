@@ -1,0 +1,14 @@
+# Asset licences and provenance
+
+| Asset | Where from | Licence / terms | Status |
+|---|---|---|---|
+| Manny and Quinn mannequin meshes, materials, textures, rigs, `ABP_Unarmed` + unarmed locomotion animations | Epic Games, Unreal Engine 5.8 third-person template content (`Engine/Templates/TemplateResources/High/Characters/Content/Mannequins`), copied to `Game/Content/Characters/Mannequins` (pistol, rifle, death and attack animations left out) | Epic's Unreal Engine EULA allows using template/starter content inside UE projects | **PLACEHOLDER characters.** They are generic mannequins, not the likeness of AJAY, ASVI or AFI. Replace before any release. |
+| Sports car: skeleton/physics asset, body, glass, wheel meshes, materials, textures, `ABP_SportsCar` + control rig (27 files, no FBX sources) | Epic Games, Unreal Engine 5.8 vehicle template content (`Engine/Templates/TemplateResources/Standard/Vehicles/Content/SportsCar`), copied to `Game/Content/Vehicles/SportsCar`; engine/wheel/steering numbers adapted from Epic's template C++ | Epic's Unreal Engine EULA allows template/starter content inside UE projects | **PLACEHOLDER vehicle** (generic orange sports car). Replace or restyle before any release. |
+| Tamil text font: `Content/Fonts/NotoSansTamil-Regular.ttf` (+ `OFL-NotoSansTamil.txt`) | Noto Sans Tamil v2.004, official Noto Project release `NotoSansTamil-v2.004.zip` from https://github.com/notofonts/tamil/releases (15.2 MB zip; only the 113 KB regular TrueType file was extracted, by name, because the zip has unsafe `../` paths). Downloaded 2026-12-04 with the owner's approval. | SIL Open Font Licence 1.1 (free to use and ship; keep the licence file with it; do not sell the font by itself) | In use. Preferred over the fallback below. |
+| Windows Nirmala UI (`C:/Windows/Fonts/Nirmala.ttc`) | Not copied. Only used as a development fallback in non-Shipping builds if the Noto file is missing. | Microsoft font: may NOT be redistributed | Fallback only |
+| Hangout dialogue (Tamil + English) `Content/Dialogue/hangout.json` | Written by an AI assistant for this project | Project content | Tamil is a DRAFT: must be reviewed/corrected by a fluent Tamil speaker before release |
+| Greybox safehouse geometry | Engine basic shapes (`/Engine/BasicShapes/Cube`), built by `tools/make_safehouse.py` | Engine content | Placeholder |
+| Default grid material | Engine default material | Engine content | Placeholder |
+| Reference photos of AJAY and ASVI | Supplied by the project owner | Personal photos, private; kept in `references/` only. Do not publish or commit to a public repo. | Reference only, not used in game assets yet |
+
+Rules: record every new asset here before it ships. Fab/Quixel items need their licence checked first. Generated images are concept/reference only until converted to real assets.

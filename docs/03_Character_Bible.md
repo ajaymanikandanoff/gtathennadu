@@ -1,0 +1,35 @@
+# 03 – Character Bible (v0.1)
+Names are compulsory: AJAY, ASVI, AFI. Everyone else below is **fictional** unless the user supplies real-person details. Items marked ❓ need user input.
+
+## Main
+**AJAY** – Playable lead. Funny, curious, brave, impulsive, loves vehicles. Light crush on ASVI (shy reactions, teasing). Pixel-style phone. Default: casual shirt + jeans. Face/hair from reference photo ❓(photo needed).
+**ASVI** – Independent, sharp, caring, teases AJAY. Own ambition and storyline (research/journalism-minded). Realme-style phone. Default: casual top + jeans. Face from reference photo ❓.
+**AFI** – ❓ role and photo needed. Placeholder: close friend/neighbour with her own mission arc (family business, e.g. a bakery/tailoring shop that is being pressured). Distinct look/voice from ASVI.
+**Sheru Bhai** – ❓ role needed. Placeholder: street-smart garage/vehicle mentor with a big heart; recurring in vehicle missions.
+**Thaluk Pulak Thallaki Mama** – ❓ role needed. Placeholder: comic village elder whose field is the first land-grab target; loved by everyone; full name always used.
+
+## Original supporting cast (14)
+| # | Name | Role | Voice/personality | Link |
+|---|---|---|---|---|
+| 1 | Karthik | Childhood friend, mechanic's apprentice | jokey, loyal | AJAY |
+| 2 | Meenakshi "Meenu" | College friend, photography club | cheerful, nosy | ASVI |
+| 3 | Joseph Anthony | Neighbour, church choir, taxi driver | gentle, wise-cracking | all |
+| 4 | Rahmath Begum | Tea-shop owner, Tenkasi | warm, no-nonsense | AFI |
+| 5 | Prof. Lakshmi Narayanan | Kalasalingam professor | strict, secretly kind | ASVI |
+| 6 | Dinesh | Comic college senior, "fan club president" | loud, dramatic | AJAY |
+| 7 | Abdul Kareem | Auto-rickshaw driver, Tirunelveli | talkative, knows every road | AJAY |
+| 8 | Sister Mary Clara | Coastal school teacher, Kanyakumari | calm, determined | ASVI |
+| 9 | Velusamy | Vellimalai farmer/panchayat head | proud, stubborn | Thaluk Mama |
+| 10 | Priya Dharshini | Madurai journalist (ally) | fast, sceptical | ASVI |
+| 11 | Selvam | Records-office clerk (nervous informant) | anxious, funny | AJAY |
+| 12 | Rajendra Varman | Developer front man (antagonist) | polished, persuasive | all |
+| 13 | K. Subbiah | Corrupt deputy collector | smooth, threatening | story |
+| 14 | Fathima | Hospital nurse, Tirunelveli, AFI's cousin | steady, caring | AFI |
+
+Each gets: face design, outfits, voice profile, relationship values, 1 side-mission arc, progression stages (strangers → friend → confidant).
+
+## Relationship database fields
+`FriendshipScore, TrustScore, Familiarity, StoryHistory[], SharedMissions[], KeyConversations[], Choices[]` stored per character pair (AJAY↔X, ASVI↔X, AFI↔X) and saved.
+
+## Identity pipeline (honest note)
+A photo does not become a 3D face automatically. Plan: MetaHuman Creator mesh-from-photo / Mesh-to-MetaHuman, hand-tuned in Blender, texture reference via Krita; verified side-by-side against photos. Concept images are not counted as implemented characters.

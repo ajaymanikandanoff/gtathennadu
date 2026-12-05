@@ -1,14 +1,13 @@
 # Naming guard for GTA THENNADU.
 # Fails if forbidden names appear in project source or docs. Run before every commit/delivery.
-$root  = Split-Path -Parent $PSScriptRoot
-$docs  = Join-Path (Split-Path -Parent $root) 'docs'
+$root  = Split-Path -Parent $PSScriptRoot   # the Game repo; docs/ lives inside it
 $forbidden = @('Asvika', 'Afifa')
 $skipDirs  = @('Binaries', 'Intermediate', 'Saved', 'DerivedDataCache', '.git')
 $exts      = @('.cpp', '.h', '.cs', '.ini', '.json', '.csv', '.txt', '.md', '.uproject', '.po', '.xml', '.ps1')
 
 $scanned = 0
 $hits = 0
-foreach ($dir in @($root, $docs)) {
+foreach ($dir in @($root)) {
     if (-not (Test-Path $dir)) { continue }
     $files = Get-ChildItem -LiteralPath $dir -Recurse -File -ErrorAction SilentlyContinue | Where-Object {
         $p = $_.FullName.Split([IO.Path]::DirectorySeparatorChar)
