@@ -103,6 +103,7 @@ protected:
 	void Look(const FInputActionValue& Value);
 	void InteractPressed();
 	void PhonePressed();
+	void MapPressed();
 	void SprintStarted();
 	void SprintStopped();
 
@@ -133,6 +134,9 @@ private:
 	TObjectPtr<UInputAction> InteractAction;
 	UPROPERTY(Transient)
 	TObjectPtr<UInputAction> PhoneAction;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> MapAction;
 	UPROPERTY(Transient)
 	TObjectPtr<UInputMappingContext> DefaultMapping;
 };

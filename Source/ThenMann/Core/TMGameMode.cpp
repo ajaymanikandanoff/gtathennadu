@@ -11,6 +11,7 @@
 #include "Core/TMPlayerController.h"
 #include "GameFramework/PlayerStart.h"
 #include "Missions/TMMissionSubsystem.h"
+#include "UI/TMFullMapWidget.h"
 #include "UI/TMMinimap.h"
 #include "World/TMRealWorld.h"
 #include "Hangout/TMDestinationMarker.h"
@@ -273,6 +274,8 @@ namespace
 		// Chapter 9 epilogue at the cricket ground (dynamic poses; each stop starts the right mission)
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("107_ch9_doom_meet"), 3.0f },
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("108_ch9_choice_doom"), 2.5f },
+		// Full-screen map (M key)
+		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("109_full_map"), 1.5f },
 	};
 
 	// ---- poses that depend on where the real-map places are ----
@@ -621,6 +624,12 @@ void ATMGameMode::TourStep()
 
 	// Phone stops: close the previous phone, open the right one on the right app.
 	if (UTMPhoneWidget* Old = PC->GetPhone()) { if (Old->IsInViewport()) { Old->ClosePhone(); } }
+	PC->CloseMap();
+	if (FCString::Strstr(Stop.Name, TEXT("_full_map")))
+	{
+		PC->ToggleMap();
+		if (PC->GetFullMap() && PC->GetFullMap()->GetMapView()) { PC->GetFullMap()->GetMapView()->SetMapWaypoint(FVector2D(1500.f, 22000.f)); }
+	}
 	if (FCString::Strstr(Stop.Name, TEXT("_phone_")))
 	{
 		const bool bAsvi = FCString::Strstr(Stop.Name, TEXT("_asvi_")) != nullptr;
@@ -1633,6 +1642,39 @@ void ATMGameMode::RunPhoneSelfTest()
 	}
 	P->ClearWaypoint();
 	if (Hud) { Hud->Refresh(); PhoneCheck(!Hud->IsWaypointVisible() && Hud->GetMinimap() && !Hud->GetMinimap()->IsShowingWaypoint(), "clearing the waypoint hides it on the HUD and the radar"); }
+
+	// Full-screen map (M key)
+	PC->ToggleMap();   // the phone is still open: the map must not open over it
+	PhoneCheck(!PC->GetFullMap() || !PC->GetFullMap()->IsInViewport(), "the map does not open over the phone");
+	P->ClosePhone();
+	PC->ToggleMap();
+	UTMFullMapWidget* FM = PC->GetFullMap();
+	PhoneCheck(FM && FM->IsInViewport() && PC->bShowMouseCursor, "M opens the full-screen map in UI mode");
+	if (FM && FM->GetMapView())
+	{
+		UTMMinimap* MV = FM->GetMapView();
+		PhoneCheck(MV->bFullscreen && FMath::IsNearlyEqual(MV->GetViewRadiusCm(), UTMMinimap::DefaultFullRadiusCm) && MV->GetVisibleLineCount() > 10, "the map starts centred on the player with roads in view");
+		MV->ZoomBy(3.f);
+		const float Zin = MV->GetViewRadiusCm();
+		MV->ZoomBy(-6.f);
+		PhoneCheck(Zin < UTMMinimap::DefaultFullRadiusCm && MV->GetViewRadiusCm() > UTMMinimap::DefaultFullRadiusCm, "the wheel zooms in and out");
+		MV->ZoomBy(100.f);
+		PhoneCheck(FMath::IsNearlyEqual(MV->GetViewRadiusCm(), UTMMinimap::MinFullRadiusCm), "zoom stops at the closest limit");
+		MV->ZoomBy(-100.f);
+		PhoneCheck(FMath::IsNearlyEqual(MV->GetViewRadiusCm(), UTMMinimap::MaxFullRadiusCm), "zoom stops at the widest limit");
+		MV->PanWorld(FVector2D(1000.f, -500.f));
+		PhoneCheck(MV->GetPanCm().Equals(FVector2D(1000.f, -500.f)), "dragging pans the view");
+		MV->ResetView();
+		PhoneCheck(MV->GetPanCm().IsNearlyZero() && FMath::IsNearlyEqual(MV->GetViewRadiusCm(), UTMMinimap::DefaultFullRadiusCm), "double-click re-centres and resets the zoom");
+		MV->SetMapWaypoint(FVector2D(5000.f, 6000.f));
+		PhoneCheck(State->bHasWaypoint && State->WaypointName.ToString() == TEXT("Map marker") && FMath::IsNearlyEqual(State->WaypointLocation.X, 5000.f) && !FM->GetInfoText().IsEmpty(), "clicking the map sets a 'Map marker' waypoint");
+		MV->ClearMapWaypoint();
+		PhoneCheck(!State->bHasWaypoint, "right-click clears the waypoint");
+	}
+	PC->ToggleMap();
+	PhoneCheck(!PC->GetFullMap()->IsInViewport() && !PC->bShowMouseCursor, "M again closes the map and returns to the game");
+	P = PC->OpenPhone(ETMCharacterId::Ajay);   // the phone tests below carry on with the phone open
+	if (!P) { UE_LOG(LogTemp, Display, TEXT("TM PHONE RESULT: FAIL")); return; }
 
 	// Music (placeholder) and Settings
 	P->OpenScreen(ETMPhoneScreen::Music);

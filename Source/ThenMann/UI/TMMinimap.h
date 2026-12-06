@@ -23,6 +23,23 @@ public:
 	/** True while the waypoint diamond is drawn (a waypoint exists). */
 	UFUNCTION(BlueprintPure, Category = "HUD") bool IsShowingWaypoint() const;
 
+	/** Full-screen map mode (the M key): north-up, mouse wheel zooms, left-drag pans, click sets a waypoint, right-click clears it, double-click re-centres. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD") bool bFullscreen = false;
+	UFUNCTION(BlueprintCallable, Category = "HUD") void ZoomBy(float Steps);
+	UFUNCTION(BlueprintCallable, Category = "HUD") void PanWorld(FVector2D DeltaCm);
+	UFUNCTION(BlueprintCallable, Category = "HUD") void ResetView();
+	UFUNCTION(BlueprintPure, Category = "HUD") float GetViewRadiusCm() const { return ViewRadiusCm; }
+	UFUNCTION(BlueprintPure, Category = "HUD") FVector2D GetPanCm() const { return PanCm; }
+	/** Puts a waypoint "Map marker" on the given game position (cm); the HUD, radar and objective arrow follow it. */
+	UFUNCTION(BlueprintCallable, Category = "HUD") void SetMapWaypoint(FVector2D WorldCm);
+	UFUNCTION(BlueprintCallable, Category = "HUD") void ClearMapWaypoint();
+
+	static constexpr float DefaultFullRadiusCm = 30000.f;
+	static constexpr float MinFullRadiusCm = 4000.f;
+	static constexpr float MaxFullRadiusCm = 600000.f;
+	float ViewRadiusCm = DefaultFullRadiusCm;
+	FVector2D PanCm = FVector2D::ZeroVector;
+
 	/** Radar radius in metres. */
 	static constexpr float RadiusCm = 18000.f;
 

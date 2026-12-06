@@ -36,6 +36,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "UI") class UTMTeaShopWidget* OpenTeaShop();
 	UFUNCTION(BlueprintPure, Category = "UI") class UTMTeaShopWidget* GetTeaShop() const { return TeaShop; }
 
+	/** Opens the full-screen map (M key / D-pad down), or closes it if it is open. It does not open over another menu. */
+	UFUNCTION(BlueprintCallable, Category = "UI") void ToggleMap();
+	UFUNCTION(BlueprintCallable, Category = "UI") void CloseMap();
+	UFUNCTION(BlueprintPure, Category = "UI") class UTMFullMapWidget* GetFullMap() const { return FullMap; }
+
 	/** Menu screens (wardrobe, phone...) call these. UI mode shows the mouse cursor and pauses game input. */
 	UFUNCTION(BlueprintCallable, Category = "UI") void EnterUIMode();
 	UFUNCTION(BlueprintCallable, Category = "UI") void ExitUIMode();
@@ -46,4 +51,5 @@ protected:
 	UPROPERTY() TObjectPtr<class UTMPhoneWidget> Phone;
 	UPROPERTY() TObjectPtr<class UTMTeaShopWidget> TeaShop;
 	UPROPERTY() TObjectPtr<class UTMStartScreenWidget> StartScreen;
+	UPROPERTY() TObjectPtr<class UTMFullMapWidget> FullMap;
 };

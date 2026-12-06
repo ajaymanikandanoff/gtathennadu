@@ -3,6 +3,7 @@
 #include "Misc/CommandLine.h"
 #include "UI/TMHangoutWidget.h"
 #include "UI/TMStartScreenWidget.h"
+#include "UI/TMFullMapWidget.h"
 #include "UI/TMPhoneWidget.h"
 #include "UI/TMTeaShopWidget.h"
 #include "UI/TMHudWidget.h"
@@ -79,6 +80,27 @@ UTMTeaShopWidget* ATMPlayerController::OpenTeaShop()
 		EnterUIMode();
 	}
 	return TeaShop;
+}
+
+void ATMPlayerController::ToggleMap()
+{
+	if (FullMap && FullMap->IsInViewport()) { CloseMap(); return; }
+	if (bShowMouseCursor) { return; }   // another menu (phone, shop, title screen) is open
+	FullMap = CreateWidget<UTMFullMapWidget>(this, UTMFullMapWidget::StaticClass());
+	if (FullMap)
+	{
+		FullMap->AddToViewport(15);
+		EnterUIMode();
+	}
+}
+
+void ATMPlayerController::CloseMap()
+{
+	if (FullMap && FullMap->IsInViewport())
+	{
+		FullMap->RemoveFromParent();
+		ExitUIMode();
+	}
 }
 
 void ATMPlayerController::EnterUIMode()
