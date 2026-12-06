@@ -7,3 +7,6 @@ DerivedDataCache/
 *.suo
 *.VC.db
 Build/
+
+# Photo-based hero models (Avaturn licence: personal use, no redistribution; see docs/ASSET_LICENSES.md). Re-create with tools/import_heroes.py
+Content/Characters/Heroes/

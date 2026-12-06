@@ -24,7 +24,7 @@ void UTMOutfitComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 void UTMOutfitComponent::Refresh()
 {
 	const ATMCharacter* C = Cast<ATMCharacter>(GetOwner());
-	if (!C || !C->NpcId.IsNone()) { return; }   // story NPCs keep their plain look
+	if (!C || !C->NpcId.IsNone() || C->IsHeroModel()) { return; }   // story NPCs keep their plain look; the hero models have their clothes built in
 	const USkeletalMeshComponent* Body = C->GetMesh();
 	const UGameInstance* GI = GetWorld() ? GetWorld()->GetGameInstance() : nullptr;
 	const UTMGameStateSubsystem* State = GI ? GI->GetSubsystem<UTMGameStateSubsystem>() : nullptr;

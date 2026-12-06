@@ -94,6 +94,13 @@ public:
 	/** The garments this character wears (saved wardrobe outfit). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Character") TObjectPtr<UTMOutfitComponent> Outfit;
 
+	/** True when AJAY / ASVI are drawn with the photo-based hero models (Content/Characters/Heroes, local-only assets). The mannequins are used when
+	 *  the assets are missing, for story NPCs, for AFI, and always when bForceMannequins is set (the self-tests that were written for the mannequins). */
+	UFUNCTION(BlueprintPure, Category = "Character") bool IsHeroModel() const { return bHeroModel; }
+	static bool bForceMannequins;
+	/** Yaw of the hero mesh inside the capsule (the Blender files face -Y; checked in the tour screenshots). */
+	static constexpr float HeroMeshYaw = -90.f;
+
 	/** Name of the skeletal mesh asset currently shown (for tests/logging). */
 	UFUNCTION(BlueprintPure, Category = "Character")
 	FString GetBodyMeshName() const;
@@ -120,6 +127,8 @@ protected:
 	float SprintSpeed = 550.f;
 
 private:
+	bool TryApplyHeroLook();
+	bool bHeroModel = false;
 	void BuildInputAssets();
 
 	UPROPERTY(Transient)

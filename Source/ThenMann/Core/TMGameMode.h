@@ -40,6 +40,11 @@ private:
 	UPROPERTY(Transient) TObjectPtr<class ATMVehicle> TestCar;
 	/** Realism pass: automatic doors, ASVI's height, wheel alignment, title screen; starts after the tea test. */
 	void RunRealismSelfTest();
+	/** HERO suite (run with -TMHeroTest, NOT part of -TMSelfTest): the photo-based hero models, their materials and their animation. */
+	void RunHeroSelfTest();
+	void HeroCheck(bool bCond, const char* What);
+	FTimerHandle HeroTimer;
+	bool bHeroOk = true;
 	/** Used by -TMPlayCutscene: logs how the video ended and quits. */
 	UFUNCTION() void OnCutsceneTestFinished(FName CutsceneId, bool bSkipped);
 	void RealismCheck(bool bCond, const char* What);

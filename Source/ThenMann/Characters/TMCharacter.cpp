@@ -1,5 +1,7 @@
 #include "Characters/TMCharacter.h"
 #include "Characters/TMOutfitComponent.h"
+#include "Characters/TMHeroAnimInstance.h"
+#include "Animation/AnimSequence.h"
 
 #include "Animation/AnimInstance.h"
 #include "Camera/CameraComponent.h"
@@ -23,6 +25,8 @@
 #include "InputActionValue.h"
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
+
+bool ATMCharacter::bForceMannequins = false;
 
 ATMCharacter::ATMCharacter()
 {
@@ -66,8 +70,43 @@ FString ATMCharacter::GetBodyMeshName() const
 	return (M && M->GetSkeletalMeshAsset()) ? M->GetSkeletalMeshAsset()->GetName() : FString();
 }
 
+bool ATMCharacter::TryApplyHeroLook()
+{
+	// The hero models were made outside this repo (Blender + Avaturn, see docs/ASSET_LICENSES.md) and are not committed to git, so they may be missing.
+	if (bForceMannequins || !NpcId.IsNone() || (CharacterId != ETMCharacterId::Ajay && CharacterId != ETMCharacterId::Asvi)) { return false; }
+	const TCHAR* Who = (CharacterId == ETMCharacterId::Ajay) ? TEXT("Ajay") : TEXT("Asvi");
+	const FString Dir = FString::Printf(TEXT("/Game/Characters/Heroes/Hero_%s/"), Who);
+	auto Path = [&](const TCHAR* Name) { return FString::Printf(TEXT("%s%s.%s"), *Dir, Name, Name); };
+	USkeletalMeshComponent* Body = GetMesh();
+	USkeletalMesh* Skel = LoadObject<USkeletalMesh>(nullptr, *Path(*FString::Printf(TEXT("SKM_Hero_%s"), Who)));
+	UAnimSequence* Idle = LoadObject<UAnimSequence>(nullptr, *Path(*FString::Printf(TEXT("A_Hero_%s_Idle"), Who)));
+	UAnimSequence* Walk = LoadObject<UAnimSequence>(nullptr, *Path(*FString::Printf(TEXT("A_Hero_%s_Walk"), Who)));
+	UAnimSequence* Run = LoadObject<UAnimSequence>(nullptr, *Path(*FString::Printf(TEXT("A_Hero_%s_Run"), Who)));
+	if (!Body || !Skel || !Idle || !Walk || !Run) { return false; }
+
+	// The hero is already built to its own height (ASVI is 0.92 of AJAY in the file), so the actor keeps scale 1.
+	SetActorScale3D(FVector::OneVector);
+	Body->SetSkeletalMesh(Skel);
+	Body->SetRelativeLocation(FVector(0.f, 0.f, -90.f));
+	Body->SetRelativeRotation(FRotator(0.f, HeroMeshYaw, 0.f));
+	Body->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+	Body->SetAnimInstanceClass(UTMHeroAnimInstance::StaticClass());
+	if (UTMHeroAnimInstance* AI = Cast<UTMHeroAnimInstance>(Body->GetAnimInstance())) { AI->SetClips(Idle, Walk, Run); }
+	// Materials: MI_<slot name> next to the mesh (tools/import_heroes.py makes them; the slot names come from the Blender material names).
+	for (const FName Slot : Body->GetMaterialSlotNames())
+	{
+		FString Clean = Slot.ToString(); Clean.ReplaceInline(TEXT("."), TEXT("_"));
+		if (UMaterialInterface* MI = LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("%sMaterials/MI_%s.MI_%s"), *Dir, *Clean, *Clean))) { Body->SetMaterialByName(Slot, MI); }
+		else { UE_LOG(LogTemp, Warning, TEXT("TM: no hero material for slot %s"), *Slot.ToString()); }
+	}
+	bHeroModel = true;
+	return true;
+}
+
 void ATMCharacter::ApplyCharacterLook()
 {
+	bHeroModel = false;
+	if (TryApplyHeroLook()) { return; }
 	// Placeholder bodies: Epic's Manny (male) and Quinn (female) mannequins. Real likenesses of
 	// AJAY/ASVI/AFI need a separate photo-based pipeline; this only makes characters visible,
 	// distinct from each other and animated.

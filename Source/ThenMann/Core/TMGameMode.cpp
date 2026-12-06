@@ -24,6 +24,8 @@
 #include "UI/TMTeaShopWidget.h"
 #include "UI/TMWardrobeWidget.h"
 #include "Characters/TMCharacter.h"
+#include "Characters/TMHeroAnimInstance.h"
+#include "Materials/MaterialInterface.h"
 #include "Characters/TMOutfitComponent.h"
 #include "Characters/TMWardrobeCatalog.h"
 #include "Components/CapsuleComponent.h"
@@ -43,6 +45,9 @@ ATMGameMode::ATMGameMode()
 {
 	DefaultPawnClass = ATMCharacter::StaticClass();
 	PlayerControllerClass = ATMPlayerController::StaticClass();
+	// The self-tests were written for the mannequin bodies and the wardrobe garments; the hero models get their own checks (HERO suite).
+	// -TMMannequins forces the old bodies for any run.
+	if (FParse::Param(FCommandLine::Get(), TEXT("TMSelfTest")) || FParse::Param(FCommandLine::Get(), TEXT("TMMannequins"))) { ATMCharacter::bForceMannequins = true; }
 }
 
 AActor* ATMGameMode::ChoosePlayerStart_Implementation(AController* Player)
@@ -134,6 +139,11 @@ void ATMGameMode::BeginPlay()
 				}
 			}), 6.f + SkipAfter, false);
 		}
+	}
+
+	if (FParse::Param(FCommandLine::Get(), TEXT("TMHeroTest")))
+	{
+		GetWorldTimerManager().SetTimer(HeroTimer, this, &ATMGameMode::RunHeroSelfTest, 5.0f, false);
 	}
 
 	if (FParse::Param(FCommandLine::Get(), TEXT("TMTour")))
@@ -3506,4 +3516,85 @@ void ATMGameMode::RunRealismSelfTest()
 	}
 	State->NewGame();
 	UE_LOG(LogTemp, Display, TEXT("TM REALISM RESULT: %s"), bRealismOk ? TEXT("PASS") : TEXT("FAIL"));
+}
+
+
+// ======================================================================== hero models (local-only assets, run with -TMHeroTest)
+void ATMGameMode::HeroCheck(bool bCond, const char* What)
+{
+	UE_LOG(LogTemp, Display, TEXT("TM HERO %s: %s"), bCond ? TEXT("ok  ") : TEXT("FAIL"), UTF8_TO_TCHAR(What));
+	bHeroOk &= bCond;
+}
+
+void ATMGameMode::RunHeroSelfTest()
+{
+	UWorld* World = GetWorld();
+	ATMCharacter* Player = Cast<ATMCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
+	HeroCheck(Player != nullptr, "the player exists");
+	if (!Player) { UE_LOG(LogTemp, Display, TEXT("TM HERO RESULT: FAIL")); return; }
+	HeroCheck(!ATMCharacter::bForceMannequins, "mannequins are not forced in this run");
+	HeroCheck(Player->IsHeroModel() && Player->GetBodyMeshName() == TEXT("SKM_Hero_Ajay"), "AJAY is drawn with the hero model");
+	USkeletalMeshComponent* Body = Player->GetMesh();
+	UTMHeroAnimInstance* AI = Body ? Cast<UTMHeroAnimInstance>(Body->GetAnimInstance()) : nullptr;
+	HeroCheck(AI && AI->HasAllClips(), "AJAY has the hero animation instance with idle, walk and run clips");
+	int32 Mats = 0, Good = 0;
+	for (int32 i = 0; Body && i < Body->GetNumMaterials(); ++i) { ++Mats; if (UMaterialInterface* M = Body->GetMaterial(i)) { Good += M->GetName().StartsWith(TEXT("MI_")) ? 1 : 0; } }
+	HeroCheck(Mats == 5 && Good == Mats, "all 5 of AJAY's material slots use the hero material instances");
+	HeroCheck(FMath::IsNearlyEqual(Player->GetActorScale3D().Z, 1.f), "the hero keeps actor scale 1 (heights are built in)");
+	const FBox AB = Body->Bounds.GetBox();
+	HeroCheck(AB.GetSize().Z > 170.f && AB.GetSize().Z < 200.f, "AJAY is between 1.70 m and 2.00 m tall including hair");
+
+	// ASVI, a short distance away, as the hangout companion would be
+	FActorSpawnParameters SP; SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	ATMCharacter* Asvi = World->SpawnActor<ATMCharacter>(ATMCharacter::StaticClass(), Player->GetActorLocation() + FVector(0, 250, 0), FRotator::ZeroRotator, SP);
+	if (Asvi) { Asvi->SetCharacterId(ETMCharacterId::Asvi); }
+	HeroCheck(Asvi && Asvi->IsHeroModel() && Asvi->GetBodyMeshName() == TEXT("SKM_Hero_Asvi"), "ASVI is drawn with the hero model");
+	if (Asvi)
+	{
+		const FBox SB = Asvi->GetMesh()->Bounds.GetBox();
+		HeroCheck(SB.GetSize().Z < AB.GetSize().Z && SB.GetSize().Z > 0.85f * AB.GetSize().Z, "ASVI is a little shorter than AJAY (not scaled twice)");
+	}
+	// A story NPC with an ASVI body keeps the mannequin (hero models are only for the two playable-story characters)
+	ATMCharacter* Npc = World->SpawnActor<ATMCharacter>(ATMCharacter::StaticClass(), Player->GetActorLocation() + FVector(0, -250, 0), FRotator::ZeroRotator, SP);
+	if (Npc) { Npc->NpcId = TEXT("TestNpc"); Npc->SetCharacterId(ETMCharacterId::Afi); }
+	HeroCheck(Npc && !Npc->IsHeroModel() && Npc->GetBodyMeshName() == TEXT("SKM_Quinn_Simple"), "AFI (a story NPC) keeps the Quinn mannequin");
+
+	// Pose after a moment: a hand must hang well below the shoulder (the bind pose is a T-pose with the hand at shoulder height)
+	TWeakObjectPtr<ATMCharacter> WA(Player), WS(Asvi);
+	GetWorldTimerManager().SetTimer(HeroTimer, FTimerDelegate::CreateWeakLambda(this, [this, WA, WS]()
+	{
+		auto HandDrop = [](ATMCharacter* C) -> float
+		{
+			USkeletalMeshComponent* B = C ? C->GetMesh() : nullptr;
+			if (!B) { return -1.f; }
+			B->RefreshBoneTransforms();
+			return B->GetSocketLocation(TEXT("LeftArm")).Z - B->GetSocketLocation(TEXT("LeftHand")).Z;
+		};
+		ATMCharacter* P = WA.Get();
+		const float DropA = HandDrop(P), DropS = HandDrop(WS.Get());
+		UE_LOG(LogTemp, Display, TEXT("TM HERO measured: AJAY hand drop %.1f cm, ASVI hand drop %.1f cm"), DropA, DropS);
+		HeroCheck(DropA > 25.f, "AJAY's idle pose has the arm hanging (animation is playing, not the T-pose)");
+		HeroCheck(DropS > 25.f, "ASVI's idle pose has the arm hanging");
+		// Blending: pretend speeds and read the weights the instance chose (the real movement depends on what is in front of the player)
+		UTMHeroAnimInstance* A2 = P ? Cast<UTMHeroAnimInstance>(P->GetMesh()->GetAnimInstance()) : nullptr;
+		if (A2) { A2->SetSpeedOverride(300.f); }
+		FTimerHandle Walk, Run;
+		GetWorldTimerManager().SetTimer(Walk, FTimerDelegate::CreateWeakLambda(this, [this, WA]()
+		{
+			ATMCharacter* P3 = WA.Get();
+			UTMHeroAnimInstance* A3 = P3 ? Cast<UTMHeroAnimInstance>(P3->GetMesh()->GetAnimInstance()) : nullptr;
+			UE_LOG(LogTemp, Display, TEXT("TM HERO measured: speed %.0f, walk weight %.2f, run weight %.2f"), A3 ? A3->GetSpeed() : -1.f, A3 ? A3->GetWalkWeight() : -1.f, A3 ? A3->GetRunWeight() : -1.f);
+			HeroCheck(A3 && A3->GetWalkWeight() > 0.99f && A3->GetRunWeight() > 0.3f && A3->GetRunWeight() < 0.99f, "at 300 cm/s the instance is fully walking and part way to the run take");
+			if (A3) { A3->SetSpeedOverride(600.f); }
+		}), 0.6f, false);
+		GetWorldTimerManager().SetTimer(Run, FTimerDelegate::CreateWeakLambda(this, [this, WA]()
+		{
+			ATMCharacter* P3 = WA.Get();
+			UTMHeroAnimInstance* A3 = P3 ? Cast<UTMHeroAnimInstance>(P3->GetMesh()->GetAnimInstance()) : nullptr;
+			UE_LOG(LogTemp, Display, TEXT("TM HERO measured: speed %.0f, walk weight %.2f, run weight %.2f"), A3 ? A3->GetSpeed() : -1.f, A3 ? A3->GetWalkWeight() : -1.f, A3 ? A3->GetRunWeight() : -1.f);
+			HeroCheck(A3 && A3->GetRunWeight() > 0.99f, "at 600 cm/s the instance is fully running");
+			if (A3) { A3->SetSpeedOverride(-1.f); }
+			UE_LOG(LogTemp, Display, TEXT("TM HERO RESULT: %s"), bHeroOk ? TEXT("PASS") : TEXT("FAIL"));
+		}), 1.2f, false);
+	}), 2.0f, false);
 }
