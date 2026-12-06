@@ -1,6 +1,7 @@
 #include "Core/TMGameMode.h"
 #include "Characters/TMAmbientNpc.h"
 #include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
 #include "Cutscenes/TMCutsceneSubsystem.h"
 #include "EngineUtils.h"
 #include "HAL/FileManager.h"
@@ -306,6 +307,12 @@ namespace
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("117_look_close_b"), 1.0f },
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("118_look_side"), 1.0f },
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("119_look_close_c"), 1.0f },
+		// the player's own hands, close up (camera at the hand bone)
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("120_hand_left_outside"), 2.5f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("121_hand_left_front"), 1.0f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("122_hand_right_outside"), 1.0f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("123_hand_both_behind"), 1.0f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("124_hand_left_back"), 1.0f },
 	};
 
 	// ---- poses that depend on where the real-map places are ----
@@ -364,6 +371,35 @@ namespace
 			GLookCam->SetActorLocation(CamP);
 			GLookCam->SetActorRotation((HeadP - CamP).Rotation());
 			if (PC) { PC->SetViewTarget(GLookCam.Get()); }
+		}
+		return true;
+	}
+
+	/** The "hand" stops: the camera goes next to one of the player's hands (or behind both) and looks at it. */
+	bool ResolveHandPose(UWorld* W, const FString& Name, FVector& Loc, float& Yaw, APlayerController* PC)
+	{
+		if (!Name.Contains(TEXT("_hand_"))) { return false; }
+		Loc = FVector(600.f, -1400.f, 92.f); Yaw = 0.f;
+		ATMCharacter* P = PC ? Cast<ATMCharacter>(PC->GetPawn()) : nullptr;
+		USkeletalMeshComponent* M = P ? P->GetMesh() : nullptr;
+		if (!M) { return true; }
+		const bool bLeft = !Name.Contains(TEXT("right"));
+		const FName Bone = M->DoesSocketExist(FName("LeftHand")) ? FName(bLeft ? "LeftHand" : "RightHand") : FName(bLeft ? "hand_l" : "hand_r");
+		const FVector Hand = M->GetSocketLocation(Bone) + P->GetActorForwardVector() * 0.f;
+		const FVector Fwd = P->GetActorForwardVector(), Right = P->GetActorRightVector();
+		FVector CamP = Hand - Right * (bLeft ? 42.f : -42.f);                      // outside of the hand
+		FVector Look = Hand - FVector(0.f, 0.f, 8.f);
+		float Fov = 32.f;
+		if (Name.Contains(TEXT("front"))) { CamP = Hand + Fwd * 42.f; }
+		else if (Name.Contains(TEXT("_back"))) { CamP = Hand - Fwd * 42.f; }
+		else if (Name.Contains(TEXT("behind"))) { CamP = P->GetActorLocation() - Fwd * 120.f + FVector(0.f, 0.f, -5.f); Look = P->GetActorLocation() + FVector(0.f, 0.f, -25.f); Fov = 45.f; }
+		if (!GLookCam.IsValid()) { GLookCam = W->SpawnActor<ACameraActor>(CamP, FRotator::ZeroRotator); }
+		if (ACameraActor* Cam = Cast<ACameraActor>(GLookCam.Get()))
+		{
+			Cam->SetActorLocation(CamP);
+			Cam->SetActorRotation((Look - CamP).Rotation());
+			if (Cam->GetCameraComponent()) { Cam->GetCameraComponent()->SetFieldOfView(Fov); }
+			if (PC) { PC->SetViewTarget(Cam); }
 		}
 		return true;
 	}
@@ -703,7 +739,10 @@ void ATMGameMode::TourStep()
 	FVector StopLoc = Stop.Loc; float StopYaw = Stop.Yaw;
 	ResolveTourPose(GetWorld(), Stop.Name, StopLoc, StopYaw);   // real-map stops: pose from the placed actors / map data
 	ResolveLookPose(GetWorld(), Stop.Name, StopLoc, StopYaw, PC);
+	const bool bHandStop = FString(Stop.Name).Contains(TEXT("_hand_"));
+	if (bHandStop) { FVector L; float Y; ResolveHandPose(GetWorld(), Stop.Name, L, Y, PC); StopLoc = FVector(600.f, -1400.f, 92.f); StopYaw = 0.f; }
 	Player->SetActorLocationAndRotation(StopLoc, FRotator(0.f, StopYaw, 0.f), /*bSweep*/ false, nullptr, ETeleportType::ResetPhysics);
+	if (bHandStop) { FVector L; float Y; ResolveHandPose(GetWorld(), Stop.Name, L, Y, PC); }     // again, now that the player stands there
 	PC->SetControlRotation(FRotator(Stop.Pitch, StopYaw, 0.f));
 
 	// Phone stops: close the previous phone, open the right one on the right app.
