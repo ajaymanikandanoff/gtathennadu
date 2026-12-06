@@ -28,6 +28,8 @@
 #include "Characters/TMHeroAnimInstance.h"
 #include "Materials/MaterialInterface.h"
 #include "Characters/TMOutfitComponent.h"
+#include "Characters/TMLookComponent.h"
+#include "Characters/TMNpcLook.h"
 #include "Characters/TMWardrobeCatalog.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -38,6 +40,7 @@
 #include "Vehicles/TMVehicle.h"
 #include "ChaosWheeledVehicleMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "Camera/CameraActor.h"
 #include "Misc/CommandLine.h"
 #include "SaveSystem/TMGameStateSubsystem.h"
 #include "TimerManager.h"
@@ -77,6 +80,7 @@ void ATMGameMode::BeginPlay()
 		}
 		FTimerHandle Handle;
 		GetWorldTimerManager().SetTimer(Handle, this, &ATMGameMode::RunInteractionSelfTest, 1.0f, false);
+		GetWorldTimerManager().SetTimer(LookTimer, this, &ATMGameMode::RunLookSelfTest, 4.0f, false);
 	}
 
 	// `-TMStartShot`: a normal start (AJAY's room, Chapter 1 begins), one screenshot with the HUD, then exit.
@@ -296,6 +300,12 @@ namespace
 		// AFI's tailoring shop and AC's survey office (dynamic poses: in front of the NPC)
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("113_ch1_afi_shop"), 2.5f },
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("114_ch1_ac_office"), 2.5f },
+		// Faces and dress of the people who are not AJAY/ASVI: a row of them on the road, then close-ups (dynamic poses and a side camera)
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("115_look_row"), 3.0f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("116_look_close_a"), 1.5f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("117_look_close_b"), 1.0f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("118_look_side"), 1.0f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("119_look_close_c"), 1.0f },
 	};
 
 	// ---- poses that depend on where the real-map places are ----
@@ -314,6 +324,49 @@ namespace
 		return FVector::ForwardVector;
 	}
 	float YawTo(const FVector& From, const FVector& To) { return (To - From).GetSafeNormal2D().Rotation().Yaw; }
+
+
+	/** The row of test people for the "look" stops (spawned once, only in the tour). */
+	TArray<TWeakObjectPtr<ATMCharacter>> GLookRow;
+	TWeakObjectPtr<AActor> GLookCam;
+	void EnsureLookRow(UWorld* W, const FVector& Base)
+	{
+		if (GLookRow.Num() > 0 && GLookRow[0].IsValid()) { return; }
+		struct FWho { const TCHAR* Id; ETMCharacterId Body; };
+		const FWho Who[] = { { TEXT("Rahmath"), ETMCharacterId::Afi }, { TEXT("Sheru"), ETMCharacterId::Ajay }, { TEXT("Mama"), ETMCharacterId::Ajay }, { TEXT("Priya"), ETMCharacterId::Afi },
+		                     { TEXT("Raghavan"), ETMCharacterId::Ajay }, { TEXT("Fathima"), ETMCharacterId::Afi }, { TEXT("Kareem"), ETMCharacterId::Ajay }, { TEXT("Gopal"), ETMCharacterId::Ajay } };
+		FActorSpawnParameters P; P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		for (int32 i = 0; i < UE_ARRAY_COUNT(Who); ++i)
+		{
+			const float Lat = -520.f + 150.f * i;
+			ATMCharacter* N = W->SpawnActor<ATMCharacter>(Base + FVector(450.f, Lat, 0.f), FRotator(0.f, 180.f, 0.f), P);
+			if (!N) { continue; }
+			N->NpcId = Who[i].Id;
+			N->SetCharacterId(Who[i].Body);
+			GLookRow.Add(N);
+		}
+	}
+	bool ResolveLookPose(UWorld* W, const FString& Name, FVector& Loc, float& Yaw, APlayerController* PC)
+	{
+		if (!Name.Contains(TEXT("_look_"))) { return false; }
+		const FVector Base(600.f, -1400.f, 92.f);
+		EnsureLookRow(W, Base);
+		Loc = Base; Yaw = 0.f;
+		int32 Who = Name.Contains(TEXT("close_a")) ? 0 : (Name.Contains(TEXT("close_b")) ? 2 : (Name.Contains(TEXT("close_c")) ? 3 : (Name.Contains(TEXT("side")) ? 1 : -1)));
+		if (Who < 0 || !GLookRow.IsValidIndex(Who) || !GLookRow[Who].IsValid()) { return true; }
+		ATMCharacter* N = GLookRow[Who].Get();
+		const FVector HeadP = N->GetActorLocation() + FVector(0.f, 0.f, 75.f);
+		if (!GLookCam.IsValid()) { GLookCam = W->SpawnActor<ACameraActor>(HeadP, FRotator::ZeroRotator); }
+		if (GLookCam.IsValid())
+		{
+			const bool bSide = Name.Contains(TEXT("side"));
+			const FVector CamP = bSide ? HeadP + FVector(0.f, -90.f, 0.f) : HeadP + FVector(-95.f, 0.f, 0.f);
+			GLookCam->SetActorLocation(CamP);
+			GLookCam->SetActorRotation((HeadP - CamP).Rotation());
+			if (PC) { PC->SetViewTarget(GLookCam.Get()); }
+		}
+		return true;
+	}
 
 	/** Fills in the pose for a dynamic stop. Returns false for stops that keep their table pose. */
 	bool ResolveTourPose(UWorld* W, const FString& Name, FVector& Loc, float& Yaw)
@@ -649,6 +702,7 @@ void ATMGameMode::TourStep()
 	Player->GetCharacterMovement()->StopMovementImmediately();
 	FVector StopLoc = Stop.Loc; float StopYaw = Stop.Yaw;
 	ResolveTourPose(GetWorld(), Stop.Name, StopLoc, StopYaw);   // real-map stops: pose from the placed actors / map data
+	ResolveLookPose(GetWorld(), Stop.Name, StopLoc, StopYaw, PC);
 	Player->SetActorLocationAndRotation(StopLoc, FRotator(0.f, StopYaw, 0.f), /*bSweep*/ false, nullptr, ETeleportType::ResetPhysics);
 	PC->SetControlRotation(FRotator(Stop.Pitch, StopYaw, 0.f));
 
@@ -3499,7 +3553,8 @@ void ATMGameMode::RunRealismSelfTest()
 			RealismCheck(AsviChar->Outfit->GetPieceMeshName(TEXT("Top")) == TEXT("GM_Quinn_TShirt") && AsviChar->Outfit->GetPieceMeshName(TEXT("Bottom")) == TEXT("GM_Quinn_Jeans"), "ASVI wears the teal top and jeans cut for her body (Quinn set)");
 			RealismCheck(AsviChar->GetActorScale3D().X < 0.95f, "and she is still shorter than AJAY");
 		}
-		RealismCheck(RahmathChar && RahmathChar->Outfit && !RahmathChar->Outfit->IsWearing(TEXT("Top")), "Modi (a story NPC) has no garment meshes");
+		if (RahmathChar && RahmathChar->Outfit) { RahmathChar->Outfit->Refresh(); }
+		RealismCheck(RahmathChar && RahmathChar->Outfit && RahmathChar->Outfit->IsWearing(TEXT("Top")) && RahmathChar->Outfit->IsWearing(TEXT("Bottom")), "Modi (a story NPC) is dressed with her own top and trousers (not the saved wardrobe of the player)");
 	}
 
 	// ---------- title screen
@@ -3602,4 +3657,69 @@ void ATMGameMode::RunHeroSelfTest()
 			UE_LOG(LogTemp, Display, TEXT("TM HERO RESULT: %s"), bHeroOk ? TEXT("PASS") : TEXT("FAIL"));
 		}), 1.2f, false);
 	}), 2.0f, false);
+}
+
+// ---------------------------------------------------------------- the faces, skin and dress of the non-hero people
+void ATMGameMode::LookCheck(bool bCond, const char* What)
+{
+	UE_LOG(LogTemp, Display, TEXT("TM LOOK %s: %s"), bCond ? TEXT("ok  ") : TEXT("FAIL"), UTF8_TO_TCHAR(What));
+	bLookOk &= bCond;
+}
+
+void ATMGameMode::RunLookSelfTest()
+{
+	UWorld* World = GetWorld();
+	FActorSpawnParameters SP; SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	auto Make = [&](FName Id, ETMCharacterId Body, float X) -> ATMCharacter*
+	{
+		ATMCharacter* N = World->SpawnActor<ATMCharacter>(FVector(X, 6000.f, 200.f), FRotator::ZeroRotator, SP);
+		if (N) { N->NpcId = Id; N->SetCharacterId(Body); }
+		return N;
+	};
+	TWeakObjectPtr<ATMCharacter> Mama = Make(TEXT("Mama"), ETMCharacterId::Ajay, 6000.f);
+	TWeakObjectPtr<ATMCharacter> Rahmath = Make(TEXT("Rahmath"), ETMCharacterId::Afi, 6300.f);
+	TWeakObjectPtr<ATMCharacter> Gopal = Make(TEXT("Gopal"), ETMCharacterId::Ajay, 6600.f);
+	TWeakObjectPtr<ATMCharacter> Ajay = Make(NAME_None, ETMCharacterId::Ajay, 6900.f);
+	LookCheck(Mama.IsValid() && Rahmath.IsValid() && Gopal.IsValid(), "three test people spawned");
+
+	// the data is deterministic and has variety
+	const FTMNpcLook A1 = TMNpcLooks::Make(TEXT("Gopal"), ETMCharacterId::Ajay, false), A2 = TMNpcLooks::Make(TEXT("Gopal"), ETMCharacterId::Ajay, false);
+	LookCheck(A1.Skin.Equals(A2.Skin) && A1.TopColour.Equals(A2.TopColour) && A1.HairStyle == A2.HairStyle, "a person's look is the same every time");
+	int32 DistinctSkins = 0; TArray<FLinearColor> Seen;
+	for (const TCHAR* Id : { TEXT("Mani"), TEXT("Durai"), TEXT("Raja"), TEXT("Subbiah"), TEXT("Kareem"), TEXT("Gopal"), TEXT("Raghavan"), TEXT("Balan"), TEXT("Jill"), TEXT("Jung") })
+	{
+		const FLinearColor S = TMNpcLooks::Make(Id, ETMCharacterId::Ajay, false).Skin;
+		bool bNew = true; for (const FLinearColor& O : Seen) { if (O.Equals(S, 0.001f)) { bNew = false; } }
+		if (bNew) { Seen.Add(S); ++DistinctSkins; }
+	}
+	LookCheck(DistinctSkins >= 3, "ten different people have at least three different skin tones");
+
+	FTimerHandle T;
+	GetWorldTimerManager().SetTimer(T, FTimerDelegate::CreateWeakLambda(this, [this, Mama, Rahmath, Gopal, Ajay]()
+	{
+		ATMCharacter* M = Mama.Get(); ATMCharacter* R = Rahmath.Get(); ATMCharacter* G = Gopal.Get();
+		LookCheck(M && R && G, "the test people still exist");
+		if (!(M && R && G)) { UE_LOG(LogTemp, Display, TEXT("TM LOOK RESULT: FAIL")); return; }
+		for (ATMCharacter* C : { M, R, G })
+		{
+			const FString Who = C->NpcId.ToString();
+			UTMLookComponent* L = C->FaceLook;
+			UE_LOG(LogTemp, Display, TEXT("TM LOOK measured: %s has %d face/hair parts, body skin %s"), *Who, L ? L->GetPartCount() : -1, L ? *L->GetSkinColour().ToString() : TEXT("-"));
+			LookCheck(L && L->HasPart("EyeWhiteL") && L->HasPart("EyeWhiteR") && L->HasPart("IrisL") && L->HasPart("IrisR"), "has two eyes (white and iris)");
+			LookCheck(L && L->HasPart("Nose") && L->HasPart("LipUpper") && L->HasPart("LipLower") && L->HasPart("BrowL") && L->HasPart("BrowR") && L->HasPart("EarL"), "has a nose, mouth, brows and ears");
+			UMaterialInterface* Mat0 = C->GetMesh()->GetMaterial(0);
+			LookCheck(Mat0 && Mat0->GetBaseMaterial() && Mat0->GetBaseMaterial()->GetName() == TEXT("M_NpcSkin"), "the body wears the skin material (not the mannequin grey)");
+			FLinearColor Skin = FLinearColor::Black;
+			if (UMaterialInstanceDynamic* Mid = Cast<UMaterialInstanceDynamic>(Mat0)) { Mid->GetVectorParameterValue(TEXT("Color"), Skin); }
+			LookCheck(L && Skin.Equals(L->GetSkinColour(), 0.001f) && Skin.R > 0.05f, "the skin colour is the person's own, not black or default");
+			LookCheck(C->Outfit && C->Outfit->IsWearing("Top") && C->Outfit->IsWearing("Bottom") && C->Outfit->IsWearing("Shoes"), "wears a top, trousers and shoes");
+		}
+		LookCheck(M->FaceLook->HasPart("Moustache") && M->FaceLook->HasPart("HairBack") && !M->FaceLook->HasPart("HairCrown"), "Mama has a moustache and receding grey hair (no crown)");
+		LookCheck(R->FaceLook->HasPart("Bindi") && R->FaceLook->HasPart("HairBun"), "Rahmath has a bindi and her hair in a bun");
+		LookCheck(Ajay.IsValid() && Ajay->FaceLook && Ajay->FaceLook->GetPartCount() > 0 && Ajay->FaceLook->HasPart("Beard"), "a mannequin AJAY (what a fresh checkout shows) gets a face with his stubble beard");
+		if (Ajay.IsValid()) { Ajay->Destroy(); }
+		LookCheck(FMath::Abs(M->GetActorScale3D().Z - 1.f) < 0.01f, "adding a face does not change the person's scale");
+		UE_LOG(LogTemp, Display, TEXT("TM LOOK RESULT: %s"), bLookOk ? TEXT("PASS") : TEXT("FAIL"));
+		M->Destroy(); R->Destroy(); G->Destroy();
+	}), 1.5f, false);
 }

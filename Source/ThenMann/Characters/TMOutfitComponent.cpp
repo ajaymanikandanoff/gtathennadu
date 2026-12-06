@@ -1,6 +1,7 @@
 #include "Characters/TMOutfitComponent.h"
 
 #include "Characters/TMCharacter.h"
+#include "Characters/TMNpcLook.h"
 #include "Characters/TMWardrobeCatalog.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/GameInstance.h"
@@ -24,8 +25,22 @@ void UTMOutfitComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 void UTMOutfitComponent::Refresh()
 {
 	const ATMCharacter* C = Cast<ATMCharacter>(GetOwner());
-	if (!C || !C->NpcId.IsNone() || C->IsHeroModel()) { return; }   // story NPCs keep their plain look; the hero models have their clothes built in
+	if (!C || C->IsHeroModel()) { return; }   // the hero models have their clothes built in
 	const USkeletalMeshComponent* Body = C->GetMesh();
+	if (!C->NpcId.IsNone())
+	{
+		// story NPCs wear what TMNpcLook says (garment shape + colour per person), not the saved wardrobe
+		if (!Body || !Body->GetSkeletalMeshAsset()) { return; }
+		const bool bMaleNpc = !Body->GetSkeletalMeshAsset()->GetName().Contains(TEXT("Quinn"));
+		const FTMNpcLook L = TMNpcLooks::Make(C->NpcId, C->CharacterId, !bMaleNpc);
+		const TTuple<const TCHAR*, FName, FLinearColor> Parts[] = { MakeTuple(TEXT("Top"), L.TopGarment, L.TopColour), MakeTuple(TEXT("Bottom"), L.BottomGarment, L.BottomColour), MakeTuple(TEXT("Shoes"), FName("Shoes"), L.ShoeColour) };
+		for (const auto& P : Parts)
+		{
+			FTMClothingDef D; D.Id = FName(*FString::Printf(TEXT("Npc_%s_%s"), *C->NpcId.ToString(), P.Get<0>())); D.Garment = P.Get<1>(); D.ColorA = P.Get<2>();
+			ApplyDef(FName(P.Get<0>()), D.Id, &D, -1, bMaleNpc);
+		}
+		return;
+	}
 	const UGameInstance* GI = GetWorld() ? GetWorld()->GetGameInstance() : nullptr;
 	const UTMGameStateSubsystem* State = GI ? GI->GetSubsystem<UTMGameStateSubsystem>() : nullptr;
 	if (!Body || !Body->GetSkeletalMeshAsset() || !State || !State->CurrentSave) { return; }
@@ -39,7 +54,11 @@ void UTMOutfitComponent::Refresh()
 
 void UTMOutfitComponent::ApplySlot(const FName Slot, FName Item, int32 Colour, bool bMale)
 {
-	const FTMClothingDef* Def = Item.IsNone() ? nullptr : TMWardrobe::FindClothing(Item);
+	ApplyDef(Slot, Item, Item.IsNone() ? nullptr : TMWardrobe::FindClothing(Item), Colour, bMale);
+}
+
+void UTMOutfitComponent::ApplyDef(const FName Slot, FName Item, const FTMClothingDef* Def, int32 Colour, bool bMale)
+{
 	FWorn* Cur = Worn.Find(Slot);
 	const FName WantedItem = Def ? Item : NAME_None;
 	if (Cur && Cur->Item == WantedItem && Cur->Colour == Colour && Cur->bMale == bMale) { return; }

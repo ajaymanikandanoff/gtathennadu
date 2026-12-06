@@ -9,7 +9,7 @@ DEST = '/Game/Materials/PBR'
 SURFACES = {
     'Road':     ('Asphalt025A', '2K-JPG', 320.0, (2.0, 2.0, 2.0), 1.0),
     'Footpath': ('Concrete034', '2K-JPG', 220.0, (0.78, 0.76, 0.72), 1.0),
-    'Grass':    ('Grass001',    '2K-JPG', 350.0, (1.7, 1.5, 1.2), 1.0),
+    'Grass':    ('Grass001',    '2K-JPG', 350.0, (2.4, 2.2, 1.5), 1.0),
     'Field':    ('Ground037',   '2K-JPG', 450.0, (1.0, 1.0, 0.85), 1.0),
     'Dirt':     ('Ground054',   '1K-JPG', 300.0, (1.0, 0.90, 0.78), 1.0),
 }

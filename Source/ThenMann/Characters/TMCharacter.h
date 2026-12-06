@@ -12,6 +12,7 @@ class UInputMappingContext;
 class ATMInteractable;
 class ATMVehicle;
 class UTMOutfitComponent;
+class UTMLookComponent;
 struct FInputActionValue;
 
 /** Base third-person character (AJAY, ASVI, AFI derive from / configure this). */
@@ -93,6 +94,8 @@ public:
 
 	/** The garments this character wears (saved wardrobe outfit). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Character") TObjectPtr<UTMOutfitComponent> Outfit;
+	/** Skin colour, eyes, nose, mouth, hair and beard on the mannequin bodies (not the hero models). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Character") TObjectPtr<UTMLookComponent> FaceLook;
 
 	/** True when AJAY / ASVI are drawn with the photo-based hero models (Content/Characters/Heroes, local-only assets). The mannequins are used when
 	 *  the assets are missing, for story NPCs, for AFI, and always when bForceMannequins is set (the self-tests that were written for the mannequins). */

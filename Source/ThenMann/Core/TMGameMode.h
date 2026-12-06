@@ -42,6 +42,10 @@ private:
 	void RunRealismSelfTest();
 	/** HERO suite (run with -TMHeroTest, NOT part of -TMSelfTest): the photo-based hero models, their materials and their animation. */
 	void RunHeroSelfTest();
+	void RunLookSelfTest();
+	void LookCheck(bool bCond, const char* What);
+	bool bLookOk = true;
+	FTimerHandle LookTimer;
 	void HeroCheck(bool bCond, const char* What);
 	FTimerHandle HeroTimer;
 	bool bHeroOk = true;

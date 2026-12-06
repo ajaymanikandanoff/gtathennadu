@@ -37,6 +37,7 @@ public:
 private:
 	struct FWorn { FName Item; int32 Colour = -1; bool bMale = false; };
 	void ApplySlot(const FName Slot, FName Item, int32 Colour, bool bMale);
+	void ApplyDef(const FName Slot, FName Item, const struct FTMClothingDef* Def, int32 Colour, bool bMale);
 
 	UPROPERTY(Transient) TMap<FName, TObjectPtr<USkeletalMeshComponent>> Comps;
 	UPROPERTY(Transient) TMap<FName, TObjectPtr<UMaterialInstanceDynamic>> Mids;

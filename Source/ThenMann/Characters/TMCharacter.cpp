@@ -1,5 +1,6 @@
 #include "Characters/TMCharacter.h"
 #include "Characters/TMOutfitComponent.h"
+#include "Characters/TMLookComponent.h"
 #include "Characters/TMHeroAnimInstance.h"
 #include "Animation/AnimSequence.h"
 
@@ -56,6 +57,7 @@ ATMCharacter::ATMCharacter()
 	FollowCamera->bUsePawnControlRotation = false;
 
 	Outfit = CreateDefaultSubobject<UTMOutfitComponent>(TEXT("Outfit"));
+	FaceLook = CreateDefaultSubobject<UTMLookComponent>(TEXT("FaceLook"));
 }
 
 void ATMCharacter::SetCharacterId(ETMCharacterId NewId)
@@ -73,7 +75,8 @@ FString ATMCharacter::GetBodyMeshName() const
 bool ATMCharacter::TryApplyHeroLook()
 {
 	// The hero models were made outside this repo (Blender + Avaturn, see docs/ASSET_LICENSES.md) and are not committed to git, so they may be missing.
-	if (bForceMannequins || !NpcId.IsNone() || (CharacterId != ETMCharacterId::Ajay && CharacterId != ETMCharacterId::Asvi)) { return false; }
+	if (bForceMannequins || (CharacterId != ETMCharacterId::Ajay && CharacterId != ETMCharacterId::Asvi)) { return false; }
+	if (!NpcId.IsNone() && !(CharacterId == ETMCharacterId::Asvi && NpcId.ToString().StartsWith(TEXT("Asvi")))) { return false; }   // story NPCs have their own looks; only the NPC copies of ASVI (campus, canteen, coast...) are the real ASVI
 	const TCHAR* Who = (CharacterId == ETMCharacterId::Ajay) ? TEXT("Ajay") : TEXT("Asvi");
 	const FString Dir = FString::Printf(TEXT("/Game/Characters/Heroes/Hero_%s/"), Who);
 	auto Path = [&](const TCHAR* Name) { return FString::Printf(TEXT("%s%s.%s"), *Dir, Name, Name); };
