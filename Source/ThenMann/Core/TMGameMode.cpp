@@ -11,6 +11,7 @@
 #include "Core/TMPlayerController.h"
 #include "GameFramework/PlayerStart.h"
 #include "Missions/TMMissionSubsystem.h"
+#include "UI/TMMinimap.h"
 #include "World/TMRealWorld.h"
 #include "Hangout/TMDestinationMarker.h"
 #include "Hangout/TMHangoutSubsystem.h"
@@ -1597,9 +1598,11 @@ void ATMGameMode::RunPhoneSelfTest()
 	{
 		Hud->Refresh();
 		PhoneCheck(Hud->IsWaypointVisible() && Hud->GetWaypointText().ToString().StartsWith(TEXT("Waypoint:")) && Hud->GetWaypointText().ToString().EndsWith(TEXT(" m")), "HUD shows the waypoint and its distance");
+		PhoneCheck(Hud->GetMinimap() && Hud->GetMinimap()->IsShowingWaypoint(), "the radar shows the waypoint diamond too");
+		PhoneCheck(Hud->GetMinimap() && Hud->GetMinimap()->GetLoadedLineCount() > 500 && Hud->GetMinimap()->GetVisibleLineCount() > 10, "the radar has loaded the real roads and many are inside its circle at the start");
 	}
 	P->ClearWaypoint();
-	if (Hud) { Hud->Refresh(); PhoneCheck(!Hud->IsWaypointVisible(), "clearing the waypoint hides it on the HUD"); }
+	if (Hud) { Hud->Refresh(); PhoneCheck(!Hud->IsWaypointVisible() && Hud->GetMinimap() && !Hud->GetMinimap()->IsShowingWaypoint(), "clearing the waypoint hides it on the HUD and the radar"); }
 
 	// Music (placeholder) and Settings
 	P->OpenScreen(ETMPhoneScreen::Music);

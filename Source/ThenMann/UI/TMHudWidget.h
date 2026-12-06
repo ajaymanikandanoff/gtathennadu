@@ -6,6 +6,7 @@
 
 class UTextBlock;
 class UProgressBar;
+class UTMMinimap;
 
 /**
  * In-game HUD (UMG, built in code): interaction prompt, health, stamina, money, day/time,
@@ -43,7 +44,11 @@ public:
 	UFUNCTION(BlueprintPure, Category = "HUD") FText GetSpeedText() const;
 	UFUNCTION(BlueprintPure, Category = "HUD") bool IsSpeedVisible() const;
 
+	/** The radar at the bottom-left (roads, player arrow, waypoint diamond). */
+	UFUNCTION(BlueprintPure, Category = "HUD") UTMMinimap* GetMinimap() const { return Minimap; }
+
 protected:
+	UPROPERTY() TObjectPtr<UTMMinimap> Minimap;
 	UPROPERTY() TObjectPtr<UTextBlock> PromptBlock;
 	UPROPERTY() TObjectPtr<UTextBlock> MoneyBlock;
 	UPROPERTY() TObjectPtr<UTextBlock> TimeBlock;

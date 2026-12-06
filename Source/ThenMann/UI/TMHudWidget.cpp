@@ -1,5 +1,6 @@
 #include "UI/TMHudWidget.h"
 #include "UI/TMFonts.h"
+#include "UI/TMMinimap.h"
 
 #include "Blueprint/WidgetTree.h"
 #include "Characters/TMCharacter.h"
@@ -64,6 +65,16 @@ bool UTMHudWidget::Initialize()
 	PromptBlock = MakeText(WidgetTree, Root, TEXT("Prompt"), 24, FVector2D(0.5, 1), FVector2D(0.5, 1), FVector2D(0, -140));
 	HealthBar = MakeBar(WidgetTree, Root, TEXT("Health"), FLinearColor(0.85f, 0.15f, 0.15f), FVector2D(30, -64), FVector2D(260, 18));
 	StaminaBar = MakeBar(WidgetTree, Root, TEXT("Stamina"), FLinearColor(0.95f, 0.8f, 0.2f), FVector2D(30, -38), FVector2D(260, 12));
+
+	// Radar, bottom-left above the health bars (roads and water of the real map, turns with the camera, shows the waypoint).
+	Minimap = WidgetTree->ConstructWidget<UTMMinimap>(UTMMinimap::StaticClass(), TEXT("Minimap"));
+	if (UCanvasPanelSlot* MS = Root->AddChildToCanvas(Minimap))
+	{
+		MS->SetAnchors(FAnchors(0.f, 1.f));
+		MS->SetAlignment(FVector2D(0.f, 1.f));
+		MS->SetPosition(FVector2D(30.f, -84.f));
+		MS->SetSize(FVector2D(240.f, 240.f));
+	}
 
 	SpeedBlock = MakeText(WidgetTree, Root, TEXT("Speed"), 34, FVector2D(1, 1), FVector2D(1, 1), FVector2D(-40, -40));
 
