@@ -65,7 +65,7 @@
     {
       "id": "M8_05",
       "title": "Then Mann",
-      "next": "",
+      "next": "M9_01",
       "reward": 500,
       "saveSlot": 0,
       "completeFlag": "Chapter8_Complete",

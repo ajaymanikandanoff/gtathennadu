@@ -618,7 +618,7 @@
       ]
     },
     "Ending_PeoplesVictory": {
-      "notice": "THE END - The People's Victory",
+      "notice": "ENDING REACHED - The People's Victory",
       "lines": [
         {
           "speaker": "Narrator",
@@ -638,7 +638,7 @@
       ]
     },
     "Ending_TheDeal": {
-      "notice": "THE END - The Deal",
+      "notice": "ENDING REACHED - The Deal",
       "lines": [
         {
           "speaker": "Narrator",
@@ -658,7 +658,7 @@
       ]
     },
     "Ending_TheLaw": {
-      "notice": "THE END - The Law",
+      "notice": "ENDING REACHED - The Law",
       "lines": [
         {
           "speaker": "Narrator",
@@ -678,7 +678,7 @@
       ]
     },
     "Ending_LostOpportunity": {
-      "notice": "THE END - The Lost Opportunity",
+      "notice": "ENDING REACHED - The Lost Opportunity",
       "lines": [
         {
           "speaker": "Narrator",
@@ -698,7 +698,7 @@
       ]
     },
     "Ending_NewOwner": {
-      "notice": "THE END - The New Owner",
+      "notice": "ENDING REACHED - The New Owner",
       "lines": [
         {
           "speaker": "Narrator",
@@ -718,7 +718,7 @@
       ]
     },
     "Ending_TrueFriendship": {
-      "notice": "THE END - The True Meaning of Friendship",
+      "notice": "ENDING REACHED - The True Meaning of Friendship",
       "lines": [
         {
           "speaker": "Narrator",

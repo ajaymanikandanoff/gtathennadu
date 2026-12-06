@@ -238,6 +238,9 @@ for sx_ in (-1100, 1100):
     for k_ in (-30, 0, 30):
         rbox('Cricket_Stump_%d_%d' % (sx_, k_), CRICKET[0], CRICKET[1], 0, sx_ - 4, sx_ + 4, k_ - 3, k_ + 3, 0, 70, 'wood')
 npc('NPC_Karthik', 'Karthik', 'Captain Dhoni', 'ajay', CRICKET[0] - 700, CRICKET[1] - 450, 0)
+# Chapter 9 epilogue: Doom waits by the far stumps with Jill (both spots checked against the building footprints: 0 blocked)
+npc('NPC_Doom', 'Doom', 'Doom', 'ajay', CRICKET[0] + 1300, CRICKET[1], 180)
+npc('NPC_JillGround', 'JillGround', 'Jill', 'ajay', CRICKET[0] + 1300, CRICKET[1] - 400, 180)
 
 PUMP = (-39500.0, -80000.0)
 rbox('PumpHouse_Walls', PUMP[0], PUMP[1], 0, -300, 300, -250, 250, 0, 300, 'shop4')

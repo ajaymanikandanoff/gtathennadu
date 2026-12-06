@@ -1,0 +1,141 @@
+{
+  "_note": "Chapter 9 'Epilogue: Doom' (3 missions, Tenkasi). It follows Chapter 8 whichever of the six endings was reached; the first lines read the Ending_* flag. Doom's meeting is at the real Tenkasi cricket ground. Scenes live in Content/Dialogue/chapter9.json.",
+  "chapter": 9,
+  "title": "Epilogue: Doom",
+  "missions": [
+    {
+      "id": "M9_01",
+      "title": "Six Months Later",
+      "next": "M9_02",
+      "reward": 150,
+      "startMessage": "Six months have passed since the festival. Sheru wants you at the tea stall. Rocky found something.",
+      "steps": [
+        {
+          "text": "Talk to Sheru Bhai at the tea stall (E)",
+          "flag": "Talked_Sheru_Ch9",
+          "target": "Sheru",
+          "targetName": "Sheru Bhai"
+        },
+        {
+          "text": "Ask Modi about the black envelope (E)",
+          "flag": "Talked_Rahmath_Ch9",
+          "target": "Rahmath",
+          "targetName": "Modi"
+        },
+        {
+          "text": "Walk to the cricket ground before dark",
+          "reach": "M_CricketGround",
+          "radius": 800,
+          "targetName": "Cricket ground",
+          "notice": "The letter says: come alone, at dusk. Follow the yellow pad."
+        }
+      ]
+    },
+    {
+      "id": "M9_02",
+      "title": "The Man Behind Mookaiyan",
+      "next": "M9_03",
+      "reward": 300,
+      "completeFlag": "Doom_Met",
+      "steps": [
+        {
+          "text": "Talk to Jill by the pitch (E)",
+          "flag": "Talked_JillGround",
+          "target": "JillGround",
+          "targetName": "Jill"
+        },
+        {
+          "text": "Talk to Doom by the stumps (E)",
+          "flag": "Talked_Doom",
+          "target": "Doom",
+          "targetName": "Doom"
+        },
+        {
+          "text": "Decide how to answer Doom",
+          "flag": "Choice_Doom",
+          "choice": {
+            "prompt": "Doom offers a quiet seat in his plans, or a loud war. His three men wait behind him. Whatever you answer, Tenkasi will hear of it.",
+            "promptTamil": "டூம் தன் திட்டத்துல ஒரு அமைதியான இருக்கையை தரார், இல்ல ஒரு சத்தமான போரை. அவர் மூணு ஆளும் பின்னாடி காத்திருக்காங்க. நீங்க என்ன சொன்னாலும் தென்காசிக்கு தெரிய வரும்.",
+            "options": [
+              {
+                "label": "Refuse. Tenkasi is not for sale, and neither am I.",
+                "tamil": "மறுக்கலாம். தென்காசி விற்பனைக்கு இல்ல, நானும் தான்.",
+                "setFlag": "Doom_Refuse",
+                "scores": {
+                  "Community": 2,
+                  "Loyalty": 1
+                },
+                "scene": "Doom_Refuse"
+              },
+              {
+                "label": "Ask what he truly wants, and listen.",
+                "tamil": "அவருக்கு உண்மையில என்ன வேணும்னு கேட்டு கவனிக்கலாம்.",
+                "setFlag": "Doom_Listen",
+                "scores": {
+                  "Truth": 1,
+                  "Profit": 1
+                },
+                "scene": "Doom_Listen"
+              },
+              {
+                "label": "Keep your phone recording and make him repeat his plan.",
+                "tamil": "போன் பதிவு பண்ணிட்டே அவர் திட்டத்தை திருப்பி சொல்ல வைக்கலாம்.",
+                "setFlag": "Doom_Record",
+                "scores": {
+                  "Law": 2,
+                  "Truth": 1
+                },
+                "scene": "Doom_Record"
+              },
+              {
+                "label": "Take his offer: a seat in his corridors.",
+                "tamil": "அவர் வாய்ப்பை எடுத்துக்கலாம்: அவர் சாலைகள்ல ஒரு இருக்கை.",
+                "setFlag": "Doom_Join",
+                "scores": {
+                  "Profit": 3,
+                  "Loyalty": -2
+                },
+                "scene": "Doom_Join"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Hear Doom's reply (E)",
+          "flag": "Talked_DoomFinal",
+          "target": "Doom",
+          "targetName": "Doom"
+        }
+      ]
+    },
+    {
+      "id": "M9_03",
+      "title": "Home",
+      "next": "",
+      "reward": 400,
+      "saveSlot": 0,
+      "completeFlag": "Chapter9_Complete",
+      "endObjective": "Epilogue complete: Doom is still out there, and the story is not over. You can keep exploring Tenkasi and the cities, or hang out with ASVI.",
+      "steps": [
+        {
+          "text": "Walk back to the tea stall",
+          "reach": "TeaShop",
+          "radius": 500,
+          "targetName": "Tea stall"
+        },
+        {
+          "text": "Tell Modi what happened (E)",
+          "flag": "Talked_Rahmath_Ch9b",
+          "target": "Rahmath",
+          "targetName": "Modi"
+        },
+        {
+          "text": "Sit down with Sheru Bhai and Rocky (E)",
+          "flag": "Talked_Sheru_Ch9End",
+          "target": "Sheru",
+          "targetName": "Sheru Bhai"
+        }
+      ]
+    }
+  ]
+}

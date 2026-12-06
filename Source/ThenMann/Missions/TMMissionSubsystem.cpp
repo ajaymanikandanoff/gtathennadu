@@ -74,7 +74,7 @@ void UTMMissionSubsystem::LoadData()
 {
 	Missions.Reset(); Scenes.Reset(); Npcs.Reset(); bLoaded = false;
 
-	for (const TCHAR* Chapter : { TEXT("chapter1"), TEXT("chapter2"), TEXT("chapter3"), TEXT("chapter4"), TEXT("chapter5"), TEXT("chapter6"), TEXT("chapter7"), TEXT("chapter8") })
+	for (const TCHAR* Chapter : { TEXT("chapter1"), TEXT("chapter2"), TEXT("chapter3"), TEXT("chapter4"), TEXT("chapter5"), TEXT("chapter6"), TEXT("chapter7"), TEXT("chapter8"), TEXT("chapter9") })
 	{
 	if (TSharedPtr<FJsonObject> Root = LoadJsonFile(FString::Printf(TEXT("Missions/%s.json"), Chapter)))
 	{

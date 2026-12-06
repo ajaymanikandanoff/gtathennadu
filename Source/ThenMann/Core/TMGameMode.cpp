@@ -270,6 +270,9 @@ namespace
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("104_ch8_varman_stage"), 2.5f },
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("105_ch8_choice_festival"), 2.5f },
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("106_ch8_ending_scene"), 3.0f },
+		// Chapter 9 epilogue at the cricket ground (dynamic poses; each stop starts the right mission)
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("107_ch9_doom_meet"), 3.0f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("108_ch9_choice_doom"), 2.5f },
 	};
 
 	// ---- poses that depend on where the real-map places are ----
@@ -455,6 +458,14 @@ namespace
 		{
 			Loc = TourMarker(W, TEXT("M_TempleGate")); Loc.Z = 92.f;
 			if (ATMCharacter* N = TourNpc(W, FName("VarmanFest"))) { Yaw = YawTo(Loc, N->GetActorLocation()); return true; }   // face the guests outside the gate
+		}
+		if (Is(TEXT("ch9_doom_meet")) || Is(TEXT("ch9_choice_doom")))
+		{
+			if (ATMCharacter* N = TourNpc(W, FName("Doom")))
+			{
+				const FVector F = N->GetActorForwardVector(), Perp(-F.Y, F.X, 0.f);
+				Loc = N->GetActorLocation() + F * 260.f + Perp * 60.f; Loc.Z = 92.f; Yaw = YawTo(Loc, N->GetActorLocation()); return true;
+			}
 		}
 		if (Is(TEXT("ch8_varman_stage")) || Is(TEXT("ch8_choice_festival")) || Is(TEXT("ch8_ending_scene")))
 		{
@@ -768,6 +779,25 @@ void ATMGameMode::TourStep()
 			{
 				Mis->TalkTo(TEXT("Sheru")); Mis->SkipScene(); Mis->Evaluate();   // the finale step: the ending scene starts on screen
 			}
+		}
+	}
+	if (FCString::Strstr(Stop.Name, TEXT("_ch9_")))
+	{
+		UTMGameStateSubsystem* St = GetGameInstance()->GetSubsystem<UTMGameStateSubsystem>();
+		UTMMissionSubsystem* Mis = GetWorld()->GetSubsystem<UTMMissionSubsystem>();
+		if (St && Mis)
+		{
+			if (Mis->IsChoicePending()) { Mis->MakeChoice(0); Mis->SkipScene(); }
+			if (Mis->IsScenePlaying()) { Mis->SkipScene(); }
+			St->NewGame();
+			St->SetStoryFlag(TEXT("Festival_Public")); St->SetStoryFlag(TEXT("Ending_PeoplesVictory"));
+			Mis->StartMission(TEXT("M9_02"));
+			const bool bChoice = FCString::Strstr(Stop.Name, TEXT("choice_doom")) != nullptr;
+			St->AddStoryScore(TEXT("Step_M9_02"), bChoice ? 2 : 1);   // choice: Jill and Doom already talked to; meet: Jill talked to
+			if (bChoice) { St->SetStoryFlag(TEXT("Talked_JillGround")); St->SetStoryFlag(TEXT("Talked_Doom")); }
+			else { St->SetStoryFlag(TEXT("Talked_JillGround")); }
+			Mis->Evaluate();
+			if (!bChoice) { Mis->TalkTo(TEXT("Doom")); }   // Doom's first lines are on screen
 		}
 	}
 	if (FCString::Strstr(Stop.Name, TEXT("ch2_choice_screen")))
@@ -1704,7 +1734,7 @@ void ATMGameMode::RunMissionSelfTest()
 	UTMHudWidget* Hud = PC->GetHudWidget();
 	auto Pump = [Mis]() { Mis->Evaluate(); Mis->Evaluate(); };   // first pass begins a step, second completes it
 
-	MissionCheck(Mis->WasLoaded() && Mis->GetMissionCount() == 42, "chapters 1 to 8 data loaded: 42 missions");
+	MissionCheck(Mis->WasLoaded() && Mis->GetMissionCount() == 45, "chapters 1 to 9 data loaded: 45 missions");
 	MissionCheck(Mis->GetStepCount(TEXT("M1_01")) == 3 && Mis->GetStepCount(TEXT("M1_02")) == 3 && Mis->GetStepCount(TEXT("M1_03")) == 2
 		&& Mis->GetStepCount(TEXT("M1_04")) == 3 && Mis->GetStepCount(TEXT("M1_05")) == 1, "step counts 3,3,2,3,1");
 	MissionCheck(Mis->GetMissionTitle(TEXT("M1_01")).ToString() == TEXT("Oru Nalla Kaalai") && Mis->GetMissionTitle(TEXT("M1_05")).ToString() == TEXT("Garage Day"), "mission titles");
@@ -2726,10 +2756,56 @@ void ATMGameMode::RunMissionPhaseB()
 		const FTMRelationship BondEnd = State->GetRelationship(TEXT("Ajay"), TEXT("Asvi"));
 		UE_LOG(LogTemp, Display, TEXT("TM BOND at the end of the test path: friendship %d trust %d shared missions %d"), BondEnd.Friendship, BondEnd.Trust, BondEnd.SharedMissions.Num());
 	}
-	MissionCheck(State->CurrentSave->CurrentObjective.ToString().Contains(TEXT("The New Owner")) && State->CurrentSave->CurrentObjective.ToString().Contains(TEXT("story ends here")) && Mis->GetActiveMissionId().IsNone(), "the objective names the ending reached");
+	MissionCheck(State->HasStoryFlag(TEXT("Ending_NewOwner")) && Mis->GetActiveMissionId() == TEXT("M9_01") && State->CurrentSave->CurrentObjective.ToString().Contains(TEXT("Sheru")), "the ending is kept as a flag and the Chapter 9 epilogue starts (M9_01)");
 	State->NewGame();
 	MissionCheck(State->LoadFromSlot(0) && State->HasStoryFlag(TEXT("Chapter8_Complete")) && State->HasStoryFlag(TEXT("Ending_NewOwner")) && State->HasStoryFlag(TEXT("Festival_Deal")) && State->CurrentSave->Money == 8400,
 		"after reloading, the ending, the festival decision and the money are back");
+	MissionCheck(Mis->GetActiveMissionId() == TEXT("M9_01"), "the reloaded save continues with M9_01 active");
+
+	// ======================= Chapter 9: Epilogue (Doom), played from the NewOwner / Festival_Deal path just reloaded
+	Pump();
+	ATMCharacter* DoomN = FindNpc(World, TEXT("Doom"));
+	ATMCharacter* JillG = FindNpc(World, TEXT("JillGround"));
+	MissionCheck(DoomN && JillG && FVector::Dist2D(DoomN->GetActorLocation(), MarkerLoc(World, TEXT("M_CricketGround"))) < 3500.f, "Doom and Jill wait at the cricket ground");
+	if (!DoomN || !JillG) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
+	MissionCheck(Mis->GetStepCount(TEXT("M9_01")) == 3 && Mis->GetStepCount(TEXT("M9_02")) == 4 && Mis->GetStepCount(TEXT("M9_03")) == 3, "Chapter 9 step counts 3,4,3");
+	StandNear(Player, SheruC5->GetActorLocation(), SheruC5->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Sheru")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Sri Vengai board")), "Sheru reads the ending reached (NewOwner) and mentions the black envelope");
+	Mis->SkipScene(); Pump();
+	StandNear(Player, RahmathC2->GetActorLocation(), RahmathC2->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("black D")), "Modi shows the envelope signed D");
+	Mis->SkipScene(); Pump();
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_CricketGround")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M9_01")) && State->CurrentSave->Money == 8550 && Mis->GetActiveMissionId() == TEXT("M9_02"), "M9_01 complete: Rs. 150, M9_02 starts");
+	StandNear(Player, JillG->GetActorLocation(), JillG->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("JillGround")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Boss Doom")), "Jill takes you to Doom");
+	Mis->SkipScene(); Pump();
+	StandNear(Player, DoomN->GetActorLocation(), DoomN->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Doom")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("A man who signs")), "Doom reads your festival answer (Festival_Deal)");
+	Mis->SkipScene(); Pump();
+	const int32 ProfitD = Score(TEXT("Profit"));
+	MissionCheck(Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 4, "the Doom decision appears with 4 answers");
+	MissionCheck(Mis->MakeChoice(3) && State->HasStoryFlag(TEXT("Doom_Join")) && Score(TEXT("Profit")) == ProfitD + 3, "answer 4 (take his offer): Profit +3");
+	Mis->SkipScene(); Pump();
+	StandNear(Player, DoomN->GetActorLocation(), DoomN->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Doom")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("wise answer")), "Doom reacts to your answer (Doom_Join)");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M9_02")) && State->HasStoryFlag(TEXT("Doom_Met")) && State->CurrentSave->Money == 8850 && Mis->GetActiveMissionId() == TEXT("M9_03"), "M9_02 complete: Rs. 300, Doom_Met, M9_03 starts");
+	PlacePlayer(Player, MarkerLoc(World, TEXT("TeaShop")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M9_03")) == 1, "walking back to the tea stall completes step 1");
+	StandNear(Player, RahmathC2->GetActorLocation(), RahmathC2->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Rahmath")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("carries a secret")), "Modi notices the secret (Doom_Join)");
+	Mis->SkipScene(); Pump();
+	StandNear(Player, SheruC5->GetActorLocation(), SheruC5->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Sheru")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("hiding something")), "Sheru closes the epilogue (Doom_Join)");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M9_03")) && State->HasStoryFlag(TEXT("Chapter9_Complete")) && State->CurrentSave->Money == 9250, "M9_03 complete: Rs. 400, Chapter9_Complete set");
+	MissionCheck(State->CurrentSave->CurrentObjective.ToString().Contains(TEXT("Doom is still out there")) && Mis->GetActiveMissionId().IsNone(), "the objective says the epilogue is complete");
+	State->NewGame();
+	MissionCheck(State->LoadFromSlot(0) && State->HasStoryFlag(TEXT("Chapter9_Complete")) && State->HasStoryFlag(TEXT("Doom_Join")) && State->HasStoryFlag(TEXT("Ending_NewOwner")) && State->CurrentSave->Money == 9250,
+		"after reloading, the epilogue answer, the ending and the money are back");
 
 	// ---------- all six endings (and the two fall-backs) reached through the real finale step, from prepared campaign states
 	auto EndingFrom = [&](const TCHAR* Label, TFunction<void()> Setup, const TCHAR* Key)

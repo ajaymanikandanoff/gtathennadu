@@ -1,0 +1,745 @@
+{
+  "_note": "DRAFT Tamil lines for Chapter 9 (Epilogue: Doom). Written by an AI assistant: MUST be reviewed and corrected by a fluent Tamil speaker before release. English is the subtitle. All people and conversations are fictional. Doom is the owner's name for Mookaiyan's main boss; his look and role are a draft. AFI is not used (her role is still unknown).",
+  "scenes": {
+    "Sheru_Ch9_TrueFriendship": {
+      "setFlag": "Talked_Sheru_Ch9",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "ஆறு மாசம் ஆச்சு அஜய், இன்னும் தெரு முழுக்க அந்த இரவை பத்தி தான் பேசுது. நீ எங்களோட நடந்து வந்ததை யாரும் மறக்கல.",
+          "english": "Six months, Ajay, and the whole street still talks about that night. Nobody forgot that you walked away with us."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "ஆனா கேளு. இன்னைக்கு காலையில ராக்கி கவுண்டருக்கு அடியில இருந்து ஒரு கருப்பு கவர் இழுத்துட்டு வந்தான். அதை பார்த்து குரைச்சுட்டே இருக்கான்.",
+          "english": "But listen. This morning Rocky dragged a black envelope out from under the counter. He will not stop growling at it."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "மோடி அக்கா வாங்கிட்டாங்க. போய் அவங்க கிட்ட கேளு.",
+          "english": "Modi akka took it. Go and ask her."
+        }
+      ]
+    },
+    "Sheru_Ch9_NewOwner": {
+      "setFlag": "Talked_Sheru_Ch9",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "ஸ்ரீ வேங்கை நிர்வாகம் இப்போ உனக்கு சல்யூட் அடிக்குது முதலாளி. ஆனா டீ விலை இன்னும் பத்து ரூபா தான், நான் மாத்தல.",
+          "english": "The Sri Vengai board salutes you now, boss. But tea is still ten rupees, I did not change it."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "ஆனா கேளு. இன்னைக்கு காலையில ராக்கி கவுண்டருக்கு அடியில இருந்து ஒரு கருப்பு கவர் இழுத்துட்டு வந்தான். அதை பார்த்து குரைச்சுட்டே இருக்கான்.",
+          "english": "But listen. This morning Rocky dragged a black envelope out from under the counter. He will not stop growling at it."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "மோடி அக்கா வாங்கிட்டாங்க. போய் அவங்க கிட்ட கேளு.",
+          "english": "Modi akka took it. Go and ask her."
+        }
+      ]
+    },
+    "Sheru_Ch9_TheDeal": {
+      "setFlag": "Talked_Sheru_Ch9",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "உன் பாக்கெட் நிறைஞ்சிருக்கு அஜய், ஊரும் அமைதியா இருக்கு. இதுல எது எனக்கு பிடிச்சிருக்குன்னு தெரியல.",
+          "english": "Your pocket is full, Ajay, and the town is quiet. I am not sure which of those I like."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "ஆனா கேளு. இன்னைக்கு காலையில ராக்கி கவுண்டருக்கு அடியில இருந்து ஒரு கருப்பு கவர் இழுத்துட்டு வந்தான். அதை பார்த்து குரைச்சுட்டே இருக்கான்.",
+          "english": "But listen. This morning Rocky dragged a black envelope out from under the counter. He will not stop growling at it."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "மோடி அக்கா வாங்கிட்டாங்க. போய் அவங்க கிட்ட கேளு.",
+          "english": "Modi akka took it. Go and ask her."
+        }
+      ]
+    },
+    "Sheru_Ch9_TheLaw": {
+      "setFlag": "Talked_Sheru_Ch9",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "வழக்கு இன்னும் நீதிமன்றத்துல நடக்குது அஜய். மெதுவா, ஆனா நகருது. மூக்கையன் வக்கீல்களே அமைதியாயிட்டாங்க.",
+          "english": "The case is still in court, Ajay. Slow, but it moves. Even Mookaiyan's lawyers have gone quiet."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "ஆனா கேளு. இன்னைக்கு காலையில ராக்கி கவுண்டருக்கு அடியில இருந்து ஒரு கருப்பு கவர் இழுத்துட்டு வந்தான். அதை பார்த்து குரைச்சுட்டே இருக்கான்.",
+          "english": "But listen. This morning Rocky dragged a black envelope out from under the counter. He will not stop growling at it."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "மோடி அக்கா வாங்கிட்டாங்க. போய் அவங்க கிட்ட கேளு.",
+          "english": "Modi akka took it. Go and ask her."
+        }
+      ]
+    },
+    "Sheru_Ch9_PeoplesVictory": {
+      "setFlag": "Talked_Sheru_Ch9",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "இப்போ ஊர் முழுக்க நிலப் பத்திரத்துல தங்க பேரை போடுறாங்க அஜய். நீ தான் அதை கொடுத்த.",
+          "english": "The whole town signs its own name on the land papers now, Ajay. You gave them that."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "ஆனா கேளு. இன்னைக்கு காலையில ராக்கி கவுண்டருக்கு அடியில இருந்து ஒரு கருப்பு கவர் இழுத்துட்டு வந்தான். அதை பார்த்து குரைச்சுட்டே இருக்கான்.",
+          "english": "But listen. This morning Rocky dragged a black envelope out from under the counter. He will not stop growling at it."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "மோடி அக்கா வாங்கிட்டாங்க. போய் அவங்க கிட்ட கேளு.",
+          "english": "Modi akka took it. Go and ask her."
+        }
+      ]
+    },
+    "Sheru_Ch9_LostOpportunity": {
+      "setFlag": "Talked_Sheru_Ch9",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "நாம நினைச்ச மாதிரி முடியல அஜய். ஆனா நாம எல்லாரும் இன்னும் இங்க இருக்கோம், அதுவும் முக்கியம்.",
+          "english": "It did not end the way we wanted, Ajay. But we are all still here, and that counts."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "ஆனா கேளு. இன்னைக்கு காலையில ராக்கி கவுண்டருக்கு அடியில இருந்து ஒரு கருப்பு கவர் இழுத்துட்டு வந்தான். அதை பார்த்து குரைச்சுட்டே இருக்கான்.",
+          "english": "But listen. This morning Rocky dragged a black envelope out from under the counter. He will not stop growling at it."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "மோடி அக்கா வாங்கிட்டாங்க. போய் அவங்க கிட்ட கேளு.",
+          "english": "Modi akka took it. Go and ask her."
+        }
+      ]
+    },
+    "Sheru_Ch9": {
+      "setFlag": "Talked_Sheru_Ch9",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "ஆறு மாசம் ஓடிடுச்சு அஜய். ஊர் அமைதியா இருக்கு.",
+          "english": "Six months have flown by, Ajay. The town is quiet."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "ஆனா கேளு. இன்னைக்கு காலையில ராக்கி கவுண்டருக்கு அடியில இருந்து ஒரு கருப்பு கவர் இழுத்துட்டு வந்தான். அதை பார்த்து குரைச்சுட்டே இருக்கான்.",
+          "english": "But listen. This morning Rocky dragged a black envelope out from under the counter. He will not stop growling at it."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "மோடி அக்கா வாங்கிட்டாங்க. போய் அவங்க கிட்ட கேளு.",
+          "english": "Modi akka took it. Go and ask her."
+        }
+      ]
+    },
+    "Rahmath_Ch9": {
+      "setFlag": "Talked_Rahmath_Ch9",
+      "lines": [
+        {
+          "speaker": "Modi",
+          "tamil": "கவர்ல முத்திரை இல்ல. மெழுகுல வரைஞ்ச ஒரு கருப்பு D மட்டும் தான்.",
+          "english": "The envelope has no stamp. Only a black D pressed in wax."
+        },
+        {
+          "speaker": "Modi",
+          "tamil": "உள்ள இருக்கு: \"கிரிக்கெட் மைதானம். மாலை நேரம். தனியா வா. - D\".",
+          "english": "Inside it says: \"Cricket ground. Dusk. Come alone. - D.\""
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "D... டூம். ஜில்லும் ஜாக்கும் அந்த பேரை தான் சொன்னாங்க.",
+          "english": "D... Doom. That is the name Jill and Jak kept saying."
+        },
+        {
+          "speaker": "Modi",
+          "tamil": "தனியா போகாத அஜய். ஆஸ்வியை கூட்டிட்டு போ.",
+          "english": "Do not go alone, Ajay. Take ASVI."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "தனியா வரணும்னு எழுதியிருக்கு. நான் கவனமா இருப்பேன்.",
+          "english": "It says come alone. I will be careful."
+        },
+        {
+          "speaker": "Modi",
+          "tamil": "கவனமா? நீயா? சரி போ, வந்ததும் டீ குடிக்க வா.",
+          "english": "Careful? You? Fine, go. Come and have tea when you are back."
+        }
+      ]
+    },
+    "JillGround_Meet": {
+      "setFlag": "Talked_JillGround",
+      "lines": [
+        {
+          "speaker": "Jill",
+          "tamil": "அஜய். டூம் முதலாளி காத்துட்டு இருக்கார். அவர் காத்திருக்க பிடிக்காதவர்.",
+          "english": "Ajay. Boss Doom is waiting. He does not like to wait."
+        },
+        {
+          "speaker": "Jill",
+          "tamil": "ஜங்கும் ஜாக்கும் ரோட்டை பார்த்துட்டு இருக்காங்க. ஸ்டம்ப் பக்கத்துல போ.",
+          "english": "Jung and Jak are watching the road. Go to him, by the stumps."
+        }
+      ]
+    },
+    "JillGround_Idle": {
+      "lines": [
+        {
+          "speaker": "Jill",
+          "tamil": "அவர் கிட்ட போ. என் கிட்ட நிக்காத.",
+          "english": "Go to him. Do not stand around me."
+        }
+      ]
+    },
+    "Doom_Meet_Public": {
+      "setFlag": "Talked_Doom",
+      "lines": [
+        {
+          "speaker": "Doom",
+          "tamil": "எல்லாரும் பார்க்க ஆதாரத்தை வாசிச்ச. தைரியம். முட்டாள்தனம், ஆனா தைரியம். மூக்கையன் அழுதான் தெரியுமா? நான் அழுகையை அனுமதிக்கறதில்ல.",
+          "english": "You read the evidence aloud before everyone. Brave. Foolish, but brave. Mookaiyan cried, you know. I do not allow crying."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "தெளிவா சொல்றேன் அஜய். மூக்கையன் என் சோதனை திட்டம். ஒரு ஊர், ஒரு சாலை, ஒரு ஊர் எவ்வளவு எதிர்க்கும்னு பார்க்க. தென்காசி நான் நினைச்சதை விட அதிகமா எதிர்த்துச்சு.",
+          "english": "Let me be plain, Ajay. Mookaiyan was my pilot project. One town, one corridor, to see how hard a town resists. Tenkasi resisted more than I counted."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "காகிதத்துல இந்த கடற்கரை முழுக்க எனக்கு நாற்பது இப்படி சாலை இருக்கு. நீ என்னை நேசிக்க வேண்டாம். மத்தவங்க பார்த்து கத்துக்குற உதாரணமா இருக்கறதை நிறுத்து.",
+          "english": "On paper I hold forty more corridors like it along this coast. I do not need you to love me. I need you to stop being the example others copy."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "உன் நாய்க்கு நல்ல ரசனை. என் கடிதத்தை கடிச்சிடுச்சு.",
+          "english": "Your dog has good taste. He bit my letter."
+        }
+      ]
+    },
+    "Doom_Meet_Court": {
+      "setFlag": "Talked_Doom",
+      "lines": [
+        {
+          "speaker": "Doom",
+          "tamil": "பத்திரங்களை நீதிபதி கிட்ட கொடுத்த. சுத்தமான கை. எனக்கு சுத்தமான கை பிடிக்கும், அழுக்காக்க சுலபம்.",
+          "english": "You gave the papers to a judge. Clean hands. I like clean hands. They are easy to dirty."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "தெளிவா சொல்றேன் அஜய். மூக்கையன் என் சோதனை திட்டம். ஒரு ஊர், ஒரு சாலை, ஒரு ஊர் எவ்வளவு எதிர்க்கும்னு பார்க்க. தென்காசி நான் நினைச்சதை விட அதிகமா எதிர்த்துச்சு.",
+          "english": "Let me be plain, Ajay. Mookaiyan was my pilot project. One town, one corridor, to see how hard a town resists. Tenkasi resisted more than I counted."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "காகிதத்துல இந்த கடற்கரை முழுக்க எனக்கு நாற்பது இப்படி சாலை இருக்கு. நீ என்னை நேசிக்க வேண்டாம். மத்தவங்க பார்த்து கத்துக்குற உதாரணமா இருக்கறதை நிறுத்து.",
+          "english": "On paper I hold forty more corridors like it along this coast. I do not need you to love me. I need you to stop being the example others copy."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "உன் நாய்க்கு நல்ல ரசனை. என் கடிதத்தை கடிச்சிடுச்சு.",
+          "english": "Your dog has good taste. He bit my letter."
+        }
+      ]
+    },
+    "Doom_Meet_Deal": {
+      "setFlag": "Talked_Doom",
+      "lines": [
+        {
+          "speaker": "Doom",
+          "tamil": "கையெழுத்து போட்ட. நல்லது. கையெழுத்து போடுறவனை புரிஞ்சுக்கலாம்.",
+          "english": "You signed. Good. A man who signs can be understood."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "தெளிவா சொல்றேன் அஜய். மூக்கையன் என் சோதனை திட்டம். ஒரு ஊர், ஒரு சாலை, ஒரு ஊர் எவ்வளவு எதிர்க்கும்னு பார்க்க. தென்காசி நான் நினைச்சதை விட அதிகமா எதிர்த்துச்சு.",
+          "english": "Let me be plain, Ajay. Mookaiyan was my pilot project. One town, one corridor, to see how hard a town resists. Tenkasi resisted more than I counted."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "காகிதத்துல இந்த கடற்கரை முழுக்க எனக்கு நாற்பது இப்படி சாலை இருக்கு. நீ என்னை நேசிக்க வேண்டாம். மத்தவங்க பார்த்து கத்துக்குற உதாரணமா இருக்கறதை நிறுத்து.",
+          "english": "On paper I hold forty more corridors like it along this coast. I do not need you to love me. I need you to stop being the example others copy."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "உன் நாய்க்கு நல்ல ரசனை. என் கடிதத்தை கடிச்சிடுச்சு.",
+          "english": "Your dog has good taste. He bit my letter."
+        }
+      ]
+    },
+    "Doom_Meet_Friends": {
+      "setFlag": "Talked_Doom",
+      "lines": [
+        {
+          "speaker": "Doom",
+          "tamil": "மேடையை விட்டு நடந்து போன. நடந்து போறவங்களை விலைக்கு வாங்க கஷ்டம், உடைக்க சுலபம்.",
+          "english": "You walked away from the stage. People who walk away are hard to buy and easy to break."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "தெளிவா சொல்றேன் அஜய். மூக்கையன் என் சோதனை திட்டம். ஒரு ஊர், ஒரு சாலை, ஒரு ஊர் எவ்வளவு எதிர்க்கும்னு பார்க்க. தென்காசி நான் நினைச்சதை விட அதிகமா எதிர்த்துச்சு.",
+          "english": "Let me be plain, Ajay. Mookaiyan was my pilot project. One town, one corridor, to see how hard a town resists. Tenkasi resisted more than I counted."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "காகிதத்துல இந்த கடற்கரை முழுக்க எனக்கு நாற்பது இப்படி சாலை இருக்கு. நீ என்னை நேசிக்க வேண்டாம். மத்தவங்க பார்த்து கத்துக்குற உதாரணமா இருக்கறதை நிறுத்து.",
+          "english": "On paper I hold forty more corridors like it along this coast. I do not need you to love me. I need you to stop being the example others copy."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "உன் நாய்க்கு நல்ல ரசனை. என் கடிதத்தை கடிச்சிடுச்சு.",
+          "english": "Your dog has good taste. He bit my letter."
+        }
+      ]
+    },
+    "Doom_Meet": {
+      "setFlag": "Talked_Doom",
+      "lines": [
+        {
+          "speaker": "Doom",
+          "tamil": "தெளிவா சொல்றேன் அஜய். மூக்கையன் என் சோதனை திட்டம். ஒரு ஊர், ஒரு சாலை, ஒரு ஊர் எவ்வளவு எதிர்க்கும்னு பார்க்க. தென்காசி நான் நினைச்சதை விட அதிகமா எதிர்த்துச்சு.",
+          "english": "Let me be plain, Ajay. Mookaiyan was my pilot project. One town, one corridor, to see how hard a town resists. Tenkasi resisted more than I counted."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "காகிதத்துல இந்த கடற்கரை முழுக்க எனக்கு நாற்பது இப்படி சாலை இருக்கு. நீ என்னை நேசிக்க வேண்டாம். மத்தவங்க பார்த்து கத்துக்குற உதாரணமா இருக்கறதை நிறுத்து.",
+          "english": "On paper I hold forty more corridors like it along this coast. I do not need you to love me. I need you to stop being the example others copy."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "உன் நாய்க்கு நல்ல ரசனை. என் கடிதத்தை கடிச்சிடுச்சு.",
+          "english": "Your dog has good taste. He bit my letter."
+        }
+      ]
+    },
+    "Doom_Idle": {
+      "lines": [
+        {
+          "speaker": "Doom",
+          "tamil": "இன்னும் இங்க என்ன? போ அஜய்.",
+          "english": "Still here? Go home, Ajay."
+        }
+      ]
+    },
+    "Doom_Refuse": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "தென்காசி விற்பனைக்கு இல்ல. நானும் தான்.",
+          "english": "Tenkasi is not for sale. And neither am I."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "எல்லாமே விற்பனைக்கு தான் அஜய். உன் விலையை நீ இன்னும் பார்க்கல.",
+          "english": "Everything is for sale, Ajay. You have just not seen your price yet."
+        }
+      ]
+    },
+    "Doom_Listen": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "நீங்க உண்மையில என்ன வேணும்னு சொல்லுங்க. நான் கேட்கறேன்.",
+          "english": "Tell me what you truly want. I will listen."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "கவனமா இரு. கேட்கறதுல தான் எல்லாம் ஆரம்பிக்கும்.",
+          "english": "Careful. Listening is how everything begins."
+        }
+      ]
+    },
+    "Doom_Record": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "அதை மெதுவா திருப்பி சொல்லுங்க. என் போன் பதிவு பண்ணுது.",
+          "english": "Say that again, slowly. My phone is recording."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "பதிவு பண்ணு. நாற்பது சாலை, நாற்பது நீதிமன்றம், எதுவும் உன் வீடியோவை ஓட்டாது.",
+          "english": "Record it. Forty corridors, forty courts, and not one will play your video."
+        }
+      ]
+    },
+    "Doom_Join": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "... என் இருக்கை எப்படி இருக்கும்?",
+          "english": "... What would my seat look like?"
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "சூடா. அமைதியா. உன் நண்பர்களுக்கு ரொம்ப தூரத்துல.",
+          "english": "Warm. Quiet. Very far from your friends."
+        }
+      ]
+    },
+    "Doom_Final_Refuse": {
+      "setFlag": "Talked_DoomFinal",
+      "lines": [
+        {
+          "speaker": "Doom",
+          "tamil": "அப்போ மழையில மறுபடி சந்திப்போம். ஜில், ஜங், ஜாக், கிளம்பலாம்.",
+          "english": "Then we meet again in the rain. Jill, Jung, Jak, we are leaving."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "ராக்கி நல்ல நாய். பக்கத்துல வச்சுக்கோ.",
+          "english": "Rocky is a fine dog. Keep him close."
+        }
+      ]
+    },
+    "Doom_Final_Listen": {
+      "setFlag": "Talked_DoomFinal",
+      "lines": [
+        {
+          "speaker": "Doom",
+          "tamil": "நல்லது. பேசும் முன்னே யோசிக்கற. அது உன்னை பயனுள்ளவனாவும் ஆபத்தானவனாவும் ஆக்கும். எதுன்னு நான் பார்க்கறேன்.",
+          "english": "Good. You think before you speak. That makes you useful or dangerous. I will find out which."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "ராக்கி நல்ல நாய். பக்கத்துல வச்சுக்கோ.",
+          "english": "Rocky is a fine dog. Keep him close."
+        }
+      ]
+    },
+    "Doom_Final_Record": {
+      "setFlag": "Talked_DoomFinal",
+      "lines": [
+        {
+          "speaker": "Doom",
+          "tamil": "வீடியோவை வச்சுக்கோ. ஒரு நாள் நான் உன்னை எச்சரிச்சேன்னு நினைவுபடுத்த அது தேவைப்படும்.",
+          "english": "Keep the video. One day you will need it to remember that I warned you."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "ராக்கி நல்ல நாய். பக்கத்துல வச்சுக்கோ.",
+          "english": "Rocky is a fine dog. Keep him close."
+        }
+      ]
+    },
+    "Doom_Final_Join": {
+      "setFlag": "Talked_DoomFinal",
+      "lines": [
+        {
+          "speaker": "Doom",
+          "tamil": "புத்திசாலித்தனமான பதில். என் அழைப்புக்கு காத்திரு. டீக்கடையில யார் கிட்டயும் சொல்லாதே.",
+          "english": "A wise answer. Wait for my call, and tell nobody at the tea stall."
+        },
+        {
+          "speaker": "Doom",
+          "tamil": "ராக்கி நல்ல நாய். பக்கத்துல வச்சுக்கோ.",
+          "english": "Rocky is a fine dog. Keep him close."
+        }
+      ]
+    },
+    "Rahmath_Ch9_Back_Join": {
+      "setFlag": "Talked_Rahmath_Ch9b",
+      "lines": [
+        {
+          "speaker": "Modi",
+          "tamil": "உன் முகத்துல ஒரு ரகசியம் தெரியுது அஜய். என்ன வாக்கு கொடுத்தாலும், யார் உனக்கு டீ போட்டாங்கன்னு மறக்காத.",
+          "english": "Your face carries a secret, Ajay. Whatever you promised, do not forget who made you tea."
+        }
+      ]
+    },
+    "Rahmath_Ch9_Back": {
+      "setFlag": "Talked_Rahmath_Ch9b",
+      "lines": [
+        {
+          "speaker": "Modi",
+          "tamil": "வந்துட்டியா அஜய்? நல்லது. உட்காரு, டீ குடி.",
+          "english": "You are back, Ajay. Good. Sit down and have tea."
+        },
+        {
+          "speaker": "Modi",
+          "tamil": "ராக்கி கார் போனதுக்கு அப்புறம் தான் குரைக்கறதை நிறுத்தினான்.",
+          "english": "Rocky only stopped growling after the car left."
+        }
+      ]
+    },
+    "Sheru_Ch9End_Refuse": {
+      "setFlag": "Talked_Sheru_Ch9End",
+      "notice": "EPILOGUE COMPLETE - Doom is still out there",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "நீ மறுத்துட்டன்னு எனக்கு முகத்துலயே தெரியுது அஜய். அடுத்து அவன் வந்தா நாம எல்லாரும் ஒண்ணா நிப்போம்.",
+          "english": "I can read on your face that you refused, Ajay. If he comes again, we will all stand together."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "ராக்கி அஜயோட கால்ல தூங்கிட்டான். டீக்கடை விளக்கு மஞ்சளா எரிஞ்சுது.",
+          "english": "Rocky fell asleep on Ajay's feet. The tea stall lamp burned yellow."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "தூரத்துல ஒரு கருப்பு கார் நெடுஞ்சாலையில திரும்பிச்சு, இன்னும் எந்த வரைபடத்துலயும் இல்லாத ஒரு சாலையை நோக்கி.",
+          "english": "Far away a black car turned onto the highway, towards a corridor that is not yet on any map."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "பகுதி ஒன்று முடிஞ்சது. டூம் இன்னும் வெளியே தான் இருக்கான்.",
+          "english": "Part one is over. Doom is still out there."
+        }
+      ]
+    },
+    "Sheru_Ch9End_Listen": {
+      "setFlag": "Talked_Sheru_Ch9End",
+      "notice": "EPILOGUE COMPLETE - Doom is still out there",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "நீ கேட்டுட்டு வந்திருக்க. நான் ஒண்ணும் சொல்ல மாட்டேன். ஆனா நீ தனியா இருக்கக்கூடாது.",
+          "english": "You went and listened. I will say nothing. But you must not be alone in this."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "ராக்கி அஜயோட கால்ல தூங்கிட்டான். டீக்கடை விளக்கு மஞ்சளா எரிஞ்சுது.",
+          "english": "Rocky fell asleep on Ajay's feet. The tea stall lamp burned yellow."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "தூரத்துல ஒரு கருப்பு கார் நெடுஞ்சாலையில திரும்பிச்சு, இன்னும் எந்த வரைபடத்துலயும் இல்லாத ஒரு சாலையை நோக்கி.",
+          "english": "Far away a black car turned onto the highway, towards a corridor that is not yet on any map."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "பகுதி ஒன்று முடிஞ்சது. டூம் இன்னும் வெளியே தான் இருக்கான்.",
+          "english": "Part one is over. Doom is still out there."
+        }
+      ]
+    },
+    "Sheru_Ch9End_Record": {
+      "setFlag": "Talked_Sheru_Ch9End",
+      "notice": "EPILOGUE COMPLETE - Doom is still out there",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "பதிவு பண்ணிட்டு வந்தியா? நீ எப்பவும் ஆதாரத்தோட தான் வருவ. மோடி அக்கா அதை பத்திரமா வைப்பாங்க.",
+          "english": "You came back with a recording? You always come back with proof. Modi akka will keep it safe."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "ராக்கி அஜயோட கால்ல தூங்கிட்டான். டீக்கடை விளக்கு மஞ்சளா எரிஞ்சுது.",
+          "english": "Rocky fell asleep on Ajay's feet. The tea stall lamp burned yellow."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "தூரத்துல ஒரு கருப்பு கார் நெடுஞ்சாலையில திரும்பிச்சு, இன்னும் எந்த வரைபடத்துலயும் இல்லாத ஒரு சாலையை நோக்கி.",
+          "english": "Far away a black car turned onto the highway, towards a corridor that is not yet on any map."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "பகுதி ஒன்று முடிஞ்சது. டூம் இன்னும் வெளியே தான் இருக்கான்.",
+          "english": "Part one is over. Doom is still out there."
+        }
+      ]
+    },
+    "Sheru_Ch9End_Join": {
+      "setFlag": "Talked_Sheru_Ch9End",
+      "notice": "EPILOGUE COMPLETE - Doom is still out there",
+      "lines": [
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "உன் கண்ணுல ஏதோ மறைக்கற. ஆனா நீ என் நண்பன் அஜய். எப்பவும் அப்படி தான்.",
+          "english": "You are hiding something in your eyes. But you are my friend, Ajay. You always will be."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "ராக்கி அஜயோட கால்ல தூங்கிட்டான். டீக்கடை விளக்கு மஞ்சளா எரிஞ்சுது.",
+          "english": "Rocky fell asleep on Ajay's feet. The tea stall lamp burned yellow."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "தூரத்துல ஒரு கருப்பு கார் நெடுஞ்சாலையில திரும்பிச்சு, இன்னும் எந்த வரைபடத்துலயும் இல்லாத ஒரு சாலையை நோக்கி.",
+          "english": "Far away a black car turned onto the highway, towards a corridor that is not yet on any map."
+        },
+        {
+          "speaker": "Narrator",
+          "tamil": "பகுதி ஒன்று முடிஞ்சது. டூம் இன்னும் வெளியே தான் இருக்கான்.",
+          "english": "Part one is over. Doom is still out there."
+        }
+      ]
+    }
+  },
+  "npcs": {
+    "Sheru": {
+      "name": "Sheru Bhai",
+      "talks": [
+        {
+          "requiresMission": "M9_03",
+          "requiresFlag": "Doom_Refuse",
+          "unlessFlag": "Talked_Sheru_Ch9End",
+          "scene": "Sheru_Ch9End_Refuse"
+        },
+        {
+          "requiresMission": "M9_03",
+          "requiresFlag": "Doom_Listen",
+          "unlessFlag": "Talked_Sheru_Ch9End",
+          "scene": "Sheru_Ch9End_Listen"
+        },
+        {
+          "requiresMission": "M9_03",
+          "requiresFlag": "Doom_Record",
+          "unlessFlag": "Talked_Sheru_Ch9End",
+          "scene": "Sheru_Ch9End_Record"
+        },
+        {
+          "requiresMission": "M9_03",
+          "requiresFlag": "Doom_Join",
+          "unlessFlag": "Talked_Sheru_Ch9End",
+          "scene": "Sheru_Ch9End_Join"
+        },
+        {
+          "requiresMission": "M9_01",
+          "requiresFlag": "Ending_TrueFriendship",
+          "unlessFlag": "Talked_Sheru_Ch9",
+          "scene": "Sheru_Ch9_TrueFriendship"
+        },
+        {
+          "requiresMission": "M9_01",
+          "requiresFlag": "Ending_NewOwner",
+          "unlessFlag": "Talked_Sheru_Ch9",
+          "scene": "Sheru_Ch9_NewOwner"
+        },
+        {
+          "requiresMission": "M9_01",
+          "requiresFlag": "Ending_TheDeal",
+          "unlessFlag": "Talked_Sheru_Ch9",
+          "scene": "Sheru_Ch9_TheDeal"
+        },
+        {
+          "requiresMission": "M9_01",
+          "requiresFlag": "Ending_TheLaw",
+          "unlessFlag": "Talked_Sheru_Ch9",
+          "scene": "Sheru_Ch9_TheLaw"
+        },
+        {
+          "requiresMission": "M9_01",
+          "requiresFlag": "Ending_PeoplesVictory",
+          "unlessFlag": "Talked_Sheru_Ch9",
+          "scene": "Sheru_Ch9_PeoplesVictory"
+        },
+        {
+          "requiresMission": "M9_01",
+          "requiresFlag": "Ending_LostOpportunity",
+          "unlessFlag": "Talked_Sheru_Ch9",
+          "scene": "Sheru_Ch9_LostOpportunity"
+        },
+        {
+          "requiresMission": "M9_01",
+          "unlessFlag": "Talked_Sheru_Ch9",
+          "scene": "Sheru_Ch9"
+        }
+      ]
+    },
+    "Rahmath": {
+      "name": "Modi",
+      "talks": [
+        {
+          "requiresMission": "M9_01",
+          "unlessFlag": "Talked_Rahmath_Ch9",
+          "scene": "Rahmath_Ch9"
+        },
+        {
+          "requiresMission": "M9_03",
+          "requiresFlag": "Doom_Join",
+          "unlessFlag": "Talked_Rahmath_Ch9b",
+          "scene": "Rahmath_Ch9_Back_Join"
+        },
+        {
+          "requiresMission": "M9_03",
+          "unlessFlag": "Talked_Rahmath_Ch9b",
+          "scene": "Rahmath_Ch9_Back"
+        }
+      ]
+    },
+    "JillGround": {
+      "name": "Jill",
+      "talks": [
+        {
+          "requiresMission": "M9_02",
+          "unlessFlag": "Talked_JillGround",
+          "scene": "JillGround_Meet"
+        },
+        {
+          "scene": "JillGround_Idle"
+        }
+      ]
+    },
+    "Doom": {
+      "name": "Doom",
+      "talks": [
+        {
+          "requiresMission": "M9_02",
+          "requiresFlag": "Doom_Refuse",
+          "unlessFlag": "Talked_DoomFinal",
+          "scene": "Doom_Final_Refuse"
+        },
+        {
+          "requiresMission": "M9_02",
+          "requiresFlag": "Doom_Listen",
+          "unlessFlag": "Talked_DoomFinal",
+          "scene": "Doom_Final_Listen"
+        },
+        {
+          "requiresMission": "M9_02",
+          "requiresFlag": "Doom_Record",
+          "unlessFlag": "Talked_DoomFinal",
+          "scene": "Doom_Final_Record"
+        },
+        {
+          "requiresMission": "M9_02",
+          "requiresFlag": "Doom_Join",
+          "unlessFlag": "Talked_DoomFinal",
+          "scene": "Doom_Final_Join"
+        },
+        {
+          "requiresMission": "M9_02",
+          "requiresFlag": "Festival_Public",
+          "unlessFlag": "Talked_Doom",
+          "scene": "Doom_Meet_Public"
+        },
+        {
+          "requiresMission": "M9_02",
+          "requiresFlag": "Festival_Court",
+          "unlessFlag": "Talked_Doom",
+          "scene": "Doom_Meet_Court"
+        },
+        {
+          "requiresMission": "M9_02",
+          "requiresFlag": "Festival_Deal",
+          "unlessFlag": "Talked_Doom",
+          "scene": "Doom_Meet_Deal"
+        },
+        {
+          "requiresMission": "M9_02",
+          "requiresFlag": "Festival_Friends",
+          "unlessFlag": "Talked_Doom",
+          "scene": "Doom_Meet_Friends"
+        },
+        {
+          "requiresMission": "M9_02",
+          "unlessFlag": "Talked_Doom",
+          "scene": "Doom_Meet"
+        },
+        {
+          "scene": "Doom_Idle"
+        }
+      ]
+    }
+  }
+}

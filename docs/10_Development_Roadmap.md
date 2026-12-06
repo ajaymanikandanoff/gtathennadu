@@ -120,3 +120,6 @@ Renamed 19 display names across all dialogue, mission text, NPC nameplates, test
 
 ### Radar / minimap (2026-12-06)
 GTA-style radar at the bottom-left of the HUD (`UI/TMMinimap`): the real OpenStreetMap roads and water read from `Content/World/*.json` (a town loads when the player is within 8 km; highways always), turns with the camera, player arrow, and a yellow waypoint diamond (mission steps and phone Map picks) that sticks to the edge when out of range. Two new PHONE checks; all 8 suites pass. NOT done: no buildings, no zoom or fullscreen map yet, no icons for shops or NPCs, square not round, drawn with plain lines (a Slate paint widget, not a baked texture).
+
+### Chapter 9 epilogue "Doom" (2026-12-06)
+Three missions (Six Months Later, The Man Behind Mookaiyan, Home), 30 scenes, a four-way Doom decision, and 18 new test checks (372 in all). Doom finally appears (at the Tenkasi cricket ground, with Jill); Sheru's and Doom's lines read the ending and the festival answer. See `docs/05_Mission_Design.md`. The ending notices now read "ENDING REACHED" and the old end-of-game objective is only used if the epilogue is missing.
