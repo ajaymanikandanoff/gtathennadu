@@ -207,7 +207,7 @@ public:
 		}
 
 		// Icons: people, tea stall, hangout places, parked cars, home. Each has its own shape and colour.
-		if (M->bShowIcons)
+		if (M->AreIconsShown())
 		{
 			const float Sz = bFull ? 1.35f : 1.f;
 			for (const FTMMapIcon& Ic : M->GetIcons())
@@ -422,6 +422,19 @@ bool UTMMinimap::GetWaypoint(FVector2D& OutPos) const
 	if (!State || !State->bHasWaypoint) { return false; }
 	OutPos = FVector2D(State->WaypointLocation.X, State->WaypointLocation.Y);
 	return true;
+}
+
+bool UTMMinimap::AreIconsShown() const
+{
+	const UGameInstance* GI = GetGameInstance();
+	const UTMGameStateSubsystem* State = GI ? GI->GetSubsystem<UTMGameStateSubsystem>() : nullptr;
+	return !State || State->bShowMapIcons;
+}
+
+void UTMMinimap::SetIconsShown(bool bShow)
+{
+	const UGameInstance* GI = GetGameInstance();
+	if (UTMGameStateSubsystem* State = GI ? GI->GetSubsystem<UTMGameStateSubsystem>() : nullptr) { State->bShowMapIcons = bShow; State->SaveSettings(); }
 }
 
 const TArray<FTMMapIcon>& UTMMinimap::GetIcons() const

@@ -77,12 +77,21 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "TM|Phone") FText WaypointName;
 	UPROPERTY(BlueprintReadOnly, Category = "TM|Phone") FVector WaypointLocation = FVector::ZeroVector;
 
-	/** Settings app: which subtitle lines the HUD shows (not saved yet). */
+	/** Settings app: which subtitle lines the HUD shows. All settings are saved to their own file (SaveSettings) whenever one changes and
+	 *  loaded when the game starts. */
 	UPROPERTY(BlueprintReadWrite, Category = "TM|Settings") bool bShowTamilSubtitles = true;
 	UPROPERTY(BlueprintReadWrite, Category = "TM|Settings") bool bShowEnglishSubtitles = true;
-	/** Voice lines: on/off and volume 0..1 (not saved yet, like the subtitle switches). */
+	/** Voice lines: on/off and volume 0..1. */
 	UPROPERTY(BlueprintReadWrite, Category = "TM|Settings") bool bVoiceEnabled = true;
 	UPROPERTY(BlueprintReadWrite, Category = "TM|Settings") float VoiceVolume = 1.0f;
+	/** Map icons (people, shop, places, cars, home) on the radar and the full map. */
+	UPROPERTY(BlueprintReadWrite, Category = "TM|Settings") bool bShowMapIcons = true;
+	/** Writes the settings to disk (call after changing one). Returns false if the file could not be written. */
+	UFUNCTION(BlueprintCallable, Category = "TM|Settings") bool SaveSettings() const;
+	/** Reads them back; false (and the defaults stay) when there is no file or it is unreadable. */
+	UFUNCTION(BlueprintCallable, Category = "TM|Settings") bool LoadSettings();
+	/** The settings file name. The self-test uses another one so it never touches the player's real settings. */
+	FString SettingsSlot = TEXT("TMSettings");
 
 	/** Saves, resets, reloads and checks results. Returns true when everything persisted. */
 	bool RunSelfTest();

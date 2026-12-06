@@ -104,3 +104,19 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite) TArray<FName> OwnedVehicles;
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite) TSet<FName> Collectibles;
 };
+
+/** The player's settings (subtitles, voices, map icons). Kept in its own file, apart from the story save slots, so a new game or a
+ *  loaded slot never changes them. */
+UCLASS()
+class THENMANN_API UTMSettingsSave : public USaveGame
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY() int32 Version = 1;
+	UPROPERTY() bool bShowTamilSubtitles = true;
+	UPROPERTY() bool bShowEnglishSubtitles = true;
+	UPROPERTY() bool bVoiceEnabled = true;
+	UPROPERTY() float VoiceVolume = 1.0f;
+	UPROPERTY() bool bShowMapIcons = true;
+};

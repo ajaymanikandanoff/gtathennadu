@@ -96,13 +96,13 @@ FText UTMFullMapWidget::GetInfoText() const
 
 void UTMFullMapWidget::ToggleIcons()
 {
-	if (MapView) { MapView->bShowIcons = !MapView->bShowIcons; }
+	if (MapView) { MapView->SetIconsShown(!MapView->AreIconsShown()); }
 	if (IconsLabel) { IconsLabel->SetText(GetIconsLabel()); }
 }
 
 FText UTMFullMapWidget::GetIconsLabel() const
 {
-	return (!MapView || MapView->bShowIcons) ? NSLOCTEXT("TMMap", "IconsOn", "Icons: ON") : NSLOCTEXT("TMMap", "IconsOff", "Icons: OFF");
+	return (!MapView || MapView->AreIconsShown()) ? NSLOCTEXT("TMMap", "IconsOn", "Icons: ON") : NSLOCTEXT("TMMap", "IconsOff", "Icons: OFF");
 }
 
 void UTMFullMapWidget::CloseMap()

@@ -1663,7 +1663,7 @@ void ATMGameMode::RunPhoneSelfTest()
 		if (UTMMinimap* Rd = Hud->GetMinimap())
 		{
 			UE_LOG(LogTemp, Display, TEXT("TM MAPICONS people=%d shops=%d places=%d cars=%d home=%d"), Rd->CountIcons(ETMMapIcon::Person), Rd->CountIcons(ETMMapIcon::Shop), Rd->CountIcons(ETMMapIcon::Place), Rd->CountIcons(ETMMapIcon::Car), Rd->CountIcons(ETMMapIcon::Home));
-			PhoneCheck(Rd->bShowIcons && Rd->CountIcons(ETMMapIcon::Person) >= 3, "the map has icons for the people you can talk to");
+			PhoneCheck(Rd->AreIconsShown() && Rd->CountIcons(ETMMapIcon::Person) >= 3, "the map has icons for the people you can talk to");
 			PhoneCheck(Rd->CountIcons(ETMMapIcon::Shop) >= 1, "the map has an icon for the tea stall");
 			PhoneCheck(Rd->CountIcons(ETMMapIcon::Place) >= 1, "the map has icons for the hangout places");
 			PhoneCheck(Rd->CountIcons(ETMMapIcon::Home) == 1 && Rd->CountVisibleIcons(ETMMapIcon::Home) == 1, "the home icon is on the radar when the player is at the safehouse");
@@ -1698,11 +1698,11 @@ void ATMGameMode::RunPhoneSelfTest()
 		PhoneCheck(MV->GetPanCm().Equals(FVector2D(1000.f, -500.f)), "dragging pans the view");
 		MV->ResetView();
 		PhoneCheck(MV->GetPanCm().IsNearlyZero() && FMath::IsNearlyEqual(MV->GetViewRadiusCm(), UTMMinimap::DefaultFullRadiusCm), "double-click re-centres and resets the zoom");
-		PhoneCheck(MV->bShowIcons && FM->GetIconsLabel().ToString() == TEXT("Icons: ON"), "the full map shows icons by default");
+		PhoneCheck(MV->AreIconsShown() && FM->GetIconsLabel().ToString() == TEXT("Icons: ON"), "the full map shows icons by default");
 		FM->ToggleIcons();
-		PhoneCheck(!MV->bShowIcons && FM->GetIconsLabel().ToString() == TEXT("Icons: OFF"), "the Icons button hides them");
+		PhoneCheck(!MV->AreIconsShown() && Hud && Hud->GetMinimap() && !Hud->GetMinimap()->AreIconsShown() && FM->GetIconsLabel().ToString() == TEXT("Icons: OFF"), "the Icons button hides them on the map and on the radar (one switch)");
 		FM->ToggleIcons();
-		PhoneCheck(MV->bShowIcons, "and shows them again");
+		PhoneCheck(MV->AreIconsShown(), "and shows them again");
 		MV->SetMapWaypoint(FVector2D(5000.f, 6000.f));
 		PhoneCheck(State->bHasWaypoint && State->WaypointName.ToString() == TEXT("Map marker") && FMath::IsNearlyEqual(State->WaypointLocation.X, 5000.f) && !FM->GetInfoText().IsEmpty(), "clicking the map sets a 'Map marker' waypoint");
 		MV->ClearMapWaypoint();
@@ -1734,6 +1734,20 @@ void ATMGameMode::RunPhoneSelfTest()
 	PhoneCheck(FMath::IsNearlyEqual(State->VoiceVolume, 0.75f) && P->GetSettingsVolumeLabel().ToString() == TEXT("Voice volume: 75%"), "the volume steps down to 75%");
 	P->CycleVoiceVolume(); P->CycleVoiceVolume(); P->CycleVoiceVolume();
 	PhoneCheck(FMath::IsNearlyEqual(State->VoiceVolume, 1.0f) && State->bVoiceEnabled, "the volume wraps from 25% back to 100%, voices on again");
+	// the settings are saved to their own file and come back after a restart (a restart is simulated by resetting the values and reloading)
+	{
+		PhoneCheck(State->SettingsSlot == TEXT("TMSettings_Test"), "the test uses its own settings file, not the player's");
+		P->ToggleVoices();   // voices off (saved by the button)
+		P->CycleVoiceVolume();   // 75%
+		P->ToggleEnglishSubtitles();   // English off
+		State->bShowMapIcons = false; State->bShowTamilSubtitles = false;
+		PhoneCheck(State->SaveSettings(), "the settings file is written");
+		State->bVoiceEnabled = true; State->VoiceVolume = 1.f; State->bShowEnglishSubtitles = true; State->bShowMapIcons = true; State->bShowTamilSubtitles = true;   // "a fresh start"
+		PhoneCheck(State->LoadSettings(), "the settings file is read back");
+		PhoneCheck(!State->bVoiceEnabled && FMath::IsNearlyEqual(State->VoiceVolume, 0.75f) && !State->bShowEnglishSubtitles && !State->bShowMapIcons && !State->bShowTamilSubtitles, "all five settings come back as they were left");
+		State->bVoiceEnabled = true; State->VoiceVolume = 1.f; State->bShowEnglishSubtitles = true; State->bShowMapIcons = true; State->bShowTamilSubtitles = true;
+		State->SaveSettings();
+	}
 
 	// Navigation
 	P->GoHome();

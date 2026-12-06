@@ -4,7 +4,7 @@ Status (2026-12-06): the playback side is BUILT and tested; there are NO recordi
 
 What exists in the game now:
 - `UTMVoiceSubsystem` plays `/Game/Audio/Voice/<chapter file>/<line ID>` when a scene line starts; the subtitle waits for the recording if it is longer than 5.2 s; skipping a scene stops the voice; a missing recording is silently a normal subtitle.
-- Phone > Settings has "Voices: ON/OFF" and "Voice volume" (100/75/50/25%). These settings are not saved between runs (same as the subtitle switches).
+- Phone > Settings has "Voices: ON/OFF" and "Voice volume" (100/75/50/25%). These settings are saved between runs (see Saved settings in the roadmap).
 - `tools/import_voice.py` turns a folder `<folder>/<chapter file>/<line ID>.wav` (or .ogg/.flac) into sound assets. Same file name again = replaces the earlier take (how a temporary AI voice is swapped for an actor).
 - The headless test checks the line IDs, playing, stopping, voices-off, the 9.6 s subtitle wait (with a 1.2 s test tone registered as a pretend 9 s recording) and the coverage count (`CountVoicedLines`: 1 voiced of all lines, that one being a test registration).
 - NOT tested: how it sounds (the headless test runs without sound), loudness, real Tamil recordings, lip sync.

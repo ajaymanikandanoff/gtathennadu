@@ -44,8 +44,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "HUD") int32 CountIcons(ETMMapIcon Kind) const;
 	/** Number of icons of this kind that fall inside the radar circle right now. */
 	int32 CountVisibleIcons(ETMMapIcon Kind) const;
-	/** Icons can be switched off for the radar (and the full map) with the I key on the full map. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD") bool bShowIcons = true;
+	/** The Icons switch (full map button, saved in the settings file); it is one switch for the radar and the full map. */
+	UFUNCTION(BlueprintPure, Category = "HUD") bool AreIconsShown() const;
+	UFUNCTION(BlueprintCallable, Category = "HUD") void SetIconsShown(bool bShow);
 	/** True while the waypoint diamond is drawn (a waypoint exists). */
 	UFUNCTION(BlueprintPure, Category = "HUD") bool IsShowingWaypoint() const;
 

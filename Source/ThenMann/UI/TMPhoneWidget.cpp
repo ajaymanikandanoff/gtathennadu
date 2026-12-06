@@ -692,19 +692,19 @@ void UTMPhoneWidget::ClearWaypoint()
 
 void UTMPhoneWidget::ToggleTamilSubtitles()
 {
-	if (UTMGameStateSubsystem* State = PhoneStateOf(this)) { State->bShowTamilSubtitles = !State->bShowTamilSubtitles; }
+	if (UTMGameStateSubsystem* State = PhoneStateOf(this)) { State->bShowTamilSubtitles = !State->bShowTamilSubtitles; State->SaveSettings(); }
 	RefreshSettingsLabels();
 }
 
 void UTMPhoneWidget::ToggleEnglishSubtitles()
 {
-	if (UTMGameStateSubsystem* State = PhoneStateOf(this)) { State->bShowEnglishSubtitles = !State->bShowEnglishSubtitles; }
+	if (UTMGameStateSubsystem* State = PhoneStateOf(this)) { State->bShowEnglishSubtitles = !State->bShowEnglishSubtitles; State->SaveSettings(); }
 	RefreshSettingsLabels();
 }
 
 void UTMPhoneWidget::ToggleVoices()
 {
-	if (UTMGameStateSubsystem* State = PhoneStateOf(this)) { State->bVoiceEnabled = !State->bVoiceEnabled; }
+	if (UTMGameStateSubsystem* State = PhoneStateOf(this)) { State->bVoiceEnabled = !State->bVoiceEnabled; State->SaveSettings(); }
 	RefreshSettingsLabels();
 }
 
@@ -714,6 +714,7 @@ void UTMPhoneWidget::CycleVoiceVolume()
 	{
 		const int32 Pct = FMath::RoundToInt(State->VoiceVolume * 100.f);
 		State->VoiceVolume = Pct > 75 ? 0.75f : (Pct > 50 ? 0.5f : (Pct > 25 ? 0.25f : 1.0f));
+		State->SaveSettings();
 	}
 	RefreshSettingsLabels();
 }

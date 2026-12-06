@@ -7,6 +7,39 @@ void UTMGameStateSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	NewGame();
+	if (FParse::Param(FCommandLine::Get(), TEXT("TMSelfTest")))
+	{
+		SettingsSlot = TEXT("TMSettings_Test");   // the test flips every switch; it must not change the real settings file
+		UGameplayStatics::DeleteGameInSlot(SettingsSlot, 0);
+	}
+	else
+	{
+		LoadSettings();
+	}
+}
+
+bool UTMGameStateSubsystem::SaveSettings() const
+{
+	UTMSettingsSave* S = Cast<UTMSettingsSave>(UGameplayStatics::CreateSaveGameObject(UTMSettingsSave::StaticClass()));
+	if (!S) { return false; }
+	S->bShowTamilSubtitles = bShowTamilSubtitles;
+	S->bShowEnglishSubtitles = bShowEnglishSubtitles;
+	S->bVoiceEnabled = bVoiceEnabled;
+	S->VoiceVolume = VoiceVolume;
+	S->bShowMapIcons = bShowMapIcons;
+	return UGameplayStatics::SaveGameToSlot(S, SettingsSlot, 0);
+}
+
+bool UTMGameStateSubsystem::LoadSettings()
+{
+	const UTMSettingsSave* S = Cast<UTMSettingsSave>(UGameplayStatics::LoadGameFromSlot(SettingsSlot, 0));
+	if (!S) { return false; }
+	bShowTamilSubtitles = S->bShowTamilSubtitles;
+	bShowEnglishSubtitles = S->bShowEnglishSubtitles;
+	bVoiceEnabled = S->bVoiceEnabled;
+	VoiceVolume = FMath::Clamp(S->VoiceVolume, 0.f, 1.f);
+	bShowMapIcons = S->bShowMapIcons;
+	return true;
 }
 
 FString UTMGameStateSubsystem::SlotName(int32 SlotIndex)
