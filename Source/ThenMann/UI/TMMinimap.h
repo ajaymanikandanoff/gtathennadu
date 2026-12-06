@@ -4,6 +4,25 @@
 #include "Components/Widget.h"
 #include "TMMinimap.generated.h"
 
+/** What a map icon stands for. Each has its own shape and colour so they can be told apart without text. */
+UENUM(BlueprintType)
+enum class ETMMapIcon : uint8
+{
+	Person,   // someone you can talk to (orange ring)
+	Shop,     // tea stall (green square)
+	Place,    // hangout destination (magenta star)
+	Car,      // a parked car (blue rectangle)
+	Home      // the safehouse (white house)
+};
+
+struct FTMMapIcon
+{
+	ETMMapIcon Kind = ETMMapIcon::Person;
+	FVector2D Pos = FVector2D::ZeroVector;   // game cm
+	float YawDeg = 0.f;
+	FString Label;
+};
+
 /**
  * GTA-style radar for the bottom-left of the HUD. It draws the real OpenStreetMap roads and water (read at run time from
  * Content/World/*.json, loaded the first time the player comes within 8 km of a town), turns with the camera so "up" is where you
@@ -20,6 +39,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "HUD") int32 GetLoadedLineCount() const;
 	/** Number of lines that fall inside the radar circle right now. */
 	UFUNCTION(BlueprintPure, Category = "HUD") int32 GetVisibleLineCount() const;
+	/** Map icons (people, tea stall, hangout places, parked cars, home) read from the live world, refreshed twice a second. */
+	const TArray<FTMMapIcon>& GetIcons() const;
+	UFUNCTION(BlueprintPure, Category = "HUD") int32 CountIcons(ETMMapIcon Kind) const;
+	/** Number of icons of this kind that fall inside the radar circle right now. */
+	int32 CountVisibleIcons(ETMMapIcon Kind) const;
+	/** Icons can be switched off for the radar (and the full map) with the I key on the full map. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD") bool bShowIcons = true;
 	/** True while the waypoint diamond is drawn (a waypoint exists). */
 	UFUNCTION(BlueprintPure, Category = "HUD") bool IsShowingWaypoint() const;
 
@@ -53,4 +79,6 @@ protected:
 	virtual void ReleaseSlateResources(bool bReleaseChildren) override;
 
 	TSharedPtr<class SLeafWidget> Slate;
+	mutable TArray<FTMMapIcon> Icons;
+	mutable double IconsAt = -1000.0;
 };

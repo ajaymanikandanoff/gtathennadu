@@ -1,8 +1,14 @@
 #include "UI/TMMinimap.h"
 
+#include "Characters/TMCharacter.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/GameInstance.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "Hangout/TMDestinationMarker.h"
+#include "Hangout/TMHangoutSubsystem.h"
+#include "Interaction/TMInteractables.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
@@ -127,6 +133,20 @@ namespace
 		}
 	}
 
+	/** "M_OldBusStand" -> "Old Bus Stand" (mission markers have no display name of their own). */
+	FString PrettyName(FString Id)
+	{
+		if (Id.StartsWith(TEXT("M_"))) { Id.RightChopInline(2); }
+		Id.ReplaceInline(TEXT("_"), TEXT(" "));
+		FString Out;
+		for (int32 i = 0; i < Id.Len(); ++i)
+		{
+			if (i > 0 && FChar::IsUpper(Id[i]) && FChar::IsLower(Id[i - 1])) { Out.AppendChar(' '); }
+			Out.AppendChar(Id[i]);
+		}
+		return Out;
+	}
+
 	bool LineNear(const FMapLine& L, const FVector2D& C, float R)
 	{
 		return L.Box.Max.X >= C.X - R && L.Box.Min.X <= C.X + R && L.Box.Max.Y >= C.Y - R && L.Box.Min.Y <= C.Y + R;
@@ -183,6 +203,90 @@ public:
 				TArray<FVector2f> Pts; Pts.Reserve(L.Pts.Num());
 				for (const FVector2f& P : L.Pts) { Pts.Add(ToLocal(P)); }
 				FSlateDrawElement::MakeLines(Out, Layer + 1 + Pass, G.ToPaintGeometry(), Pts, ESlateDrawEffect::None, Colors[Kind], true, Thick[Kind]);
+			}
+		}
+
+		// Icons: people, tea stall, hangout places, parked cars, home. Each has its own shape and colour.
+		if (M->bShowIcons)
+		{
+			const float Sz = bFull ? 1.35f : 1.f;
+			for (const FTMMapIcon& Ic : M->GetIcons())
+			{
+				const FVector2f P(float(Ic.Pos.X), float(Ic.Pos.Y));
+				const FVector2f Q = ToLocal(P);
+				if (Q.X < 4.f || Q.Y < 4.f || Q.X > Size.X - 4.f || Q.Y > Size.Y - 4.f) { continue; }
+				const int32 IL = Layer + 5;
+				auto Poly = [&](const TArray<FVector2f>& Pts, const FLinearColor& Col, float Th) { FSlateDrawElement::MakeLines(Out, IL, G.ToPaintGeometry(), Pts, ESlateDrawEffect::None, Col, true, Th); };
+				FLinearColor LabelCol = FLinearColor::White;
+				switch (Ic.Kind)
+				{
+				case ETMMapIcon::Person:
+				{
+					TArray<FVector2f> Ring;
+					for (int32 i = 0; i <= 12; ++i) { const float A = i * (TWO_PI / 12.f); Ring.Add(Q + FVector2f(FMath::Cos(A), FMath::Sin(A)) * 4.5f * Sz); }
+					Poly(Ring, FLinearColor(1.f, 0.55f, 0.1f, 1.f), 2.2f);
+					LabelCol = FLinearColor(1.f, 0.75f, 0.45f, 1.f);
+					break;
+				}
+				case ETMMapIcon::Shop:
+				{
+					const float H = 5.f * Sz;
+					FSlateDrawElement::MakeBox(Out, IL, G.ToPaintGeometry(FVector2f(H * 2.f, H * 2.f), FSlateLayoutTransform(Q - FVector2f(H, H))), White, ESlateDrawEffect::None, FLinearColor(0.15f, 0.7f, 0.3f, 1.f));
+					LabelCol = FLinearColor(0.5f, 1.f, 0.6f, 1.f);
+					break;
+				}
+				case ETMMapIcon::Place:
+				{
+					const float R = 8.f * Sz, r = 3.f * Sz;
+					const TArray<FVector2f> Star = { Q + FVector2f(0, -R), Q + FVector2f(r, -r), Q + FVector2f(R, 0), Q + FVector2f(r, r), Q + FVector2f(0, R), Q + FVector2f(-r, r), Q + FVector2f(-R, 0), Q + FVector2f(-r, -r), Q + FVector2f(0, -R) };
+					Poly(Star, FLinearColor(0.95f, 0.3f, 0.85f, 1.f), 2.5f);
+					LabelCol = FLinearColor(1.f, 0.6f, 0.95f, 1.f);
+					break;
+				}
+				case ETMMapIcon::Car:
+				{
+					// a long box turned to the car's heading; the heading is found by mapping a point 1 m ahead, so it is right on the turning radar too
+					const float Yr = FMath::DegreesToRadians(Ic.YawDeg);
+					const FVector2f Fs = (ToLocal(P + FVector2f(FMath::Cos(Yr), FMath::Sin(Yr)) * 100.f) - Q).GetSafeNormal();
+					const FVector2f S(-Fs.Y, Fs.X);
+					const float Lh = 6.f * Sz, Wh = 3.f * Sz;
+					Poly({ Q + Fs * Lh + S * Wh, Q + Fs * Lh - S * Wh, Q - Fs * Lh - S * Wh, Q - Fs * Lh + S * Wh, Q + Fs * Lh + S * Wh }, FLinearColor(0.35f, 0.6f, 1.f, 1.f), 2.4f);
+					break;
+				}
+				case ETMMapIcon::Home:
+				{
+					const float H = 7.f * Sz;
+					Poly({ Q + FVector2f(-H, H), Q + FVector2f(-H, -H * 0.2f), Q + FVector2f(0, -H), Q + FVector2f(H, -H * 0.2f), Q + FVector2f(H, H), Q + FVector2f(-H, H) }, FLinearColor::White, 2.5f);
+					break;
+				}
+				}
+			}
+
+			// Names, full map only, zoomed in enough. Most important first (home, tea stall, places, people); a name that would sit on top of
+			// one already written is left out, so zooming in shows more of them.
+			if (bFull)
+			{
+				static const FSlateFontInfo LabelFont2 = FCoreStyle::GetDefaultFontStyle("Regular", 11);
+				static const ETMMapIcon Priority[4] = { ETMMapIcon::Home, ETMMapIcon::Shop, ETMMapIcon::Place, ETMMapIcon::Person };
+				TArray<FBox2f> Taken;
+				for (const ETMMapIcon Kind : Priority)
+				{
+					if (ViewR > (Kind == ETMMapIcon::Person ? 15000.f : 90000.f)) { continue; }
+					for (const FTMMapIcon& Ic : M->GetIcons())
+					{
+						if (Ic.Kind != Kind || Ic.Label.IsEmpty()) { continue; }
+						const FVector2f Q = ToLocal(FVector2f(float(Ic.Pos.X), float(Ic.Pos.Y)));
+						const FVector2f At = Q + FVector2f(11.f * Sz, -7.f);
+						const FBox2f Box(At, At + FVector2f(6.2f * Ic.Label.Len() + 4.f, 15.f));
+						if (Box.Min.X < 0.f || Box.Min.Y < 0.f || Box.Max.X > Size.X || Box.Max.Y > Size.Y) { continue; }
+						bool bFree = true;
+						for (const FBox2f& T : Taken) { if (Box.Intersect(T)) { bFree = false; break; } }
+						if (!bFree) { continue; }
+						Taken.Add(Box);
+						const FLinearColor Col = Kind == ETMMapIcon::Person ? FLinearColor(1.f, 0.75f, 0.45f, 1.f) : (Kind == ETMMapIcon::Shop ? FLinearColor(0.5f, 1.f, 0.6f, 1.f) : (Kind == ETMMapIcon::Place ? FLinearColor(1.f, 0.65f, 0.95f, 1.f) : FLinearColor::White));
+						FSlateDrawElement::MakeText(Out, Layer + 5, G.ToPaintGeometry(FVector2f(200.f, 16.f), FSlateLayoutTransform(At)), Ic.Label, LabelFont2, ESlateDrawEffect::None, Col);
+					}
+				}
 			}
 		}
 
@@ -318,6 +422,51 @@ bool UTMMinimap::GetWaypoint(FVector2D& OutPos) const
 	if (!State || !State->bHasWaypoint) { return false; }
 	OutPos = FVector2D(State->WaypointLocation.X, State->WaypointLocation.Y);
 	return true;
+}
+
+const TArray<FTMMapIcon>& UTMMinimap::GetIcons() const
+{
+	const UWorld* World = GetWorld();
+	if (!World) { return Icons; }
+	if (World->GetTimeSeconds() - IconsAt < 0.5 && World->GetTimeSeconds() >= IconsAt) { return Icons; }
+	IconsAt = World->GetTimeSeconds();
+	Icons.Reset();
+	const APawn* Mine = GetOwningPlayer() ? GetOwningPlayer()->GetPawn() : nullptr;
+	for (TActorIterator<ATMCharacter> It(World); It; ++It)
+	{
+		if (*It != Mine && It->IsTalkNpc()) { Icons.Add({ ETMMapIcon::Person, FVector2D(It->GetActorLocation().X, It->GetActorLocation().Y), 0.f, It->NpcName.ToString() }); }
+	}
+	for (TActorIterator<ATMTeaCounter> It(World); It; ++It) { Icons.Add({ ETMMapIcon::Shop, FVector2D(It->GetActorLocation().X, It->GetActorLocation().Y), 0.f, TEXT("Tea stall") }); }
+	const UTMHangoutSubsystem* Hang = World->GetSubsystem<UTMHangoutSubsystem>();
+	const TArray<FTMHangoutDestination> Dests = Hang ? Hang->GetDestinations() : TArray<FTMHangoutDestination>();
+	for (TActorIterator<ATMDestinationMarker> It(World); It; ++It)
+	{
+		FString Name = PrettyName(It->DestinationId.ToString());
+		for (const FTMHangoutDestination& D : Dests) { if (D.Id == It->DestinationId) { Name = D.Name.ToString(); } }
+		Icons.Add({ ETMMapIcon::Place, FVector2D(It->GetActorLocation().X, It->GetActorLocation().Y), 0.f, Name });
+	}
+	for (TActorIterator<ATMVehicle> It(World); It; ++It)
+	{
+		if (*It != Mine) { Icons.Add({ ETMMapIcon::Car, FVector2D(It->GetActorLocation().X, It->GetActorLocation().Y), float(It->GetActorRotation().Yaw), FString() }); }
+	}
+	Icons.Add({ ETMMapIcon::Home, FVector2D(600.0, -700.0), 0.f, TEXT("Home") });   // the safehouse gate, the same point the phone map lists
+	return Icons;
+}
+
+int32 UTMMinimap::CountIcons(ETMMapIcon Kind) const
+{
+	int32 N = 0;
+	for (const FTMMapIcon& I : GetIcons()) { if (I.Kind == Kind) { ++N; } }
+	return N;
+}
+
+int32 UTMMinimap::CountVisibleIcons(ETMMapIcon Kind) const
+{
+	FVector2D C; float Y;
+	if (!GetCentre(C, Y)) { return 0; }
+	int32 N = 0;
+	for (const FTMMapIcon& I : GetIcons()) { if (I.Kind == Kind && FVector2D::Distance(I.Pos, C) < RadiusCm) { ++N; } }
+	return N;
 }
 
 int32 UTMMinimap::GetLoadedLineCount() const

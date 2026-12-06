@@ -277,6 +277,8 @@ namespace
 		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("108_ch9_choice_doom"), 2.5f },
 		// Full-screen map (M key)
 		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("109_full_map"), 1.5f },
+		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("110_full_map_icons_close"), 1.5f },
+		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("111_full_map_icons_wide"), 1.5f },
 	};
 
 	// ---- poses that depend on where the real-map places are ----
@@ -629,7 +631,13 @@ void ATMGameMode::TourStep()
 	if (FCString::Strstr(Stop.Name, TEXT("_full_map")))
 	{
 		PC->ToggleMap();
-		if (PC->GetFullMap() && PC->GetFullMap()->GetMapView()) { PC->GetFullMap()->GetMapView()->SetMapWaypoint(FVector2D(1500.f, 22000.f)); }
+		if (PC->GetFullMap() && PC->GetFullMap()->GetMapView())
+		{
+			UTMMinimap* MV = PC->GetFullMap()->GetMapView();
+			MV->SetMapWaypoint(FVector2D(1500.f, 22000.f));
+			if (FCString::Strstr(Stop.Name, TEXT("icons_close"))) { MV->ZoomBy(6.f); }   // 30000 x 0.85^6 = 11300 cm: names show
+			if (FCString::Strstr(Stop.Name, TEXT("icons_wide"))) { MV->ZoomBy(-4.f); }   // wider, more places in view
+		}
 	}
 	if (FCString::Strstr(Stop.Name, TEXT("_phone_")))
 	{
@@ -1652,6 +1660,17 @@ void ATMGameMode::RunPhoneSelfTest()
 		PhoneCheck(Hud->IsWaypointVisible() && Hud->GetWaypointText().ToString().StartsWith(TEXT("Waypoint:")) && Hud->GetWaypointText().ToString().EndsWith(TEXT(" m")), "HUD shows the waypoint and its distance");
 		PhoneCheck(Hud->GetMinimap() && Hud->GetMinimap()->IsShowingWaypoint(), "the radar shows the waypoint diamond too");
 		PhoneCheck(Hud->GetMinimap() && Hud->GetMinimap()->GetLoadedLineCount() > 500 && Hud->GetMinimap()->GetVisibleLineCount() > 10, "the radar has loaded the real roads and many are inside its circle at the start");
+		if (UTMMinimap* Rd = Hud->GetMinimap())
+		{
+			UE_LOG(LogTemp, Display, TEXT("TM MAPICONS people=%d shops=%d places=%d cars=%d home=%d"), Rd->CountIcons(ETMMapIcon::Person), Rd->CountIcons(ETMMapIcon::Shop), Rd->CountIcons(ETMMapIcon::Place), Rd->CountIcons(ETMMapIcon::Car), Rd->CountIcons(ETMMapIcon::Home));
+			PhoneCheck(Rd->bShowIcons && Rd->CountIcons(ETMMapIcon::Person) >= 3, "the map has icons for the people you can talk to");
+			PhoneCheck(Rd->CountIcons(ETMMapIcon::Shop) >= 1, "the map has an icon for the tea stall");
+			PhoneCheck(Rd->CountIcons(ETMMapIcon::Place) >= 1, "the map has icons for the hangout places");
+			PhoneCheck(Rd->CountIcons(ETMMapIcon::Home) == 1 && Rd->CountVisibleIcons(ETMMapIcon::Home) == 1, "the home icon is on the radar when the player is at the safehouse");
+			bool bNoPlayer = true;
+			for (const FTMMapIcon& I : Rd->GetIcons()) { if (I.Kind == ETMMapIcon::Person && I.Label == Player->NpcName.ToString() && Player->NpcName.ToString().Len() > 0) { bNoPlayer = false; } }
+			PhoneCheck(bNoPlayer, "the player is not drawn as a person icon");
+		}
 	}
 	P->ClearWaypoint();
 	if (Hud) { Hud->Refresh(); PhoneCheck(!Hud->IsWaypointVisible() && Hud->GetMinimap() && !Hud->GetMinimap()->IsShowingWaypoint(), "clearing the waypoint hides it on the HUD and the radar"); }
@@ -1679,6 +1698,11 @@ void ATMGameMode::RunPhoneSelfTest()
 		PhoneCheck(MV->GetPanCm().Equals(FVector2D(1000.f, -500.f)), "dragging pans the view");
 		MV->ResetView();
 		PhoneCheck(MV->GetPanCm().IsNearlyZero() && FMath::IsNearlyEqual(MV->GetViewRadiusCm(), UTMMinimap::DefaultFullRadiusCm), "double-click re-centres and resets the zoom");
+		PhoneCheck(MV->bShowIcons && FM->GetIconsLabel().ToString() == TEXT("Icons: ON"), "the full map shows icons by default");
+		FM->ToggleIcons();
+		PhoneCheck(!MV->bShowIcons && FM->GetIconsLabel().ToString() == TEXT("Icons: OFF"), "the Icons button hides them");
+		FM->ToggleIcons();
+		PhoneCheck(MV->bShowIcons, "and shows them again");
 		MV->SetMapWaypoint(FVector2D(5000.f, 6000.f));
 		PhoneCheck(State->bHasWaypoint && State->WaypointName.ToString() == TEXT("Map marker") && FMath::IsNearlyEqual(State->WaypointLocation.X, 5000.f) && !FM->GetInfoText().IsEmpty(), "clicking the map sets a 'Map marker' waypoint");
 		MV->ClearMapWaypoint();

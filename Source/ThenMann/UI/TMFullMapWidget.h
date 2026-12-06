@@ -24,10 +24,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Map") void CloseMap();
 	UFUNCTION(BlueprintPure, Category = "Map") UTMMinimap* GetMapView() const { return MapView; }
 	UFUNCTION(BlueprintPure, Category = "Map") FText GetInfoText() const;
+	/** The Icons button: shows or hides the people / shop / place / car / home icons on the map and the radar. */
+	UFUNCTION(BlueprintCallable, Category = "Map") void ToggleIcons();
+	UFUNCTION(BlueprintPure, Category = "Map") FText GetIconsLabel() const;
 
 protected:
 	UFUNCTION() void OnCloseClicked();
+	UFUNCTION() void OnIconsClicked() { ToggleIcons(); }
 
 	UPROPERTY() TObjectPtr<UTMMinimap> MapView;
 	UPROPERTY() TObjectPtr<UTextBlock> InfoBlock;
+	UPROPERTY() TObjectPtr<UTextBlock> IconsLabel;
 };

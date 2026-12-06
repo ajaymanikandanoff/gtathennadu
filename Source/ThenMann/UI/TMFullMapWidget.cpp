@@ -46,7 +46,7 @@ bool UTMFullMapWidget::Initialize()
 	MS->SetAnchors(FAnchors(0.f, 0.f, 1.f, 1.f)); MS->SetOffsets(FMargin(60.f, 70.f, 60.f, 70.f));
 
 	MapText(WidgetTree, Root, TEXT("MapTitle"), 26, FVector2D(0, 0), FVector2D(0, 0), FVector2D(0, 0), FVector2D(60, 20));
-	InfoBlock = MapText(WidgetTree, Root, TEXT("MapInfo"), 18, FVector2D(1, 0), FVector2D(1, 0), FVector2D(1, 0), FVector2D(-250, 28));
+	InfoBlock = MapText(WidgetTree, Root, TEXT("MapInfo"), 18, FVector2D(1, 0), FVector2D(1, 0), FVector2D(1, 0), FVector2D(-395, 28));
 	InfoBlock->SetColorAndOpacity(FSlateColor(FLinearColor(1.f, 0.85f, 0.3f)));
 	UTextBlock* Title = Cast<UTextBlock>(WidgetTree->FindWidget(TEXT("MapTitle")));
 	if (Title) { Title->SetText(NSLOCTEXT("TMMap", "Title", "Map")); }
@@ -60,6 +60,18 @@ bool UTMFullMapWidget::Initialize()
 	UCanvasPanelSlot* CS = Root->AddChildToCanvas(Close);
 	CS->SetAnchors(FAnchors(1.f, 0.f)); CS->SetAlignment(FVector2D(1.f, 0.f)); CS->SetPosition(FVector2D(-60.f, 18.f)); CS->SetSize(FVector2D(150.f, 38.f));
 	Close->OnClicked.AddDynamic(this, &UTMFullMapWidget::OnCloseClicked);
+
+	UButton* IconsBtn = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("MapIcons"));
+	IconsLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("MapIconsLabel"));
+	IconsLabel->SetText(GetIconsLabel());
+	IconsBtn->AddChild(IconsLabel);
+	UCanvasPanelSlot* IS = Root->AddChildToCanvas(IconsBtn);
+	IS->SetAnchors(FAnchors(1.f, 0.f)); IS->SetAlignment(FVector2D(1.f, 0.f)); IS->SetPosition(FVector2D(-230.f, 18.f)); IS->SetSize(FVector2D(150.f, 38.f));
+	IconsBtn->OnClicked.AddDynamic(this, &UTMFullMapWidget::OnIconsClicked);
+
+	// legend (bottom-left, above the help line); the shapes match the ones the map draws
+	UTextBlock* Legend = MapText(WidgetTree, Root, TEXT("MapLegend"), 15, FVector2D(0, 1), FVector2D(0, 1), FVector2D(0, 1), FVector2D(60, -48));
+	Legend->SetText(NSLOCTEXT("TMMap", "Legend", "Orange ring: person   |   Green square: tea stall   |   Magenta star: place   |   Blue box: car   |   White house: home   |   Yellow diamond: waypoint"));
 	return true;
 }
 
@@ -80,6 +92,17 @@ FText UTMFullMapWidget::GetInfoText() const
 		return FText::FromString(FString::Printf(TEXT("Waypoint: %s - %.0f m"), *State->WaypointName.ToString(), FVector::Dist2D(Pawn->GetActorLocation(), State->WaypointLocation) / 100.f));
 	}
 	return FText::GetEmpty();
+}
+
+void UTMFullMapWidget::ToggleIcons()
+{
+	if (MapView) { MapView->bShowIcons = !MapView->bShowIcons; }
+	if (IconsLabel) { IconsLabel->SetText(GetIconsLabel()); }
+}
+
+FText UTMFullMapWidget::GetIconsLabel() const
+{
+	return (!MapView || MapView->bShowIcons) ? NSLOCTEXT("TMMap", "IconsOn", "Icons: ON") : NSLOCTEXT("TMMap", "IconsOff", "Icons: OFF");
 }
 
 void UTMFullMapWidget::CloseMap()
