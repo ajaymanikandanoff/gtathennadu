@@ -74,6 +74,10 @@ public:
 	bool GetCentre(FVector2D& OutPos, float& OutYawDeg) const;
 	/** Waypoint (if any). */
 	bool GetWaypoint(FVector2D& OutPos) const;
+	/** The waypoint's name ("Old Bus Stand", "Map marker"...), empty when there is none. */
+	FString GetWaypointName() const;
+	/** True when the waypoint is the player's own pin from the full map ("Map marker"); false for a mission step or a phone Map pick. */
+	bool IsWaypointOwnPin() const;
 
 protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;

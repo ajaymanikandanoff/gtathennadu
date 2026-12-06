@@ -71,7 +71,7 @@ bool UTMFullMapWidget::Initialize()
 
 	// legend (bottom-left, above the help line); the shapes match the ones the map draws
 	UTextBlock* Legend = MapText(WidgetTree, Root, TEXT("MapLegend"), 15, FVector2D(0, 1), FVector2D(0, 1), FVector2D(0, 1), FVector2D(60, -48));
-	Legend->SetText(NSLOCTEXT("TMMap", "Legend", "Orange ring: person   |   Green square: tea stall   |   Magenta star: place   |   Blue box: car   |   White house: home   |   Yellow diamond: waypoint"));
+	Legend->SetText(NSLOCTEXT("TMMap", "Legend", "Orange ring: person   |   Green square: tea stall   |   Magenta star: place   |   Blue box: car   |   White house: home   |   Yellow diamond: mission / phone waypoint   |   Cyan ring: your own pin"));
 	return true;
 }
 

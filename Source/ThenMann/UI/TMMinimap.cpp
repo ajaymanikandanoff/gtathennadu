@@ -269,12 +269,14 @@ public:
 				static const FSlateFontInfo LabelFont2 = FCoreStyle::GetDefaultFontStyle("Regular", 11);
 				static const ETMMapIcon Priority[4] = { ETMMapIcon::Home, ETMMapIcon::Shop, ETMMapIcon::Place, ETMMapIcon::Person };
 				TArray<FBox2f> Taken;
+				FVector2D WpPos; const bool bHasWp = M->GetWaypoint(WpPos);   // the waypoint writes its own name, so the place name under it is left out
 				for (const ETMMapIcon Kind : Priority)
 				{
 					if (ViewR > (Kind == ETMMapIcon::Person ? 15000.f : 90000.f)) { continue; }
 					for (const FTMMapIcon& Ic : M->GetIcons())
 					{
 						if (Ic.Kind != Kind || Ic.Label.IsEmpty()) { continue; }
+						if (bHasWp && FVector2D::Distance(Ic.Pos, WpPos) < 150.0) { continue; }
 						const FVector2f Q = ToLocal(FVector2f(float(Ic.Pos.X), float(Ic.Pos.Y)));
 						const FVector2f At = Q + FVector2f(11.f * Sz, -7.f);
 						const FBox2f Box(At, At + FVector2f(6.2f * Ic.Label.Len() + 4.f, 15.f));
@@ -300,8 +302,32 @@ public:
 			if (bFull) { const float K = FMath::Max(FMath::Abs(Off.X) / Lim.X, FMath::Abs(Off.Y) / Lim.Y); if (K > 1.f) { Off /= K; } }
 			else if (Off.Size() > Lim.X) { Off = Off.GetSafeNormal() * Lim.X; }
 			const FVector2f Q = Mid + Off;
-			TArray<FVector2f> D = { Q + FVector2f(0, -9), Q + FVector2f(7, 0), Q + FVector2f(0, 9), Q + FVector2f(-7, 0), Q + FVector2f(0, -9) };
-			FSlateDrawElement::MakeLines(Out, Layer + 6, G.ToPaintGeometry(), D, ESlateDrawEffect::None, FLinearColor(1.f, 0.85f, 0.2f, 1.f), true, 3.5f);
+			const bool bOwnPin = M->IsWaypointOwnPin();
+			if (bOwnPin)
+			{
+				// your own pin from the full map: a cyan ring with a dot, so it is not mistaken for a mission objective
+				TArray<FVector2f> Ring;
+				for (int32 i = 0; i <= 14; ++i) { const float A = i * (TWO_PI / 14.f); Ring.Add(Q + FVector2f(FMath::Cos(A), FMath::Sin(A)) * 8.f); }
+				FSlateDrawElement::MakeLines(Out, Layer + 6, G.ToPaintGeometry(), Ring, ESlateDrawEffect::None, FLinearColor(0.3f, 0.95f, 0.95f, 1.f), true, 3.f);
+				FSlateDrawElement::MakeBox(Out, Layer + 6, G.ToPaintGeometry(FVector2f(5.f, 5.f), FSlateLayoutTransform(Q - FVector2f(2.5f, 2.5f))), White, ESlateDrawEffect::None, FLinearColor(0.3f, 0.95f, 0.95f, 1.f));
+			}
+			else
+			{
+				TArray<FVector2f> D = { Q + FVector2f(0, -9), Q + FVector2f(7, 0), Q + FVector2f(0, 9), Q + FVector2f(-7, 0), Q + FVector2f(0, -9) };
+				FSlateDrawElement::MakeLines(Out, Layer + 6, G.ToPaintGeometry(), D, ESlateDrawEffect::None, FLinearColor(1.f, 0.85f, 0.2f, 1.f), true, 3.5f);
+			}
+			if (bFull)
+			{
+				// the objective's name next to it (on the left of the icon when it is near the right edge)
+				const FString Name = M->GetWaypointName();
+				static const FSlateFontInfo WpFont = FCoreStyle::GetDefaultFontStyle("Bold", 12);
+				const float W = 7.f * Name.Len() + 6.f;
+				const bool bLeft = Q.X + 14.f + W > Size.X;
+				if (!Name.IsEmpty())
+				{
+					FSlateDrawElement::MakeText(Out, Layer + 6, G.ToPaintGeometry(FVector2f(W + 20.f, 18.f), FSlateLayoutTransform(FVector2f(bLeft ? Q.X - 14.f - W : Q.X + 14.f, Q.Y - 9.f))), Name, WpFont, ESlateDrawEffect::None, bOwnPin ? FLinearColor(0.5f, 1.f, 1.f, 1.f) : FLinearColor(1.f, 0.9f, 0.4f, 1.f));
+				}
+			}
 		}
 
 		// The player: arrow pointing up (the radar turns with the camera).
@@ -480,6 +506,18 @@ int32 UTMMinimap::CountVisibleIcons(ETMMapIcon Kind) const
 	int32 N = 0;
 	for (const FTMMapIcon& I : GetIcons()) { if (I.Kind == Kind && FVector2D::Distance(I.Pos, C) < RadiusCm) { ++N; } }
 	return N;
+}
+
+FString UTMMinimap::GetWaypointName() const
+{
+	const UGameInstance* GI = GetGameInstance();
+	const UTMGameStateSubsystem* State = GI ? GI->GetSubsystem<UTMGameStateSubsystem>() : nullptr;
+	return (State && State->bHasWaypoint) ? State->WaypointName.ToString() : FString();
+}
+
+bool UTMMinimap::IsWaypointOwnPin() const
+{
+	return GetWaypointName() == TEXT("Map marker");
 }
 
 int32 UTMMinimap::GetLoadedLineCount() const

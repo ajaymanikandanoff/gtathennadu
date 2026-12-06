@@ -279,6 +279,7 @@ namespace
 		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("109_full_map"), 1.5f },
 		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("110_full_map_icons_close"), 1.5f },
 		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("111_full_map_icons_wide"), 1.5f },
+		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("112_full_map_mission_wp"), 1.5f },
 	};
 
 	// ---- poses that depend on where the real-map places are ----
@@ -637,6 +638,14 @@ void ATMGameMode::TourStep()
 			MV->SetMapWaypoint(FVector2D(1500.f, 22000.f));
 			if (FCString::Strstr(Stop.Name, TEXT("icons_close"))) { MV->ZoomBy(6.f); }   // 30000 x 0.85^6 = 11300 cm: names show
 			if (FCString::Strstr(Stop.Name, TEXT("icons_wide"))) { MV->ZoomBy(-4.f); }   // wider, more places in view
+			if (FCString::Strstr(Stop.Name, TEXT("mission_wp")))
+			{
+				MV->ZoomBy(-4.f);
+				for (TActorIterator<ATMDestinationMarker> It(GetWorld()); It; ++It)
+				{
+					if (It->DestinationId == TEXT("M_OldBusStand")) { GetGameInstance()->GetSubsystem<UTMGameStateSubsystem>()->SetWaypoint(FText::FromString(TEXT("Old Bus Stand")), It->GetActorLocation()); }
+				}
+			}
 		}
 	}
 	if (FCString::Strstr(Stop.Name, TEXT("_phone_")))
@@ -1663,6 +1672,7 @@ void ATMGameMode::RunPhoneSelfTest()
 		if (UTMMinimap* Rd = Hud->GetMinimap())
 		{
 			UE_LOG(LogTemp, Display, TEXT("TM MAPICONS people=%d shops=%d places=%d cars=%d home=%d"), Rd->CountIcons(ETMMapIcon::Person), Rd->CountIcons(ETMMapIcon::Shop), Rd->CountIcons(ETMMapIcon::Place), Rd->CountIcons(ETMMapIcon::Car), Rd->CountIcons(ETMMapIcon::Home));
+			PhoneCheck(!Rd->IsWaypointOwnPin() && !Rd->GetWaypointName().IsEmpty(), "a phone Map pick is a named yellow-diamond waypoint, not your own pin");
 			PhoneCheck(Rd->AreIconsShown() && Rd->CountIcons(ETMMapIcon::Person) >= 3, "the map has icons for the people you can talk to");
 			PhoneCheck(Rd->CountIcons(ETMMapIcon::Shop) >= 1, "the map has an icon for the tea stall");
 			PhoneCheck(Rd->CountIcons(ETMMapIcon::Place) >= 1, "the map has icons for the hangout places");
@@ -1705,8 +1715,9 @@ void ATMGameMode::RunPhoneSelfTest()
 		PhoneCheck(MV->AreIconsShown(), "and shows them again");
 		MV->SetMapWaypoint(FVector2D(5000.f, 6000.f));
 		PhoneCheck(State->bHasWaypoint && State->WaypointName.ToString() == TEXT("Map marker") && FMath::IsNearlyEqual(State->WaypointLocation.X, 5000.f) && !FM->GetInfoText().IsEmpty(), "clicking the map sets a 'Map marker' waypoint");
+		PhoneCheck(MV->IsWaypointOwnPin() && MV->GetWaypointName() == TEXT("Map marker"), "a click on the map makes your own pin (cyan ring), named 'Map marker'");
 		MV->ClearMapWaypoint();
-		PhoneCheck(!State->bHasWaypoint, "right-click clears the waypoint");
+		PhoneCheck(!State->bHasWaypoint && MV->GetWaypointName().IsEmpty() && !MV->IsWaypointOwnPin(), "right-click clears the waypoint");
 	}
 	PC->ToggleMap();
 	PhoneCheck(!PC->GetFullMap()->IsInViewport() && !PC->bShowMouseCursor, "M again closes the map and returns to the game");
