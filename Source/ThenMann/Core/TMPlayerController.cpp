@@ -4,6 +4,7 @@
 #include "UI/TMHangoutWidget.h"
 #include "UI/TMStartScreenWidget.h"
 #include "UI/TMFullMapWidget.h"
+#include "Vehicles/TMVehicle.h"
 #include "UI/TMPhoneWidget.h"
 #include "UI/TMTeaShopWidget.h"
 #include "UI/TMHudWidget.h"
@@ -91,6 +92,7 @@ void ATMPlayerController::ToggleMap()
 	{
 		FullMap->AddToViewport(15);
 		EnterUIMode();
+		if (ATMVehicle* Car = Cast<ATMVehicle>(GetPawn())) { Car->SetMapHold(true); }
 	}
 }
 
@@ -100,6 +102,7 @@ void ATMPlayerController::CloseMap()
 	{
 		FullMap->RemoveFromParent();
 		ExitUIMode();
+		if (ATMVehicle* Car = Cast<ATMVehicle>(GetPawn())) { Car->SetMapHold(false); }
 	}
 }
 

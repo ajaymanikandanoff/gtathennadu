@@ -8,6 +8,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "SaveSystem/TMGameStateSubsystem.h"
+#include "Vehicles/TMVehicle.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "Rendering/DrawElements.h"
@@ -305,7 +306,8 @@ bool UTMMinimap::GetCentre(FVector2D& OutPos, float& OutYawDeg) const
 	const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
 	if (!Pawn) { return false; }
 	OutPos = FVector2D(Pawn->GetActorLocation().X, Pawn->GetActorLocation().Y);
-	OutYawDeg = PC->GetControlRotation().Yaw;
+	// on foot the camera follows the control rotation; in a car the chase camera follows the car's heading
+	OutYawDeg = Cast<ATMVehicle>(Pawn) ? Pawn->GetActorRotation().Yaw : PC->GetControlRotation().Yaw;
 	return true;
 }
 

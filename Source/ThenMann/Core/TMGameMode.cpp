@@ -1354,6 +1354,18 @@ void ATMGameMode::VehiclePhase5()
 	VehicleCheck(TestMinFwd < -100.f, "holding the brake after stopping makes the car reverse (peak over 1 m/s backwards)");
 	TestCar->DoBrake(0.f);
 
+	// The full-screen map works from the driver's seat: the car is held while it is open, and the map follows the car's heading.
+	PC->ToggleMap();
+	VehicleCheck(PC->GetFullMap() && PC->GetFullMap()->IsInViewport() && TestCar->IsMapHeld() && PC->bShowMouseCursor, "M in the car opens the map and holds the car");
+	if (PC->GetFullMap() && PC->GetFullMap()->GetMapView())
+	{
+		FVector2D MapPos; float MapYaw = 0.f;
+		VehicleCheck(PC->GetFullMap()->GetMapView()->GetCentre(MapPos, MapYaw) && FMath::Abs(FRotator::NormalizeAxis(MapYaw - TestCar->GetActorRotation().Yaw)) < 0.5f
+			&& FVector2D::Distance(MapPos, FVector2D(TestCar->GetActorLocation().X, TestCar->GetActorLocation().Y)) < 1.f, "the map is centred on the car and points the way the car faces");
+	}
+	PC->ToggleMap();
+	VehicleCheck(!TestCar->IsMapHeld() && !PC->bShowMouseCursor && PC->GetPawn() == TestCar, "closing the map releases the car and returns to driving");
+
 	// The driver is still the character we put in; exit through the car.
 	ATMCharacter* Driver = TestCar->GetDriver();
 	VehicleCheck(Driver != nullptr, "car knows its driver");

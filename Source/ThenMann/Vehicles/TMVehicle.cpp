@@ -14,6 +14,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Core/TMPlayerController.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "InputAction.h"
@@ -402,6 +403,7 @@ void ATMVehicle::BuildInputAssets()
 	HandbrakeAction = Make(TEXT("IA_Handbrake"), EInputActionValueType::Boolean);
 	ExitAction = Make(TEXT("IA_ExitCar"), EInputActionValueType::Boolean);
 	ResetAction = Make(TEXT("IA_ResetCar"), EInputActionValueType::Boolean);
+	MapAction = Make(TEXT("IA_MapCar"), EInputActionValueType::Boolean);
 
 	DriveMapping = NewObject<UInputMappingContext>(this, TEXT("IMC_Drive"));
 	DriveMapping->MapKey(SteeringAction, EKeys::D);
@@ -417,6 +419,8 @@ void ATMVehicle::BuildInputAssets()
 	DriveMapping->MapKey(ExitAction, EKeys::Gamepad_FaceButton_Left);
 	DriveMapping->MapKey(ResetAction, EKeys::R);
 	DriveMapping->MapKey(ResetAction, EKeys::Gamepad_FaceButton_Top);
+	DriveMapping->MapKey(MapAction, EKeys::M);
+	DriveMapping->MapKey(MapAction, EKeys::Gamepad_DPad_Down);
 }
 
 void ATMVehicle::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -447,6 +451,7 @@ void ATMVehicle::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent
 		EIC->BindAction(HandbrakeAction, ETriggerEvent::Completed, this, &ATMVehicle::OnHandbrakeReleased);
 		EIC->BindAction(ExitAction, ETriggerEvent::Started, this, &ATMVehicle::OnExitPressed);
 		EIC->BindAction(ResetAction, ETriggerEvent::Started, this, &ATMVehicle::OnResetPressed);
+		EIC->BindAction(MapAction, ETriggerEvent::Started, this, &ATMVehicle::OnMapPressed);
 	}
 }
 
@@ -466,10 +471,20 @@ void ATMVehicle::UnPossessed()
 	Super::UnPossessed();
 }
 
-void ATMVehicle::OnSteering(const FInputActionValue& Value) { DoSteering(Value.Get<float>()); }
-void ATMVehicle::OnThrottle(const FInputActionValue& Value) { DoThrottle(Value.Get<float>()); }
-void ATMVehicle::OnBrake(const FInputActionValue& Value) { DoBrake(Value.Get<float>()); }
-void ATMVehicle::OnHandbrakePressed() { DoHandbrake(true); }
-void ATMVehicle::OnHandbrakeReleased() { DoHandbrake(false); }
-void ATMVehicle::OnExitPressed() { ExitVehicle(); }
-void ATMVehicle::OnResetPressed() { DoResetVehicle(); }
+void ATMVehicle::OnSteering(const FInputActionValue& Value) { if (!bMapHold) { DoSteering(Value.Get<float>()); } }
+void ATMVehicle::OnThrottle(const FInputActionValue& Value) { if (!bMapHold) { DoThrottle(Value.Get<float>()); } }
+void ATMVehicle::OnBrake(const FInputActionValue& Value) { if (!bMapHold) { DoBrake(Value.Get<float>()); } }
+void ATMVehicle::OnHandbrakePressed() { if (!bMapHold) { DoHandbrake(true); } }
+void ATMVehicle::OnHandbrakeReleased() { if (!bMapHold) { DoHandbrake(false); } }
+void ATMVehicle::OnExitPressed() { if (!bMapHold) { ExitVehicle(); } }
+void ATMVehicle::OnResetPressed() { if (!bMapHold) { DoResetVehicle(); } }
+void ATMVehicle::OnMapPressed() { if (ATMPlayerController* PC = Cast<ATMPlayerController>(GetController())) { PC->ToggleMap(); } }
+
+void ATMVehicle::SetMapHold(bool bHold)
+{
+	bMapHold = bHold;
+	Movement()->SetThrottleInput(0.f);
+	Movement()->SetBrakeInput(0.f);
+	Movement()->SetSteeringInput(0.f);
+	Movement()->SetHandbrakeInput(bHold);   // parked while the map is open; released when it closes
+}

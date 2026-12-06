@@ -75,6 +75,12 @@ protected:
 	void OnHandbrakeReleased();
 	void OnExitPressed();
 	void OnResetPressed();
+	void OnMapPressed();
+public:
+	/** Holds the car still (handbrake, inputs ignored) while the full-screen map is open. */
+	void SetMapHold(bool bHold);
+	bool IsMapHeld() const { return bMapHold; }
+protected:
 
 	bool FindExitSpot(FVector& OutSpot) const;
 	bool FindExitSpotFor(const ATMCharacter* Who, float StandZ, FVector& OutSpot, bool bPreferRight = false) const;
@@ -115,5 +121,8 @@ protected:
 	UPROPERTY(Transient) TObjectPtr<UInputAction> HandbrakeAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ExitAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ResetAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> MapAction;
+	/** True while the full-screen map is open: the car is held with the handbrake and ignores driving keys. */
+	bool bMapHold = false;
 	UPROPERTY(Transient) TObjectPtr<UInputMappingContext> DriveMapping;
 };
