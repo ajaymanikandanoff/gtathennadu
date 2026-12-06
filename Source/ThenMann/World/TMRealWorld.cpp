@@ -244,16 +244,17 @@ void ATMRealWorld::AddPolygon(const TArray<FVector2D>& InPoly, float Z, int32 Se
 	}
 }
 
-void ATMRealWorld::AddPrismTo(TMap<int32, FBuf>& Into, const TArray<FVector2D>& InPoly, float Height, int32 Section)
+void ATMRealWorld::AddPrismTo(TMap<int32, FBuf>& Into, const TArray<FVector2D>& InPoly, float Height, int32 Section, bool bBuilding, float ZBase, float RoofV, FColor Tint)
 {
 	if (InPoly.Num() < 3) { return; }
 	TArray<FVector2D> P = InPoly;
 	if (SignedArea(P) < 0.f) { Algo::Reverse(P); }
 	FBuf& B = Into.FindOrAdd(Section);
+	const float Top = ZBase + Height;
 	{
 		TArray<int32> Tri; EarClip(P, Tri);
 		const int32 Base = B.V.Num();
-		for (const FVector2D& p : P) { B.V.Add(FVector(p, Height)); B.N.Add(FVector::UpVector); B.UV.Add(FVector2D::ZeroVector); }
+		for (const FVector2D& p : P) { B.V.Add(FVector(p, Top)); B.N.Add(FVector::UpVector); B.UV.Add(bBuilding ? FVector2D(0.f, RoofV) : FVector2D::ZeroVector); if (bBuilding) { B.C.Add(Tint); } }
 		for (int32 t = 0; t + 2 < Tri.Num(); t += 3)
 		{
 			if (!bFlipWinding) { B.I.Append({ Base + Tri[t], Base + Tri[t + 1], Base + Tri[t + 2] }); }
@@ -266,10 +267,73 @@ void ATMRealWorld::AddPrismTo(TMap<int32, FBuf>& Into, const TArray<FVector2D>& 
 		const FVector2D D = b - a; const float L = D.Size(); if (L < 1.f) { continue; }
 		const FVector N(D.Y / L, -D.X / L, 0.f);
 		const int32 Base = B.V.Num();
-		B.V.Add(FVector(a, 0.f)); B.V.Add(FVector(b, 0.f)); B.V.Add(FVector(b, Height)); B.V.Add(FVector(a, Height));
-		for (int32 k = 0; k < 4; ++k) { B.N.Add(N); B.UV.Add(FVector2D::ZeroVector); }
+		B.V.Add(FVector(a, ZBase)); B.V.Add(FVector(b, ZBase)); B.V.Add(FVector(b, Top)); B.V.Add(FVector(a, Top));
+		for (int32 k = 0; k < 4; ++k) { B.N.Add(N); }
+		if (bBuilding)
+		{
+			const float Um = L / 100.f, Vt = Top / 100.f, Vb = ZBase / 100.f;
+			if (RoofV < -1.5f) { for (int32 k = 0; k < 4; ++k) { B.UV.Add(FVector2D(0.f, RoofV)); } }   // a tank: one colour all round
+			else { B.UV.Add(FVector2D(0.f, Vb)); B.UV.Add(FVector2D(Um, Vb)); B.UV.Add(FVector2D(Um, Vt)); B.UV.Add(FVector2D(0.f, Vt)); }
+			for (int32 k = 0; k < 4; ++k) { B.C.Add(Tint); }
+		}
+		else { for (int32 k = 0; k < 4; ++k) { B.UV.Add(FVector2D::ZeroVector); } }
 		if (!bFlipWinding) { B.I.Append({ Base, Base + 2, Base + 1, Base, Base + 3, Base + 2 }); }
 		else { B.I.Append({ Base, Base + 1, Base + 2, Base, Base + 2, Base + 3 }); }
+	}
+}
+
+void ATMRealWorld::AddBuildingTo(TMap<int32, FBuf>& Into, const TArray<FVector2D>& InPoly, float Height, int32 Section)
+{
+	if (InPoly.Num() < 3) { return; }
+	// A per-building tint from where it stands, so a street is not one colour: brightness 0.84..1.04 and a slight warm / cool shift.
+	const uint32 H = HashCombine(GetTypeHash(FMath::RoundToInt(InPoly[0].X / 7.f)), GetTypeHash(FMath::RoundToInt(InPoly[0].Y / 7.f)));
+	const float Br = 0.84f + 0.20f * float(H & 255u) / 255.f;
+	const float Warm = (float((H >> 8) & 255u) / 255.f - 0.5f) * 0.12f;
+	const FColor Tint(uint8(FMath::Clamp((Br + Warm) * 255.f, 0.f, 255.f)), uint8(FMath::Clamp(Br * 255.f, 0.f, 255.f)), uint8(FMath::Clamp((Br - Warm) * 255.f, 0.f, 255.f)), 255);
+	AddPrismTo(Into, InPoly, Height, Section, true, 0.f, -1.f, Tint);
+
+	// Parapet: a 55 cm rim round the roof (outer and inner faces; the v range 0..0.55 of the facade has no windows).
+	TArray<FVector2D> P = InPoly;
+	if (SignedArea(P) < 0.f) { Algo::Reverse(P); }
+	FBuf& B = Into.FindOrAdd(Section);
+	for (int32 i = 0; i < P.Num(); ++i)
+	{
+		const FVector2D a = P[i], b = P[(i + 1) % P.Num()];
+		const FVector2D D = b - a; const float L = D.Size(); if (L < 80.f) { continue; }
+		const FVector N(D.Y / L, -D.X / L, 0.f);
+		const FVector2D In(-N.X * 14.f, -N.Y * 14.f);   // the inner face sits 14 cm inside
+		for (int32 Face = 0; Face < 2; ++Face)
+		{
+			const FVector2D A2 = Face == 0 ? a : a + In, B2 = Face == 0 ? b : b + In;
+			const FVector Nv = Face == 0 ? N : -N;
+			const int32 Base = B.V.Num();
+			B.V.Add(FVector(A2, Height)); B.V.Add(FVector(B2, Height)); B.V.Add(FVector(B2, Height + 55.f)); B.V.Add(FVector(A2, Height + 55.f));
+			for (int32 k = 0; k < 4; ++k) { B.N.Add(Nv); B.C.Add(Tint); }
+			B.UV.Add(FVector2D(0.f, 0.f)); B.UV.Add(FVector2D(L / 100.f, 0.f)); B.UV.Add(FVector2D(L / 100.f, 0.55f)); B.UV.Add(FVector2D(0.f, 0.55f));
+			const bool bFlip = (Face == 0) == bFlipWinding;
+			if (!bFlip) { B.I.Append({ Base, Base + 2, Base + 1, Base, Base + 3, Base + 2 }); }
+			else { B.I.Append({ Base, Base + 1, Base + 2, Base, Base + 2, Base + 3 }); }
+		}
+		// the top of the rim
+		{
+			const int32 Base = B.V.Num();
+			B.V.Add(FVector(a, Height + 55.f)); B.V.Add(FVector(b, Height + 55.f)); B.V.Add(FVector(b + In, Height + 55.f)); B.V.Add(FVector(a + In, Height + 55.f));
+			for (int32 k = 0; k < 4; ++k) { B.N.Add(FVector::UpVector); B.UV.Add(FVector2D(0.f, -1.f)); B.C.Add(Tint); }
+			if (!bFlipWinding) { B.I.Append({ Base, Base + 1, Base + 2, Base, Base + 2, Base + 3 }); }
+			else { B.I.Append({ Base, Base + 2, Base + 1, Base, Base + 3, Base + 2 }); }
+		}
+	}
+
+	// A black water tank on the roof of about a quarter of the larger buildings (all of them on a roof like this in Tamil Nadu).
+	const float Area = FMath::Abs(SignedArea(InPoly));
+	if (Area > 600000.f && ((H >> 16) & 3u) == 0u && P.Num() >= 3)
+	{
+		const FVector2D C = InteriorPoint(P);
+		const float Yaw = float((H >> 20) & 255u) / 255.f * 1.5708f;
+		const float c = FMath::Cos(Yaw), s = FMath::Sin(Yaw), R = 55.f;
+		auto Cr = [&](float lx, float ly) { return FVector2D(C.X + lx * c - ly * s, C.Y + lx * s + ly * c); };
+		const TArray<FVector2D> Tank = { Cr(-R, -R), Cr(R, -R), Cr(R, R), Cr(-R, R) };
+		AddPrismTo(Into, Tank, 120.f, Section, true, Height + 55.f * 0.f, -2.f, FColor::White);
 	}
 }
 
@@ -296,10 +360,19 @@ void ATMRealWorld::CommitFlat()
 		M->SetVectorParameterValue(TEXT("Color"), FlatColor(s));
 		Flat->SetMaterial(s, M);
 	}
+	// Buildings use M_Building (windows, stains, roofs; made by tools/make_building_material.py); the flat-colour material is the fallback.
+	UMaterialInterface* BuildingBase = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Materials/Town/M_Building.M_Building"));
 	for (int32 s = 0; s < SolidSections; ++s)
 	{
-		UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(Base, this);
-		M->SetVectorParameterValue(TEXT("Color"), SolidColor(s));
+		UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(BuildingBase ? BuildingBase : Base, this);
+		if (BuildingBase)
+		{
+			const FLinearColor W = SolidColor(s);
+			// the pastel class colours are toned down (they are walls, not sweets) and the roof is a cool concrete grey
+			M->SetVectorParameterValue(TEXT("WallCol"), FLinearColor(FMath::Lerp(W.R, 0.62f, 0.35f), FMath::Lerp(W.G, 0.60f, 0.35f), FMath::Lerp(W.B, 0.56f, 0.35f)));
+			M->SetVectorParameterValue(TEXT("RoofCol"), FLinearColor(0.38f, 0.37f, 0.35f));
+		}
+		else { M->SetVectorParameterValue(TEXT("Color"), SolidColor(s)); }
 		SolidMaterials.Add(M);
 	}
 }
@@ -314,14 +387,14 @@ void ATMRealWorld::LoadCell(FIntPoint Cell)
 	{
 		TArray<FFootprint> L; ReadCell(Cell, L);
 		if (L.IsEmpty()) { return; }
-		for (const FFootprint& F : L) { AddPrismTo(Buf, F.P, F.Height, F.Cls); }
+		for (const FFootprint& F : L) { AddBuildingTo(Buf, F.P, F.Height, F.Cls); }
 		Count = L.Num();
 	}
 	else
 	{
 		const TArray<int32>* List = CellFootprints.Find(Cell);
 		if (!List || List->IsEmpty()) { return; }
-		for (int32 Idx : *List) { AddPrismTo(Buf, Footprints[Idx].P, Footprints[Idx].Height, Footprints[Idx].Cls); }
+		for (int32 Idx : *List) { AddBuildingTo(Buf, Footprints[Idx].P, Footprints[Idx].Height, Footprints[Idx].Cls); }
 		Count = List->Num();
 	}
 	UProceduralMeshComponent* C = NewObject<UProceduralMeshComponent>(this);
@@ -333,7 +406,7 @@ void ATMRealWorld::LoadCell(FIntPoint Cell)
 	for (auto& KV : Buf)
 	{
 		FBuf& B = KV.Value; if (B.V.IsEmpty()) { continue; }
-		C->CreateMeshSection(KV.Key, B.V, B.I, B.N, B.UV, TArray<FColor>(), TArray<FProcMeshTangent>(), true);
+		C->CreateMeshSection(KV.Key, B.V, B.I, B.N, B.UV, B.C, TArray<FProcMeshTangent>(), true);
 		if (SolidMaterials.IsValidIndex(KV.Key)) { C->SetMaterial(KV.Key, SolidMaterials[KV.Key]); }
 	}
 	Loaded.Add(Cell, C);

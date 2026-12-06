@@ -64,7 +64,7 @@ public:
 
 private:
 	struct FFootprint { int32 Cls = 1; float Height = 400.f; TArray<FVector2D> P; FVector2D Centre = FVector2D::ZeroVector; };
-	struct FBuf { TArray<FVector> V; TArray<int32> I; TArray<FVector> N; TArray<FVector2D> UV; };
+	struct FBuf { TArray<FVector> V; TArray<int32> I; TArray<FVector> N; TArray<FVector2D> UV; TArray<FColor> C; };
 	struct FCellEntry { uint32 Offset = 0, Count = 0, Length = 0; };
 	/** Reads one square's buildings from the .tmb file into Out (local cm). */
 	void ReadCell(FIntPoint Cell, TArray<FFootprint>& Out);
@@ -74,7 +74,11 @@ private:
 	void Build();
 	void AddRibbon(const TArray<FVector2D>& Pts, float Width, float Z, int32 Section);
 	void AddPolygon(const TArray<FVector2D>& Poly, float Z, int32 Section);
-	void AddPrismTo(TMap<int32, FBuf>& Into, const TArray<FVector2D>& Poly, float Height, int32 Section);
+	/** A prism standing on ZBase. bBuilding: the walls get metre UVs (u along the wall, v up it; the roof v = -1, a roof tank v = -2) and a vertex colour
+	 *  tint for M_Building (windows, stains, per-building colour). Without it the UVs are zero as before (flat colours). */
+	void AddPrismTo(TMap<int32, FBuf>& Into, const TArray<FVector2D>& Poly, float Height, int32 Section, bool bBuilding = false, float ZBase = 0.f, float RoofV = -1.f, FColor Tint = FColor::White);
+	/** A building as the full set: walls with windows, flat roof, a parapet round the roof and (on about a quarter of the larger ones) a water tank. */
+	void AddBuildingTo(TMap<int32, FBuf>& Into, const TArray<FVector2D>& Poly, float Height, int32 Section);
 	void AddBoxTo(TMap<int32, FBuf>& Into, FVector2D Centre, float W, float D, float YawDeg, float Height, int32 Section);
 	void CommitFlat();
 	void LoadCell(FIntPoint Cell);
