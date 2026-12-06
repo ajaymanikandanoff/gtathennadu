@@ -15,6 +15,7 @@
 #include "UI/TMFullMapWidget.h"
 #include "UI/TMMinimap.h"
 #include "World/TMRealWorld.h"
+#include "World/TMEnvironment.h"
 #include "Hangout/TMDestinationMarker.h"
 #include "Hangout/TMHangoutSubsystem.h"
 #include "UI/TMHangoutWidget.h"
@@ -63,6 +64,8 @@ AActor* ATMGameMode::ChoosePlayerStart_Implementation(AController* Player)
 
 void ATMGameMode::BeginPlay()
 {
+	if (!FParse::Param(FCommandLine::Get(), TEXT("TMNoEnv"))) { ATMEnvironment::EnsureFor(GetWorld(), 8.f); }   // sky, sun, clouds, fog, camera look
+
 	Super::BeginPlay();
 
 	// `-TMSelfTest` runs the save/relationship/wardrobe checks, then the interaction checks.
@@ -1418,7 +1421,9 @@ void ATMGameMode::VehiclePhase5()
 	VehicleCheck(!TestCar->IsOccupied(), "car is empty after exit");
 	if (Driver)
 	{
-		const float Gap = FMath::Sqrt(TestCar->GetComponentsBoundingBox().ComputeSquaredDistanceToPoint(Driver->GetActorLocation()));
+		// measured in the car's own frame: the world-axis box of a car that has turned during the drive is much bigger than the car
+		const FBox LocalBox = TestCar->CalculateComponentsBoundingBoxInLocalSpace();
+		const float Gap = FMath::Sqrt(LocalBox.ComputeSquaredDistanceToPoint(TestCar->GetActorTransform().InverseTransformPosition(Driver->GetActorLocation())));
 		UE_LOG(LogTemp, Display, TEXT("TM VEHICLE measured: exit spot is %.0f cm from the car body"), Gap);
 		VehicleCheck(Gap > 20.f, "driver is placed outside the car body, not inside it");
 	}

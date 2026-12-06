@@ -356,6 +356,10 @@ void ATMRealWorld::CommitFlat()
 	if (!Base) { return; }
 	for (int32 s = 0; s < F_Count; ++s)
 	{
+		// Ground, roads and fields use the CC0 PBR surfaces (tools/make_pbr_materials.py); water and anything missing keep the flat colour.
+		const TCHAR* Pbr = (s == F_Road) ? TEXT("Road") : (s == F_Footpath) ? TEXT("Footpath") : (s == F_Farm) ? TEXT("Field") : (s == F_Orchard || s == F_Wood) ? TEXT("Grass") : nullptr;
+		UMaterialInterface* PbrMat = Pbr ? LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/Materials/PBR/MI_PBR_%s.MI_PBR_%s"), Pbr, Pbr)) : nullptr;
+		if (PbrMat) { Flat->SetMaterial(s, PbrMat); continue; }
 		UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(Base, this);
 		M->SetVectorParameterValue(TEXT("Color"), FlatColor(s));
 		Flat->SetMaterial(s, M);
