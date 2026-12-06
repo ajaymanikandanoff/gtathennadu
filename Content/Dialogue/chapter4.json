@@ -237,6 +237,16 @@
       "lines": [
         {
           "speaker": "Nurse Raakamma",
+          "tamil": "அஃபி சொன்னா நீ வருவன்னு. அவ என் தாய்மாமா பொண்ணு, எப்பவும் என்னை கிண்டல் பண்ணுவா.",
+          "english": "Afi said you would come. She is my uncle's daughter and she always teases me."
+        },
+        {
+          "speaker": "Nurse Raakamma",
+          "tamil": "அவ பேரை சொன்னதால தான் உள்ள விடறேன். சீக்கிரம் பேசு.",
+          "english": "I am letting you in only because you said her name. Be quick."
+        },
+        {
+          "speaker": "Nurse Raakamma",
           "tamil": "நீங்க தான் அஜயா? ஷ்யாம் கிட்ட பணம் கொடுத்து ரிஜிஸ்டர் பார்த்தீங்கன்னு கேள்விப்பட்டேன். அவர் எல்லார்கிட்டயும் சொல்றார்.",
           "english": "You are Ajay? I heard you paid Shyam to see the register. He tells everyone."
         },
@@ -250,6 +260,16 @@
     "Fathima_Meet_Form": {
       "setFlag": "Talked_Fathima",
       "lines": [
+        {
+          "speaker": "Nurse Raakamma",
+          "tamil": "அஃபி சொன்னா நீ வருவன்னு. அவ என் தாய்மாமா பொண்ணு, எப்பவும் என்னை கிண்டல் பண்ணுவா.",
+          "english": "Afi said you would come. She is my uncle's daughter and she always teases me."
+        },
+        {
+          "speaker": "Nurse Raakamma",
+          "tamil": "அவ பேரை சொன்னதால தான் உள்ள விடறேன். சீக்கிரம் பேசு.",
+          "english": "I am letting you in only because you said her name. Be quick."
+        },
         {
           "speaker": "Nurse Raakamma",
           "tamil": "நீங்க முறைப்படி விண்ணப்பிச்சு ரிஜிஸ்டர் பார்த்தீங்களாம். இந்த காலத்துல அது அரிது.",
@@ -267,6 +287,16 @@
       "lines": [
         {
           "speaker": "Nurse Raakamma",
+          "tamil": "அஃபி சொன்னா நீ வருவன்னு. அவ என் தாய்மாமா பொண்ணு, எப்பவும் என்னை கிண்டல் பண்ணுவா.",
+          "english": "Afi said you would come. She is my uncle's daughter and she always teases me."
+        },
+        {
+          "speaker": "Nurse Raakamma",
+          "tamil": "அவ பேரை சொன்னதால தான் உள்ள விடறேன். சீக்கிரம் பேசு.",
+          "english": "I am letting you in only because you said her name. Be quick."
+        },
+        {
+          "speaker": "Nurse Raakamma",
           "tamil": "பத்திரிகை பெயரை சொல்லி ஷ்யாமை பயமுறுத்தினீங்களாம். அவர் நடுங்கிட்டார்.",
           "english": "You scared Shyam with the name of the paper. He was shaking."
         },
@@ -280,6 +310,16 @@
     "Fathima_Meet": {
       "setFlag": "Talked_Fathima",
       "lines": [
+        {
+          "speaker": "Nurse Raakamma",
+          "tamil": "அஃபி சொன்னா நீ வருவன்னு. அவ என் தாய்மாமா பொண்ணு, எப்பவும் என்னை கிண்டல் பண்ணுவா.",
+          "english": "Afi said you would come. She is my uncle's daughter and she always teases me."
+        },
+        {
+          "speaker": "Nurse Raakamma",
+          "tamil": "அவ பேரை சொன்னதால தான் உள்ள விடறேன். சீக்கிரம் பேசு.",
+          "english": "I am letting you in only because you said her name. Be quick."
+        },
         {
           "speaker": "Nurse Raakamma",
           "tamil": "ஹமீது என்னோட மாமா. என்ன வேணும்?",

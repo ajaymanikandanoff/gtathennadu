@@ -36,7 +36,7 @@
       ]
     },
     {
-      "id": "M4_03",
+      "id": "M4_03", "messages": [{"from": "Afi", "text": "My cousin Raakamma works in that ward. Say Afi sent you. She will pretend she does not know me first. - Afi"}],
       "title": "The Ward Register",
       "next": "M4_04",
       "reward": 150,

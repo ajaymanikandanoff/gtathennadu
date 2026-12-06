@@ -4,7 +4,7 @@
   "title": "Madurai Nights",
   "missions": [
     {
-      "id": "M3_01",
+      "id": "M3_01", "messages": [{"from": "Afi", "text": "Madurai?! Eat jigarthanda for me. And do not let ASVI pay for everything. - Afi"}],
       "title": "The Night Bus",
       "next": "M3_02",
       "reward": 100,

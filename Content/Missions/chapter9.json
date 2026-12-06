@@ -4,7 +4,7 @@
   "title": "Epilogue: Doom",
   "missions": [
     {
-      "id": "M9_01",
+      "id": "M9_01", "messages": [{"from": "AC", "text": "The wax on that letter. I have seen that paper in our registry once. Come to my office when you can. - AC"}],
       "title": "Six Months Later",
       "next": "M9_02",
       "reward": 150,

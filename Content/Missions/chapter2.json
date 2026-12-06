@@ -4,7 +4,7 @@
   "title": "Namma Ooru",
   "missions": [
     {
-      "id": "M2_01",
+      "id": "M2_01", "messages": [{"from": "Afi", "text": "Festival kurtas are on my machine. Come by before Friday or you will wear that old T-shirt again. - Afi"}],
       "title": "Festival Ready",
       "next": "M2_02",
       "reward": 100,
@@ -54,7 +54,7 @@
       ]
     },
     {
-      "id": "M2_04",
+      "id": "M2_04", "messages": [{"from": "AC", "text": "Ajay, AC from the survey office. Please do not touch the notice board before I check its serial number. - AC"}],
       "title": "The Notice",
       "next": "M2_05",
       "_note": "Modi says the notice never reached Mama, so ASVI and AJAY go to ask him.",

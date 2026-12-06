@@ -56,6 +56,7 @@ protected:
 	UPROPERTY() TObjectPtr<UTextBlock> NotifyBlock;
 	UPROPERTY() TObjectPtr<UTextBlock> SpeedBlock;
 	UPROPERTY() TObjectPtr<UTextBlock> WaypointBlock;
+	UPROPERTY() TObjectPtr<class UBorder> SubtitleBox;   // dark strip behind the three subtitle lines
 	UPROPERTY() TObjectPtr<UTextBlock> SubtitleSpeakerBlock;
 	UPROPERTY() TObjectPtr<UTextBlock> SubtitleTamilBlock;
 	UPROPERTY() TObjectPtr<UTextBlock> SubtitleEnglishBlock;

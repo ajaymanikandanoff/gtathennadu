@@ -5,14 +5,31 @@
   "missions": [
     {
       "id": "M1_01",
-   "cutsceneOnStart": "C01",
+      "cutsceneOnStart": "C01",
       "title": "Oru Nalla Kaalai",
       "next": "M1_02",
       "reward": 50,
       "steps": [
-        { "text": "Open your phone (P) and read your messages", "flag": "Phone_MessagesRead", "notice": "Press P to open your phone, then tap Messages." },
-        { "text": "Change your clothes at your wardrobe (E)", "flag": "Wardrobe_Changed", "target": "Wardrobe_AJAY", "targetName": "Your wardrobe", "notice": "Walk up to the wardrobe, press E, pick a new top, then Close." },
-        { "text": "Go downstairs and find ASVI", "reach": "M_AsviMeet", "radius": 450, "target": "Asvi", "targetName": "ASVI", "scene": "AsviMorning" }
+        {
+          "text": "Open your phone (P) and read your messages",
+          "flag": "Phone_MessagesRead",
+          "notice": "Press P to open your phone, then tap Messages."
+        },
+        {
+          "text": "Change your clothes at your wardrobe (E)",
+          "flag": "Wardrobe_Changed",
+          "target": "Wardrobe_AJAY",
+          "targetName": "Your wardrobe",
+          "notice": "Walk up to the wardrobe, press E, pick a new top, then Close."
+        },
+        {
+          "text": "Go downstairs and find ASVI",
+          "reach": "M_AsviMeet",
+          "radius": 450,
+          "target": "Asvi",
+          "targetName": "ASVI",
+          "scene": "AsviMorning"
+        }
       ]
     },
     {
@@ -21,10 +38,26 @@
       "next": "M1_03",
       "reward": 100,
       "steps": [
-        { "text": "Walk to the Tea Shop on Main Road", "reach": "TeaShop",
-     "cutscene": "C02", "radius": 800, "targetName": "Tea Shop", "notice": "Out the gate, down the lane, then east along Main Road." },
-        { "text": "Talk to Modi (E)", "flag": "Talked_Rahmath", "target": "Rahmath", "targetName": "Modi" },
-        { "text": "Talk to Sheru Bhai (E)", "flag": "Talked_Sheru", "target": "Sheru", "targetName": "Sheru Bhai" }
+        {
+          "text": "Walk to the Tea Shop on Main Road",
+          "reach": "TeaShop",
+          "cutscene": "C02",
+          "radius": 800,
+          "targetName": "Tea Shop",
+          "notice": "Out the gate, down the lane, then east along Main Road."
+        },
+        {
+          "text": "Talk to Modi (E)",
+          "flag": "Talked_Rahmath",
+          "target": "Rahmath",
+          "targetName": "Modi"
+        },
+        {
+          "text": "Talk to Sheru Bhai (E)",
+          "flag": "Talked_Sheru",
+          "target": "Sheru",
+          "targetName": "Sheru Bhai"
+        }
       ]
     },
     {
@@ -35,34 +68,143 @@
       "sharedWithAsvi": true,
       "startMessage": "Sheru bhai says Mama needs us at his field. Come home and get me!",
       "steps": [
-        { "text": "Go home and ask ASVI to come along (E)", "cutscene": "C03", "reach": "M_AsviMeet", "radius": 450, "target": "Asvi", "targetName": "ASVI", "notice": "Press E next to ASVI and choose Thaluk Mama's field. The car is in your garage." },
-        { "text": "Drive ASVI to Thaluk Mama's field", "flag": "Hangout_MamaField", "target": "MamaField", "targetName": "Thaluk Mama's field", "notice": "Head east on Main Road to the end of town. Yellow pad = destination." }
+        {
+          "text": "Go home and ask ASVI to come along (E)",
+          "cutscene": "C03",
+          "reach": "M_AsviMeet",
+          "radius": 450,
+          "target": "Asvi",
+          "targetName": "ASVI",
+          "notice": "Press E next to ASVI and choose Thaluk Mama's field. The car is in your garage."
+        },
+        {
+          "text": "Drive ASVI to Thaluk Mama's field",
+          "flag": "Hangout_MamaField",
+          "target": "MamaField",
+          "targetName": "Thaluk Mama's field",
+          "notice": "Head east on Main Road to the end of town. Yellow pad = destination."
+        }
       ]
     },
     {
       "id": "M1_04",
-   "cutsceneOnStart": "C04",
+      "cutsceneOnStart": "C04",
       "title": "The Stake",
       "next": "M1_05",
       "reward": 200,
       "completeFlag": "Clue_SriVengai",
       "steps": [
-        { "text": "Talk to Thaluk Pulak Thallaki Mama (E)", "flag": "Talked_Mama", "target": "Mama", "targetName": "Thaluk Mama" },
-        { "text": "Examine the survey stake in the field (E)", "flag": "Stake_Examined", "target": "SurveyStake", "targetName": "Survey stake" },
-        { "text": "Photograph the stake with your phone camera", "flag": "Photo_Stake", "target": "SurveyStake", "targetName": "Survey stake", "notice": "Press P, open Camera, tap Take photo while you are near the stake." }
+        {
+          "text": "Talk to Thaluk Pulak Thallaki Mama (E)",
+          "flag": "Talked_Mama",
+          "target": "Mama",
+          "targetName": "Thaluk Mama"
+        },
+        {
+          "text": "Examine the survey stake in the field (E)",
+          "flag": "Stake_Examined",
+          "target": "SurveyStake",
+          "targetName": "Survey stake"
+        },
+        {
+          "text": "Photograph the stake with your phone camera",
+          "flag": "Photo_Stake",
+          "target": "SurveyStake",
+          "targetName": "Survey stake",
+          "notice": "Press P, open Camera, tap Take photo while you are near the stake."
+        }
       ]
     },
     {
       "id": "M1_05",
-   "cutsceneOnStart": "C05",
+      "cutsceneOnStart": "C05",
       "title": "Garage Day",
-      "next": "M2_01",
+      "next": "M1_06",
       "reward": 250,
       "saveSlot": 0,
       "completeFlag": "Chapter1_Complete",
-      "endObjective": "Chapter 1 is complete. Chapter 2 is not built yet - explore Tenkasi or hang out with ASVI.",
       "steps": [
-        { "text": "Drive the car back and park it in your garage", "reach": "M_GarageParking", "radius": 320, "vehicle": true, "targetName": "Your garage", "scene": "GarageDone", "notice": "Park inside the garage and slow down on the yellow pad." }
+        {
+          "text": "Drive the car back and park it in your garage",
+          "reach": "M_GarageParking",
+          "radius": 320,
+          "vehicle": true,
+          "targetName": "Your garage",
+          "scene": "GarageDone",
+          "notice": "Park inside the garage and slow down on the yellow pad."
+        }
+      ]
+    },
+    {
+      "id": "M1_06",
+      "title": "Afi Tailors",
+      "next": "M1_07",
+      "reward": 0,
+      "messages": [
+        {
+          "from": "Afi",
+          "text": "Ajay, come to my shop on Main Road. A strange letter came for the plot. And bring ASVI, I am not saying it twice. - Afi"
+        }
+      ],
+      "steps": [
+        {
+          "text": "Walk to Afi Tailors on Main Road",
+          "reach": "M_AfiShop",
+          "radius": 500,
+          "targetName": "Afi Tailors",
+          "notice": "Follow the yellow pad to Afi's tailoring shop, near the tea stall."
+        },
+        {
+          "text": "Talk to Afi (E)",
+          "flag": "Talked_Afi",
+          "target": "Afi",
+          "targetName": "AFI"
+        },
+        {
+          "text": "Decide what to tell Afi",
+          "flag": "Choice_Afi",
+          "choice": {
+            "prompt": "Afi is frightened but trying to joke about it. What do you tell her?",
+            "promptTamil": "அஃபி பயந்திருக்கா, ஆனா சிரிச்சு மறைக்கறா. நீ என்ன சொல்ற?",
+            "options": [
+              {
+                "label": "We stand with you, Afi. Nobody takes this shop.",
+                "tamil": "நாங்க உன் கூட இருக்கோம் அஃபி. யாரும் இந்த கடையை எடுக்க முடியாது.",
+                "setFlag": "Afi_Together",
+                "scene": "Afi_Together"
+              },
+              {
+                "label": "Do not sign or reply to anything. We check it properly first.",
+                "tamil": "எதுலயும் கையெழுத்து போடாத, பதில் எழுதாத. முதல்ல சரிபார்க்கலாம்.",
+                "setFlag": "Afi_Careful",
+                "scene": "Afi_Careful"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "M1_07",
+      "title": "The Survey Office",
+      "next": "M2_01",
+      "reward": 0,
+      "saveSlot": 0,
+      "completeFlag": "Met_AC",
+      "steps": [
+        {
+          "text": "Walk to the survey office",
+          "reach": "M_SurveyOffice",
+          "radius": 500,
+          "targetName": "Survey office",
+          "notice": "The office stands next to the Old Bus Stand, opposite the notice board."
+        },
+        {
+          "text": "Talk to AC (E)",
+          "flag": "Talked_AC",
+          "target": "AC",
+          "targetName": "AC"
+        }
       ]
     }
   ]

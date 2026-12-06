@@ -95,6 +95,15 @@ void UTMMissionSubsystem::LoadData()
 				if (O->HasField(TEXT("saveSlot"))) { M.SaveSlot = (int32)O->GetNumberField(TEXT("saveSlot")); }
 				M.CompleteFlag = FName(*Str(O, TEXT("completeFlag")));
 				M.StartMessageText = Str(O, TEXT("startMessage"));
+				const TArray<TSharedPtr<FJsonValue>>* Msgs = nullptr;
+				if (O->TryGetArrayField(TEXT("messages"), Msgs))
+				{
+					for (const TSharedPtr<FJsonValue>& MV : *Msgs)
+					{
+						const TSharedPtr<FJsonObject> MO = MV.IsValid() ? MV->AsObject() : nullptr;
+						if (MO.IsValid() && !Str(MO, TEXT("from")).IsEmpty() && !Str(MO, TEXT("text")).IsEmpty()) { M.StartMessages.Add(TPair<FName, FString>(FName(*Str(MO, TEXT("from"))), Str(MO, TEXT("text")))); }
+					}
+				}
 				M.EndObjective = Str(O, TEXT("endObjective"));
 				M.CutsceneOnStart = FName(*Str(O, TEXT("cutsceneOnStart")));
 				const TArray<TSharedPtr<FJsonValue>>* Unlocks = nullptr;
@@ -317,6 +326,7 @@ bool UTMMissionSubsystem::StartMission(FName MissionId)
 	State->AddStoryScore(FName(*FString::Printf(TEXT("Step_%s"), *M->Id.ToString())), -GetStepIndex(M->Id));   // reset to 0
 	BegunKey.Reset();
 	if (!M->StartMessageText.IsEmpty()) { State->AddMessage(TEXT("Asvi"), FText::FromString(M->StartMessageText)); }
+	for (const TPair<FName, FString>& Msg : M->StartMessages) { State->AddMessage(Msg.Key, FText::FromString(Msg.Value)); }
 	ShowNotice(FString::Printf(TEXT("New mission: %s"), *M->Title.ToString()), 4.f);
 	UE_LOG(LogTemp, Display, TEXT("TM: mission started: %s (%s)"), *M->Id.ToString(), *M->Title.ToString());
 	if (!M->CutsceneOnStart.IsNone()) { if (UTMCutsceneSubsystem* Cs = GetWorld()->GetSubsystem<UTMCutsceneSubsystem>()) { Cs->Play(M->CutsceneOnStart); } }
@@ -626,6 +636,12 @@ bool UTMMissionSubsystem::TalkTo(FName NpcId)
 		return PlayScene(T.SceneId);
 	}
 	return false;
+}
+
+FText UTMMissionSubsystem::GetSceneEnglishLine(FName SceneId, int32 Index) const
+{
+	const FTMScene* Sc = Scenes.Find(SceneId);
+	return (Sc && Sc->Lines.IsValidIndex(Index)) ? Sc->Lines[Index].English : FText::GetEmpty();
 }
 
 void UTMMissionSubsystem::CountVoicedLines(int32& OutVoiced, int32& OutTotal) const

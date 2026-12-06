@@ -773,6 +773,79 @@
           "english": "Doom has heard your name. That is not a good thing."
         }
       ]
+    },
+    "Afi_Fest_Together": {
+      "setFlag": "Talked_AfiFest",
+      "lines": [
+        {
+          "speaker": "AFI",
+          "tamil": "அன்னைக்கு என் கடையில சொன்னது நினைவிருக்கா அஜய்? \"நாங்க இருக்கோம்\"னு. இன்னைக்கு ஊரே இருக்கு.",
+          "english": "Remember what you said in my shop, Ajay? \"We are here.\" Today the whole town is."
+        },
+        {
+          "speaker": "AFI",
+          "tamil": "மேடை பேனரை நான் தான் தைச்சேன். நூல் அறுந்தா நீ தான் பொறுப்பு.",
+          "english": "I stitched the stage banner myself. If a thread snaps, it is on you."
+        }
+      ]
+    },
+    "Afi_Fest_Careful": {
+      "setFlag": "Talked_AfiFest",
+      "lines": [
+        {
+          "speaker": "AFI",
+          "tamil": "அன்னைக்கு நீ \"கையெழுத்து போடாத\"ன்னு சொன்ன. நான் இன்னும் எதுலயும் போடல.",
+          "english": "That day you told me \"do not sign\". I still have not signed anything."
+        },
+        {
+          "speaker": "AFI",
+          "tamil": "மேடை பேனரை நான் தான் தைச்சேன். நல்லா இருக்கா?",
+          "english": "I stitched the stage banner myself. Does it look good?"
+        }
+      ]
+    },
+    "Afi_Fest": {
+      "setFlag": "Talked_AfiFest",
+      "lines": [
+        {
+          "speaker": "AFI",
+          "tamil": "வந்துட்ட அஜய்! மேடை பேனரை நான் தான் தைச்சேன். நல்லா இருக்கா?",
+          "english": "You are here, Ajay! I stitched the stage banner myself. Does it look good?"
+        }
+      ]
+    },
+    "Afi_Fest_Idle": {
+      "lines": [
+        {
+          "speaker": "AFI",
+          "tamil": "மேடைக்கு போ அஜய். நான் இங்க இருந்து பார்த்துட்டு இருக்கேன்.",
+          "english": "Go to the stage, Ajay. I will watch from here."
+        }
+      ]
+    },
+    "AC_Fest": {
+      "setFlag": "Talked_ACFest",
+      "lines": [
+        {
+          "speaker": "AC",
+          "tamil": "பழைய சர்வே வரைபடங்களை மேடை பக்கத்துல வச்சிருக்கேன். இந்த சாலை ஊரை எப்படி வெட்டுதுன்னு எல்லாரும் பார்க்கணும்.",
+          "english": "I put the old survey maps near the stage. Everyone should see how this corridor cuts through the town."
+        },
+        {
+          "speaker": "AC",
+          "tamil": "நீங்க பேசுங்க அஜய். நான் ஆதாரம் காட்டறேன்.",
+          "english": "You speak, Ajay. I will show the proof."
+        }
+      ]
+    },
+    "AC_Fest_Idle": {
+      "lines": [
+        {
+          "speaker": "AC",
+          "tamil": "நான் இங்கேயே இருக்கேன் அஜய்.",
+          "english": "I will stay right here, Ajay."
+        }
+      ]
     }
   },
   "npcs": {
@@ -1102,6 +1175,44 @@
       "talks": [
         {
           "scene": "JakFest_Idle"
+        }
+      ]
+    },
+    "AfiFest": {
+      "name": "AFI",
+      "talks": [
+        {
+          "requiresMission": "M8_02",
+          "requiresFlag": "Afi_Together",
+          "unlessFlag": "Talked_AfiFest",
+          "scene": "Afi_Fest_Together"
+        },
+        {
+          "requiresMission": "M8_02",
+          "requiresFlag": "Afi_Careful",
+          "unlessFlag": "Talked_AfiFest",
+          "scene": "Afi_Fest_Careful"
+        },
+        {
+          "requiresMission": "M8_02",
+          "unlessFlag": "Talked_AfiFest",
+          "scene": "Afi_Fest"
+        },
+        {
+          "scene": "Afi_Fest_Idle"
+        }
+      ]
+    },
+    "ACFest": {
+      "name": "AC",
+      "talks": [
+        {
+          "requiresMission": "M8_02",
+          "unlessFlag": "Talked_ACFest",
+          "scene": "AC_Fest"
+        },
+        {
+          "scene": "AC_Fest_Idle"
         }
       ]
     }

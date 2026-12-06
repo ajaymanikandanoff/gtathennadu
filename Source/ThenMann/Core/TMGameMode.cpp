@@ -280,6 +280,9 @@ namespace
 		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("110_full_map_icons_close"), 1.5f },
 		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("111_full_map_icons_wide"), 1.5f },
 		{ FVector(600, -700, 92),  90.f, -8.f,  TEXT("112_full_map_mission_wp"), 1.5f },
+		// AFI's tailoring shop and AC's survey office (dynamic poses: in front of the NPC)
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("113_ch1_afi_shop"), 2.5f },
+		{ FVector(0, 0, 92),          0.f, -3.f, TEXT("114_ch1_ac_office"), 2.5f },
 	};
 
 	// ---- poses that depend on where the real-map places are ----
@@ -324,6 +327,16 @@ namespace
 			if (Is(TEXT("temple_gopuram"))) { Loc = Gate + Out * 4800.f; Yaw = YawTo(Loc, Gate); }
 			else { Loc = Gate - Out * 3000.f; Loc.Z = 92.f; Yaw = YawTo(Loc, FVector(C.X, C.Y, 0.f)); }
 			return true;
+		}
+		if (Is(TEXT("afi_shop")) || Is(TEXT("ac_office")))
+		{
+			const FName Id = Is(TEXT("afi_shop")) ? FName(TEXT("Afi")) : FName(TEXT("AC"));
+			for (TActorIterator<ATMCharacter> It(W); It; ++It)
+			{
+				if (It->NpcId != Id) { continue; }
+				const FVector F = It->GetActorForwardVector().GetSafeNormal2D();
+				Loc = It->GetActorLocation() + F * 650.f + FVector(F.Y, -F.X, 0.f) * 120.f; Loc.Z = 92.f; Yaw = YawTo(Loc, It->GetActorLocation() + FVector(0, 0, 0)); return true;
+			}
 		}
 		if (Is(TEXT("old_bus_stand")))
 		{
@@ -670,6 +683,8 @@ void ATMGameMode::TourStep()
 			if (FCString::Strstr(Stop.Name, TEXT("talk_rahmath"))) { St->NewGame(); Mis->StartMission(TEXT("M1_02")); }
 			else if (FCString::Strstr(Stop.Name, TEXT("talk_sheru"))) { St->SetStoryFlag(TEXT("Talked_Rahmath")); }
 			else if (FCString::Strstr(Stop.Name, TEXT("field_track"))) { St->NewGame(); Mis->StartMission(TEXT("M1_04")); }
+			else if (FCString::Strstr(Stop.Name, TEXT("afi_shop"))) { Mis->SkipScene(); St->NewGame(); Mis->StartMission(TEXT("M1_06")); Mis->PlayScene(TEXT("Afi_Intro")); }
+			else if (FCString::Strstr(Stop.Name, TEXT("ac_office"))) { Mis->SkipScene(); St->NewGame(); St->SetStoryFlag(TEXT("Talked_Afi")); Mis->StartMission(TEXT("M1_07")); Mis->PlayScene(TEXT("AC_Intro")); }
 			else if (FCString::Strstr(Stop.Name, TEXT("survey_stake"))) { St->SetStoryFlag(TEXT("Talked_Mama")); }
 		}
 	}
@@ -1846,7 +1861,7 @@ void ATMGameMode::RunMissionSelfTest()
 	UTMHudWidget* Hud = PC->GetHudWidget();
 	auto Pump = [Mis]() { Mis->Evaluate(); Mis->Evaluate(); };   // first pass begins a step, second completes it
 
-	MissionCheck(Mis->WasLoaded() && Mis->GetMissionCount() == 45, "chapters 1 to 9 data loaded: 45 missions");
+	MissionCheck(Mis->WasLoaded() && Mis->GetMissionCount() == 47, "chapters 1 to 9 data loaded: 47 missions (45 + Afi Tailors and The Survey Office)");
 	MissionCheck(Mis->GetStepCount(TEXT("M1_01")) == 3 && Mis->GetStepCount(TEXT("M1_02")) == 3 && Mis->GetStepCount(TEXT("M1_03")) == 2
 		&& Mis->GetStepCount(TEXT("M1_04")) == 3 && Mis->GetStepCount(TEXT("M1_05")) == 1, "step counts 3,3,2,3,1");
 	MissionCheck(Mis->GetMissionTitle(TEXT("M1_01")).ToString() == TEXT("Oru Nalla Kaalai") && Mis->GetMissionTitle(TEXT("M1_05")).ToString() == TEXT("Garage Day"), "mission titles");
@@ -1994,12 +2009,48 @@ void ATMGameMode::RunMissionPhaseB()
 	MissionCheck(HangoutCar->EnterVehicle(Player), "AJAY gets in the car in the garage");
 	Pump();
 	MissionCheck(Mis->IsMissionCompleted(TEXT("M1_05")) && State->HasStoryFlag(TEXT("Chapter1_Complete")) && State->CurrentSave->Money == 1250, "M1_05 complete: Rs. 250, Chapter1_Complete set");
-	MissionCheck(Mis->GetActiveMissionId() == TEXT("M2_01"), "finishing Chapter 1 starts Chapter 2 (M2_01 Festival Ready)");
-	MissionCheck(State->DoesSlotExist(0), "completing the chapter autosaved to slot 0");
+	MissionCheck(Mis->GetActiveMissionId() == TEXT("M1_06"), "finishing Garage Day starts Afi Tailors (M1_06)");
+	MissionCheck(State->DoesSlotExist(0), "completing the garage mission autosaved to slot 0");
 	Mis->SkipScene();
 	State->NewGame();
-	MissionCheck(State->LoadFromSlot(0) && Mis->IsMissionCompleted(TEXT("M1_05")) && State->HasStoryFlag(TEXT("Clue_SriVengai")) && State->CurrentSave->Money == 1250 && Mis->GetActiveMissionId() == TEXT("M2_01"), "after reloading the save, missions, clue flag and money are back and Chapter 2 is the active mission");
+	MissionCheck(State->LoadFromSlot(0) && Mis->IsMissionCompleted(TEXT("M1_05")) && State->HasStoryFlag(TEXT("Clue_SriVengai")) && State->CurrentSave->Money == 1250 && Mis->GetActiveMissionId() == TEXT("M1_06"), "after reloading the save, missions, clue flag and money are back and Afi Tailors is the active mission");
 	HangoutCar->ExitVehicle();
+
+	// ---------- M1_06 Afi Tailors and M1_07 The Survey Office (AFI and AC join the story; rewards are 0, so the money checks below do not change)
+	Pump();
+	ATMCharacter* AfiNpc = FindNpc(World, TEXT("Afi"));
+	ATMCharacter* AcNpc = FindNpc(World, TEXT("AC"));
+	MissionCheck(AfiNpc && AcNpc && MarkerLoc(World, TEXT("M_AfiShop")) != FVector::ZeroVector && MarkerLoc(World, TEXT("M_SurveyOffice")) != FVector::ZeroVector, "AFI's tailoring shop and AC's survey office are placed with their people and pads");
+	if (!AfiNpc || !AcNpc) { UE_LOG(LogTemp, Display, TEXT("TM MISSION RESULT: FAIL")); return; }
+	MissionCheck(Mis->GetStepCount(TEXT("M1_06")) == 3 && Mis->GetStepCount(TEXT("M1_07")) == 2, "step counts 3,2");
+	bool bAfiText = false;
+	for (const FTMPhoneMessage& Msg : State->CurrentSave->Messages) { if (Msg.Sender == TEXT("Afi") && Msg.Text.ToString().Contains(TEXT("strange letter"))) { bAfiText = true; } }
+	MissionCheck(bAfiText, "Afi texted when M1_06 started");
+	MissionCheck(FVector::Dist2D(AfiNpc->GetActorLocation(), ActorLocOf(FindNpc(World, TEXT("Rahmath")))) < 3500.f, "Afi's shop is a short walk from the tea stall");
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_AfiShop")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M1_06")) == 1, "reaching Afi's shop completes step 1");
+	StandNear(Player, AfiNpc->GetActorLocation(), AfiNpc->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("Afi")) && Hud && Hud->GetSubtitleSpeaker().ToString() == TEXT("AFI") && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Did something tear")), "AFI greets you at her shop");
+	Mis->SkipScene(); Pump();
+	MissionCheck(State->HasStoryFlag(TEXT("Talked_Afi")) && Mis->IsChoicePending() && Mis->GetChoiceOptionCount() == 2, "AFI shows the Sri Vengai letter and asks what you will tell her (2 answers)");
+	MissionCheck(Mis->MakeChoice(0), "you promise to stand with her");
+	Mis->SkipScene(); Pump();
+	MissionCheck(State->HasStoryFlag(TEXT("Afi_Together")) && !State->HasStoryFlag(TEXT("Afi_Careful")) && Mis->IsMissionCompleted(TEXT("M1_06")) && State->CurrentSave->Money == 1250 && Mis->GetActiveMissionId() == TEXT("M1_07"), "M1_06 complete (no reward), Afi_Together set, M1_07 starts");
+	PlacePlayer(Player, MarkerLoc(World, TEXT("M_SurveyOffice")) + FVector(0.f, 0.f, 94.f), 0.f);
+	Pump();
+	MissionCheck(Mis->GetStepIndex(TEXT("M1_07")) == 1, "reaching the survey office completes step 1");
+	StandNear(Player, AcNpc->GetActorLocation(), AcNpc->GetActorForwardVector(), 130.f);
+	MissionCheck(Mis->TalkTo(TEXT("AC")) && Hud && Hud->GetSubtitleSpeaker().ToString() == TEXT("AC") && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Afi called")), "AC greets you");
+	Mis->SkipScene(); Pump();
+	MissionCheck(Mis->IsMissionCompleted(TEXT("M1_07")) && State->HasStoryFlag(TEXT("Met_AC")) && Mis->GetActiveMissionId() == TEXT("M2_01") && State->CurrentSave->Money == 1250, "AC says SV-114 is not in the register: M1_07 complete, Met_AC set, Chapter 2 starts");
+	MissionCheck(State->DoesSlotExist(0), "M1_07 autosaved to slot 0");
+	State->NewGame();
+	MissionCheck(State->LoadFromSlot(0) && Mis->IsMissionCompleted(TEXT("M1_07")) && State->HasStoryFlag(TEXT("Afi_Together")) && State->HasStoryFlag(TEXT("Met_AC")) && State->CurrentSave->Money == 1250 && Mis->GetActiveMissionId() == TEXT("M2_01"), "after reloading the save, AFI's answer, Met_AC and Chapter 2 are back");
+	MissionCheck(Mis->TalkTo(TEXT("Afi")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("stitched kurtas")), "while M2_01 is active AFI talks about the festival kurtas");
+	Mis->SkipScene();
+	MissionCheck(Mis->TalkTo(TEXT("Afi")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Cloth does not stitch itself")), "after that she has her usual idle line");
+	Mis->SkipScene();
 
 	// ======================= Chapter 2: Namma Ooru (festival, cricket, water, forged notice, Murugesan)
 	auto Score = [State](const TCHAR* N) { return State->CurrentSave->StoryScores.FindRef(FName(N)); };
@@ -2073,6 +2124,8 @@ void ATMGameMode::RunMissionPhaseB()
 
 	// ---------- M2_04 The Notice (examine, photograph, show Rahmath)
 	Pump();
+	MissionCheck(Mis->TalkTo(TEXT("AC")) && Hud && Hud->GetSubtitleSpeaker().ToString() == TEXT("AC") && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("serial number")), "AC has looked at the notice's serial number (optional talk while M2_04 is active)");
+	Mis->SkipScene(); Pump();
 	const FVector NoticeAway = FVector(0.f, 1.f, 0.f);
 	StandNear(Player, NoticeBoard->GetActorLocation(), NoticeAway, 150.f);
 	MissionCheck(Player->GetInteractionPrompt().ToString() == TEXT("Read the notice"), "the board shows 'Read the notice'");
@@ -2335,7 +2388,7 @@ void ATMGameMode::RunMissionPhaseB()
 	Pump();
 	MissionCheck(Mis->GetStepIndex(TEXT("M4_03")) == 1, "reaching the hospital completes step 1");
 	StandNear(Player, Fathima->GetActorLocation(), Fathima->GetActorForwardVector(), 130.f);
-	MissionCheck(Mis->TalkTo(TEXT("Fathima")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("paid Shyam")), "Nurse Raakamma reacts to the fee you paid (Register_Fee)");
+	MissionCheck(Mis->TalkTo(TEXT("Fathima")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("Afi said you would come")) && Mis->GetSceneEnglishLine(TEXT("Fathima_Meet_Fee"), 2).ToString().Contains(TEXT("paid Shyam")), "Nurse Raakamma says Afi is her cousin, then reacts to the fee you paid (Register_Fee)");
 	Mis->SkipScene(); Pump();
 	StandNear(Player, NAdmission->GetActorLocation(), FVector(0.f, 1.f, 0.f), 150.f);
 	MissionCheck(Player->TryInteract() && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("ICU")), "reading the admission register shows Hameed was in the ICU");
@@ -2810,6 +2863,19 @@ void ATMGameMode::RunMissionPhaseB()
 	StandNear(Player, FMurugesan->GetActorLocation(), FMurugesan->GetActorForwardVector(), 130.f);
 	MissionCheck(Mis->TalkTo(TEXT("Murugesan")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("admit my mistake")), "Aadithya will speak before the town");
 	Mis->SkipScene(); Pump();
+	ATMCharacter* FAfi = FindNpc(World, TEXT("AfiFest"));
+	ATMCharacter* FAc = FindNpc(World, TEXT("ACFest"));
+	MissionCheck(FAfi && FAc, "AFI and AC are at the festival too");
+	if (FAfi && FAc)
+	{
+		StandNear(Player, FAfi->GetActorLocation(), FAfi->GetActorForwardVector(), 130.f);
+		MissionCheck(Mis->TalkTo(TEXT("AfiFest")) && Hud && (State->HasStoryFlag(TEXT("Afi_Together")) ? Hud->GetSubtitleEnglish().ToString().Contains(TEXT("in my shop")) : Hud->GetSubtitleEnglish().ToString().Contains(TEXT("stage banner")) || Hud->GetSubtitleEnglish().ToString().Contains(TEXT("do not sign"))), "AFI remembers your answer in her shop (you promised to stand with her)");
+		Mis->SkipScene(); Pump();
+		StandNear(Player, FAc->GetActorLocation(), FAc->GetActorForwardVector(), 130.f);
+		MissionCheck(Mis->TalkTo(TEXT("ACFest")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("survey maps")), "AC brought the old survey maps for the stage");
+		Mis->SkipScene(); Pump();
+		MissionCheck(!Mis->IsMissionCompleted(TEXT("M8_02")), "talking to AFI and AC does not finish M8_02 (it still needs the five guests)");
+	}
 	StandNear(Player, FMama->GetActorLocation(), FMama->GetActorForwardVector(), 130.f);
 	MissionCheck(Mis->TalkTo(TEXT("MamaFest")) && Hud && Hud->GetSubtitleEnglish().ToString().Contains(TEXT("field papers")), "Mama asks you to show his field papers");
 	Mis->SkipScene(); Pump();

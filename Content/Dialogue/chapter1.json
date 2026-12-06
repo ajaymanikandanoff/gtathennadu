@@ -3,60 +3,260 @@
   "scenes": {
     "AsviMorning": {
       "lines": [
-        { "speaker": "ASVI", "tamil": "ஓ, ராஜா எழுந்துட்டாரா? மணி என்னன்னு தெரியுமா?", "english": "Oh, the king has woken up? Do you even know what time it is?" },
-        { "speaker": "AJAY", "tamil": "சும்மா இரு அஸ்வி. முதல்ல ஒரு டீ வேணும்.", "english": "Be quiet, ASVI. First I need a tea." },
-        { "speaker": "ASVI", "tamil": "சரி சரி. ரஹ்மத் அக்கா கடைக்கு போ. நான் அப்புறம் வரேன்.", "english": "Fine, fine. Go to Modi akka's shop. I'll come later." }
+        {
+          "speaker": "ASVI",
+          "tamil": "ஓ, ராஜா எழுந்துட்டாரா? மணி என்னன்னு தெரியுமா?",
+          "english": "Oh, the king has woken up? Do you even know what time it is?"
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "சும்மா இரு அஸ்வி. முதல்ல ஒரு டீ வேணும்.",
+          "english": "Be quiet, ASVI. First I need a tea."
+        },
+        {
+          "speaker": "ASVI",
+          "tamil": "சரி சரி. ரஹ்மத் அக்கா கடைக்கு போ. நான் அப்புறம் வரேன்.",
+          "english": "Fine, fine. Go to Modi akka's shop. I'll come later."
+        }
       ]
     },
     "Rahmath_Tea": {
       "setFlag": "Talked_Rahmath",
       "lines": [
-        { "speaker": "Modi", "tamil": "வாப்பா அஜய்! காலைல டீ இல்லாம எங்க கிளம்பிட்ட?", "english": "Come, Ajay! Where are you off to without your morning tea?" },
-        { "speaker": "AJAY", "tamil": "ஒரு ஸ்ட்ராங் டீ அக்கா, சர்க்கரை கம்மியா.", "english": "One strong tea, akka, less sugar." },
-        { "speaker": "Modi", "tamil": "இந்தா, சூடா இருக்கு. ஊருக்குள்ள புது ஆளுங்க சுத்துறாங்க, கவனமா இரு.", "english": "Here, it's hot. Some new people have been wandering around town. Be careful." }
+        {
+          "speaker": "Modi",
+          "tamil": "வாப்பா அஜய்! காலைல டீ இல்லாம எங்க கிளம்பிட்ட?",
+          "english": "Come, Ajay! Where are you off to without your morning tea?"
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "ஒரு ஸ்ட்ராங் டீ அக்கா, சர்க்கரை கம்மியா.",
+          "english": "One strong tea, akka, less sugar."
+        },
+        {
+          "speaker": "Modi",
+          "tamil": "இந்தா, சூடா இருக்கு. ஊருக்குள்ள புது ஆளுங்க சுத்துறாங்க, கவனமா இரு.",
+          "english": "Here, it's hot. Some new people have been wandering around town. Be careful."
+        }
       ]
     },
     "Rahmath_Idle": {
       "lines": [
-        { "speaker": "Modi", "tamil": "டீ வேணும்னா கவுண்டர்ல ஆர்டர் பண்ணு.", "english": "If you want tea, order at the counter." }
+        {
+          "speaker": "Modi",
+          "tamil": "டீ வேணும்னா கவுண்டர்ல ஆர்டர் பண்ணு.",
+          "english": "If you want tea, order at the counter."
+        }
       ]
     },
     "Sheru_Garage": {
       "setFlag": "Talked_Sheru",
       "lines": [
-        { "speaker": "Sheru Bhai", "tamil": "அஜய்! உன் காரை ஃபுல் டேங்க் பண்ணி கேரேஜ்ல நிறுத்திட்டேன்.", "english": "Ajay! I filled up your car and parked it in your garage." },
-        { "speaker": "Sheru Bhai", "tamil": "தளுக் மாமா போன் பண்ணாரு. அவர் வயல்ல யாரோ கல்லு நட்டிருக்காங்களாம். அஸ்வியை கூட்டிட்டு போய் பாரு.", "english": "Mama phoned. Someone has planted a post in his field. Take ASVI along and have a look." },
-        { "speaker": "AJAY", "tamil": "சரி பாய், உடனே கிளம்புறோம்.", "english": "Okay, bhai, we'll leave right away." }
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "அஜய்! உன் காரை ஃபுல் டேங்க் பண்ணி கேரேஜ்ல நிறுத்திட்டேன்.",
+          "english": "Ajay! I filled up your car and parked it in your garage."
+        },
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "தளுக் மாமா போன் பண்ணாரு. அவர் வயல்ல யாரோ கல்லு நட்டிருக்காங்களாம். அஸ்வியை கூட்டிட்டு போய் பாரு.",
+          "english": "Mama phoned. Someone has planted a post in his field. Take ASVI along and have a look."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "சரி பாய், உடனே கிளம்புறோம்.",
+          "english": "Okay, bhai, we'll leave right away."
+        }
       ]
     },
     "Sheru_Idle": {
       "lines": [
-        { "speaker": "Sheru Bhai", "tamil": "கார் நல்லா ஓடுது. பாத்து ஓட்டு.", "english": "The car runs well. Drive carefully." }
+        {
+          "speaker": "Sheru Bhai",
+          "tamil": "கார் நல்லா ஓடுது. பாத்து ஓட்டு.",
+          "english": "The car runs well. Drive carefully."
+        }
       ]
     },
     "Mama_Stake": {
       "setFlag": "Talked_Mama",
       "lines": [
-        { "speaker": "Thaluk Pulak Thallaki Mama", "tamil": "வாடா மருமகனே! இங்க பாரு, நேத்து ராத்திரி யாரோ இந்த கல்லை நட்டுட்டு போயிருக்காங்க.", "english": "Come, nephew! Look, someone planted this post here last night." },
-        { "speaker": "AJAY", "tamil": "யாரு மாமா? எதுக்கு?", "english": "Who, Mama? Why?" },
-        { "speaker": "Thaluk Pulak Thallaki Mama", "tamil": "தெரியலடா. ஆனா இது நம்ம நிலம். போய் நல்லா பாரு, ஒரு போட்டோவும் எடுத்துக்கோ.", "english": "I don't know. But this is our land. Go and look carefully, and take a photo too." }
+        {
+          "speaker": "Thaluk Pulak Thallaki Mama",
+          "tamil": "வாடா மருமகனே! இங்க பாரு, நேத்து ராத்திரி யாரோ இந்த கல்லை நட்டுட்டு போயிருக்காங்க.",
+          "english": "Come, nephew! Look, someone planted this post here last night."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "யாரு மாமா? எதுக்கு?",
+          "english": "Who, Mama? Why?"
+        },
+        {
+          "speaker": "Thaluk Pulak Thallaki Mama",
+          "tamil": "தெரியலடா. ஆனா இது நம்ம நிலம். போய் நல்லா பாரு, ஒரு போட்டோவும் எடுத்துக்கோ.",
+          "english": "I don't know. But this is our land. Go and look carefully, and take a photo too."
+        }
       ]
     },
     "Mama_Idle": {
       "lines": [
-        { "speaker": "Thaluk Pulak Thallaki Mama", "tamil": "கவனமா இரு. ஏதோ சரியில்ல.", "english": "Be careful. Something isn't right." }
+        {
+          "speaker": "Thaluk Pulak Thallaki Mama",
+          "tamil": "கவனமா இரு. ஏதோ சரியில்ல.",
+          "english": "Be careful. Something isn't right."
+        }
       ]
     },
     "StakeExamine": {
       "setFlag": "Stake_Examined",
       "notice": "Clue: Sri Vengai Developers, Survey No. 214/B",
       "lines": [
-        { "speaker": "AJAY", "tamil": "ஸ்ரீ வேங்கை டெவலப்பர்ஸ்... சர்வே எண் 214/பி. யார் இவங்க?", "english": "Sri Vengai Developers... Survey No. 214/B. Who are these people?" }
+        {
+          "speaker": "AJAY",
+          "tamil": "ஸ்ரீ வேங்கை டெவலப்பர்ஸ்... சர்வே எண் 214/பி. யார் இவங்க?",
+          "english": "Sri Vengai Developers... Survey No. 214/B. Who are these people?"
+        }
       ]
     },
     "GarageDone": {
       "lines": [
-        { "speaker": "AJAY", "tamil": "இன்னைக்கு போதும். நாளைக்கு இதை பத்தி விசாரிக்கலாம்.", "english": "That's enough for today. We'll look into this tomorrow." }
+        {
+          "speaker": "AJAY",
+          "tamil": "இன்னைக்கு போதும். நாளைக்கு இதை பத்தி விசாரிக்கலாம்.",
+          "english": "That's enough for today. We'll look into this tomorrow."
+        }
+      ]
+    },
+    "Afi_Intro": {
+      "setFlag": "Talked_Afi",
+      "lines": [
+        {
+          "speaker": "AFI",
+          "tamil": "வாடா அஜய்! காலையிலேயே என் கடை பக்கம்? ஏதாவது கிழிஞ்சு போச்சா?",
+          "english": "Come in, Ajay! At my shop first thing in the morning? Did something tear?"
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "இல்ல அஃபி. நீ தான் மெசேஜ் பண்ணியே, ஒரு விஷயம் வந்திருக்குன்னு.",
+          "english": "No, Afi. You are the one who texted that something had come."
+        },
+        {
+          "speaker": "AFI",
+          "tamil": "ஆமா. அப்பா காலத்துல இருந்து இந்த கடை நிக்கற இடத்துக்கு ஒரு கடிதம் வந்திருக்கு. ஸ்ரீ வேங்கை டெவலப்பர்ஸ்னு போட்டிருக்கு.",
+          "english": "Yes. A letter came for the plot this shop has stood on since my father's time. It says Sri Vengai Developers."
+        },
+        {
+          "speaker": "AFI",
+          "tamil": "\"நிலத்தை வாங்க தயார், விலை பேசலாம்\"னு எழுதியிருக்கு. நாங்க விற்கவே இல்லையே!",
+          "english": "\"We are ready to buy the land, let us discuss a price.\" But we never put it up for sale!"
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "மாமா வயல்ல இருந்த கல்லுலயும் அதே பேரு தான்.",
+          "english": "The same name was on the stone in Mama's field."
+        },
+        {
+          "speaker": "AFI",
+          "tamil": "அப்போ என் கடை மட்டும் இல்ல போல. கேளு, சர்வே ஆபீஸ்ல ஏசினு ஒருத்தர் இருக்கார். அந்த ஆபீஸ்ல அவர் மட்டும் தான் நேர்மையான முகம்.",
+          "english": "So it is not only my shop. Listen, there is someone called AC at the survey office. He is the only honest face in that office."
+        },
+        {
+          "speaker": "AFI",
+          "tamil": "பழைய பஸ் ஸ்டாண்ட் பக்கத்துல இருக்கு. நான் அவருக்கு சொல்லிடறேன், நீ போ.",
+          "english": "It is near the old bus stand. I will tell him to expect you. Go."
+        }
+      ]
+    },
+    "Afi_Idle": {
+      "lines": [
+        {
+          "speaker": "AFI",
+          "tamil": "மிஷின் ஓடிட்டே இருக்கணும் அஜய். பேசிட்டே இருந்தா துணி தானா தைக்காது.",
+          "english": "The machine must keep running, Ajay. Cloth does not stitch itself while we talk."
+        }
+      ]
+    },
+    "Afi_Together": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "யாரும் உன் கடையை தொட மாட்டாங்க அஃபி. நாங்க இருக்கோம்.",
+          "english": "Nobody will touch your shop, Afi. We are here."
+        },
+        {
+          "speaker": "AFI",
+          "tamil": "இப்படி பேசினா அழுதுடுவேன்டா. சரி சரி, போ, ஏசியை பாரு.",
+          "english": "If you talk like that I will cry. Fine, fine, go and see AC."
+        }
+      ]
+    },
+    "Afi_Careful": {
+      "lines": [
+        {
+          "speaker": "AJAY",
+          "tamil": "எதுலயும் கையெழுத்து போடாத, பதிலும் எழுதாத. முதல்ல சரியா சரிபார்க்கலாம்.",
+          "english": "Do not sign anything and do not reply. Let us check it properly first."
+        },
+        {
+          "speaker": "AFI",
+          "tamil": "சரி, நீ சொன்னா கேட்கறேன். ஆனா வேகமா சரிபார்.",
+          "english": "Fine, I will listen to you. But check it quickly."
+        }
+      ]
+    },
+    "AC_Intro": {
+      "setFlag": "Talked_AC",
+      "notice": "AC can check any paper you find against the survey register.",
+      "lines": [
+        {
+          "speaker": "AC",
+          "tamil": "வணக்கம்... நீங்க அஜய் தானே? அஃபி போன் பண்ணாங்க.",
+          "english": "Vanakkam... You are Ajay, right? Afi called."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "ஆமா. நீங்க ஏசி?",
+          "english": "Yes. And you are AC?"
+        },
+        {
+          "speaker": "AC",
+          "tamil": "ஆமா. இங்க சர்வே ஆபீஸ்ல வரைபட உதவியாளர். என்னை யாரும் பெருசா கவனிக்க மாட்டாங்க.",
+          "english": "Yes. I am the drawing assistant here at the survey office. Nobody really notices me."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "மாமா வயல்ல ஒரு சர்வே கல் வந்துச்சு. அதுல ஸ்ரீ வேங்கை டெவலப்பர்ஸ்னு இருக்கு. இது உங்க பதிவேட்டுல இருக்கா?",
+          "english": "A survey stone appeared in Mama's field. It says Sri Vengai Developers. Is it in your register?"
+        },
+        {
+          "speaker": "AC",
+          "tamil": "நான் பார்த்துட்டேன். அந்த கல்லோட எண் எஸ்.வி. நூற்றுப் பதினாலு. அந்த எண் எங்க பதிவேட்டுலயே இல்ல.",
+          "english": "I checked. That stone's number is SV-114. That number is not in our register at all."
+        },
+        {
+          "speaker": "AC",
+          "tamil": "அப்படின்னா அது அரசு அளவீடு இல்ல. யாரோ போலியா போட்ட குறி.",
+          "english": "Then it is not a government survey mark. Someone planted a fake."
+        },
+        {
+          "speaker": "AC",
+          "tamil": "இதை வெளியில சொல்லாதீங்க. ஸ்ரீ வேங்கையோட ஒரு எழுத்தர் போன வாரம் வந்து பழைய வரைபடங்களை கேட்டுட்டு போனார்.",
+          "english": "Do not say this outside. A clerk from Sri Vengai came last week and asked for the old maps."
+        },
+        {
+          "speaker": "AC",
+          "tamil": "என்ன கிடைச்சாலும் கொண்டு வாங்க. ஒவ்வொரு காகிதத்தையும் நான் பதிவேட்டோட ஒப்பிடறேன்.",
+          "english": "Whatever you find, bring it to me. I will compare every paper with the register."
+        }
+      ]
+    },
+    "AC_Idle": {
+      "lines": [
+        {
+          "speaker": "AC",
+          "tamil": "பதிவேட்டுல புதுசா எதாவது வந்தா சொல்றேன் அஜய்.",
+          "english": "If anything new turns up in the register, I will tell you, Ajay."
+        }
       ]
     }
   },
@@ -64,22 +264,66 @@
     "Rahmath": {
       "name": "Modi",
       "talks": [
-        { "requiresMission": "M1_02", "unlessFlag": "Talked_Rahmath", "scene": "Rahmath_Tea" },
-        { "scene": "Rahmath_Idle" }
+        {
+          "requiresMission": "M1_02",
+          "unlessFlag": "Talked_Rahmath",
+          "scene": "Rahmath_Tea"
+        },
+        {
+          "scene": "Rahmath_Idle"
+        }
       ]
     },
     "Sheru": {
       "name": "Sheru Bhai",
       "talks": [
-        { "requiresMission": "M1_02", "unlessFlag": "Talked_Sheru", "scene": "Sheru_Garage" },
-        { "scene": "Sheru_Idle" }
+        {
+          "requiresMission": "M1_02",
+          "unlessFlag": "Talked_Sheru",
+          "scene": "Sheru_Garage"
+        },
+        {
+          "scene": "Sheru_Idle"
+        }
       ]
     },
     "Mama": {
       "name": "Thaluk Pulak Thallaki Mama",
       "talks": [
-        { "requiresMission": "M1_04", "unlessFlag": "Talked_Mama", "scene": "Mama_Stake" },
-        { "scene": "Mama_Idle" }
+        {
+          "requiresMission": "M1_04",
+          "unlessFlag": "Talked_Mama",
+          "scene": "Mama_Stake"
+        },
+        {
+          "scene": "Mama_Idle"
+        }
+      ]
+    },
+    "Afi": {
+      "name": "AFI",
+      "talks": [
+        {
+          "requiresMission": "M1_06",
+          "unlessFlag": "Talked_Afi",
+          "scene": "Afi_Intro"
+        },
+        {
+          "scene": "Afi_Idle"
+        }
+      ]
+    },
+    "AC": {
+      "name": "AC",
+      "talks": [
+        {
+          "requiresMission": "M1_07",
+          "unlessFlag": "Talked_AC",
+          "scene": "AC_Intro"
+        },
+        {
+          "scene": "AC_Idle"
+        }
       ]
     }
   }

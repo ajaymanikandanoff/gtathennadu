@@ -4,7 +4,7 @@
   "title": "Then Mann",
   "missions": [
     {
-      "id": "M8_01",
+      "id": "M8_01", "messages": [{"from": "Afi", "text": "The stage banner is done. Come and see it, I did not sleep. - Afi"}],
       "title": "Festival Eve",
       "next": "M8_02",
       "reward": 100,

@@ -4,7 +4,8 @@ Names are compulsory: AJAY, ASVI, AFI. Everyone else below is **fictional** unle
 ## Main
 **AJAY** – Playable lead. Funny, curious, brave, impulsive, loves vehicles. Light crush on ASVI (shy reactions, teasing). Pixel-style phone. Default: casual shirt + jeans. Face/hair from reference photo ❓(photo needed).
 **ASVI** – Independent, sharp, caring, teases AJAY. Own ambition and storyline (research/journalism-minded). Realme-style phone. Default: casual top + jeans. Face from reference photo ❓.
-**AFI** – ❓ role and photo needed. Placeholder: close friend/neighbour with her own mission arc (family business, e.g. a bakery/tailoring shop that is being pressured). Distinct look/voice from ASVI.
+**AFI** – OWNER DECISION (2026-12-06): a girl, a supporting story character like Sheru Bhai, NOT playable. Built as: AJAY's and ASVI's close friend in Tenkasi who runs her late father's tailoring shop ("Afi Tailors", near the tea stall) on a plot Sri Vengai Developers wants to buy; Nurse Raakamma is her cousin. The tailoring-shop idea, her sharp teasing humour and the cousin link are MY story choices (the owner gave only "girl, support, story character"); tell me to change them. Photo/look still needed (last phase).
+**AC** – OWNER DECISION (2026-12-06): a boy, a friendly ally, a story character with the name "AC" (what AC stands for is not decided). Built as: a shy drawing assistant at the Tenkasi survey office beside the Old Bus Stand, the only honest face there; he proves the survey stone SV-114 is not in the register. The job, the personality and the plot role are MY choices, to be changed on request.
 **Sheru Bhai** – ❓ role needed. Placeholder: street-smart garage/vehicle mentor with a big heart; recurring in vehicle missions.
 **Thaluk Pulak Thallaki Mama** – ❓ role needed. Placeholder: comic village elder whose field is the first land-grab target; loved by everyone; full name always used.
 

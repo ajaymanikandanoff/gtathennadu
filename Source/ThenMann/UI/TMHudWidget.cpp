@@ -4,10 +4,13 @@
 
 #include "Blueprint/WidgetTree.h"
 #include "Characters/TMCharacter.h"
+#include "Components/Border.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
+#include "Components/VerticalBox.h"
+#include "Components/VerticalBoxSlot.h"
 #include "Engine/GameInstance.h"
 #include "GameFramework/PlayerController.h"
 #include "Interaction/TMInteractable.h"
@@ -62,7 +65,7 @@ bool UTMHudWidget::Initialize()
 	ObjectiveBlock = MakeText(WidgetTree, Root, TEXT("Objective"), 18, FVector2D(0, 0), FVector2D(0, 0), FVector2D(30, 60));
 	MoneyBlock = MakeText(WidgetTree, Root, TEXT("Money"), 22, FVector2D(1, 0), FVector2D(1, 0), FVector2D(-30, 24));
 	NotifyBlock = MakeText(WidgetTree, Root, TEXT("Notify"), 22, FVector2D(0.5, 0), FVector2D(0.5, 0), FVector2D(0, 70));
-	PromptBlock = MakeText(WidgetTree, Root, TEXT("Prompt"), 24, FVector2D(0.5, 1), FVector2D(0.5, 1), FVector2D(0, -140));
+	PromptBlock = MakeText(WidgetTree, Root, TEXT("Prompt"), 24, FVector2D(0.5, 1), FVector2D(0.5, 1), FVector2D(0, -200));
 	HealthBar = MakeBar(WidgetTree, Root, TEXT("Health"), FLinearColor(0.85f, 0.15f, 0.15f), FVector2D(30, -64), FVector2D(260, 18));
 	StaminaBar = MakeBar(WidgetTree, Root, TEXT("Stamina"), FLinearColor(0.95f, 0.8f, 0.2f), FVector2D(30, -38), FVector2D(260, 12));
 
@@ -82,12 +85,38 @@ bool UTMHudWidget::Initialize()
 	WaypointBlock->SetColorAndOpacity(FSlateColor(FLinearColor(1.f, 0.85f, 0.3f)));
 	WaypointBlock->SetVisibility(ESlateVisibility::Collapsed);
 
-	// Subtitles sit above the interaction prompt: speaker, Tamil line, English line.
-	SubtitleSpeakerBlock = MakeText(WidgetTree, Root, TEXT("SubSpeaker"), 18, FVector2D(0.5, 1), FVector2D(0.5, 1), FVector2D(0, -300));
-	SubtitleTamilBlock = MakeText(WidgetTree, Root, TEXT("SubTamil"), 26, FVector2D(0.5, 1), FVector2D(0.5, 1), FVector2D(0, -262));
-	SubtitleTamilBlock->SetFont(TMFonts::Tamil(26));
-	SubtitleEnglishBlock = MakeText(WidgetTree, Root, TEXT("SubEnglish"), 22, FVector2D(0.5, 1), FVector2D(0.5, 1), FVector2D(0, -218));
+	// Subtitles sit at the bottom of the screen, on a dark strip: speaker, Tamil line, English line. Long lines wrap at 860 px instead of
+	// running off the screen, and the strip grows upwards with the number of lines.
+	SubtitleBox = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("SubBox"));
+	SubtitleBox->SetBrushColor(FLinearColor(0.f, 0.f, 0.f, 0.5f));
+	SubtitleBox->SetPadding(FMargin(20.f, 8.f, 20.f, 10.f));
+	UVerticalBox* SubLines = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("SubLines"));
+	SubtitleBox->SetContent(SubLines);
+	UCanvasPanelSlot* SubSlot = Root->AddChildToCanvas(SubtitleBox);
+	SubSlot->SetAnchors(FAnchors(0.5f, 1.f));
+	SubSlot->SetAlignment(FVector2D(0.5f, 1.f));
+	SubSlot->SetPosition(FVector2D(0.f, -28.f));
+	SubSlot->SetAutoSize(true);
+	auto SubLine = [&](const TCHAR* Name, int32 Size) -> UTextBlock*
+	{
+		UTextBlock* T = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), Name);
+		FSlateFontInfo Font = T->GetFont(); Font.Size = Size; T->SetFont(Font);
+		T->SetColorAndOpacity(FSlateColor(FLinearColor::White));
+		T->SetShadowOffset(FVector2D(1.f, 1.f));
+		T->SetShadowColorAndOpacity(FLinearColor(0.f, 0.f, 0.f, 0.8f));
+		T->SetAutoWrapText(true);
+		T->SetWrapTextAt(860.f);
+		T->SetJustification(ETextJustify::Center);
+		UVerticalBoxSlot* VS = SubLines->AddChildToVerticalBox(T);
+		VS->SetHorizontalAlignment(HAlign_Center);
+		return T;
+	};
+	SubtitleSpeakerBlock = SubLine(TEXT("SubSpeaker"), 18);
+	SubtitleTamilBlock = SubLine(TEXT("SubTamil"), 24);
+	SubtitleTamilBlock->SetFont(TMFonts::Tamil(24));
+	SubtitleEnglishBlock = SubLine(TEXT("SubEnglish"), 20);
 	SubtitleSpeakerBlock->SetColorAndOpacity(FSlateColor(FLinearColor(1.f, 0.85f, 0.3f)));
+	SubtitleBox->SetVisibility(ESlateVisibility::Collapsed);
 
 	PromptBlock->SetVisibility(ESlateVisibility::Collapsed);
 	NotifyBlock->SetVisibility(ESlateVisibility::Collapsed);
@@ -111,6 +140,7 @@ void UTMHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 		SubtitleTimeLeft -= InDeltaTime;
 		if (SubtitleTimeLeft <= 0.f)
 		{
+			SubtitleBox->SetVisibility(ESlateVisibility::Collapsed);
 			SubtitleSpeakerBlock->SetVisibility(ESlateVisibility::Collapsed);
 			SubtitleTamilBlock->SetVisibility(ESlateVisibility::Collapsed);
 			SubtitleEnglishBlock->SetVisibility(ESlateVisibility::Collapsed);
@@ -198,6 +228,7 @@ void UTMHudWidget::ShowSubtitle(FText Speaker, FText Tamil, FText English, float
 	SubtitleSpeakerBlock->SetText(Speaker);
 	SubtitleTamilBlock->SetText(Tamil);
 	SubtitleEnglishBlock->SetText(English);
+	SubtitleBox->SetVisibility(ESlateVisibility::HitTestInvisible);
 	SubtitleSpeakerBlock->SetVisibility(ESlateVisibility::HitTestInvisible);
 	SubtitleTamilBlock->SetVisibility(Tamil.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 	SubtitleEnglishBlock->SetVisibility(English.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);

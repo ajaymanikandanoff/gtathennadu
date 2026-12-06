@@ -473,6 +473,41 @@
           "english": "The envelope was heavy. But your heart was heavier."
         }
       ]
+    },
+    "Afi_Festival": {
+      "setFlag": "Afi_Festival_Done",
+      "lines": [
+        {
+          "speaker": "AFI",
+          "tamil": "திருவிழாவுக்கு உங்க ரெண்டு பேருக்கும் குர்தா தைச்சு வச்சிருக்கேன். வெள்ளிக்கிழமைக்குள்ள வந்து வாங்கிக்கோ.",
+          "english": "I have stitched kurtas for you both for the festival. Collect them before Friday."
+        },
+        {
+          "speaker": "AJAY",
+          "tamil": "எவ்வளவு ஆகும்?",
+          "english": "How much will it be?"
+        },
+        {
+          "speaker": "AFI",
+          "tamil": "திருவிழா முடிஞ்சதும் டீ வாங்கி கொடு. அதான் கூலி.",
+          "english": "Buy me a tea after the festival. That is the wage."
+        }
+      ]
+    },
+    "AC_Notice": {
+      "setFlag": "AC_Notice_Done",
+      "lines": [
+        {
+          "speaker": "AC",
+          "tamil": "அந்த அறிவிப்பு பலகையோட வரிசை எண்ணை பார்த்தேன் அஜய். அதே எஸ்.வி. வரிசை தான், அதே போலி எண்.",
+          "english": "I saw the serial number on that notice board, Ajay. It is the same SV series, the same fake numbering."
+        },
+        {
+          "speaker": "AC",
+          "tamil": "இரண்டும் ஒரே ஆளோட வேலை. இதை மாமாவோட பழைய பத்திரத்தோட ஒப்பிட்டா நிரூபிக்கலாம்.",
+          "english": "Both are one person's work. If we compare it with Mama's old deed, we can prove it."
+        }
+      ]
     }
   },
   "npcs": {
@@ -567,6 +602,26 @@
         },
         {
           "scene": "Murugesan_Idle"
+        }
+      ]
+    },
+    "Afi": {
+      "name": "AFI",
+      "talks": [
+        {
+          "requiresMission": "M2_01",
+          "unlessFlag": "Afi_Festival_Done",
+          "scene": "Afi_Festival"
+        }
+      ]
+    },
+    "AC": {
+      "name": "AC",
+      "talks": [
+        {
+          "requiresMission": "M2_04",
+          "unlessFlag": "AC_Notice_Done",
+          "scene": "AC_Notice"
         }
       ]
     }

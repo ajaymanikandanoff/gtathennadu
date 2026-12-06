@@ -150,6 +150,20 @@ npc('NPC_Rahmath', 'Rahmath', 'Modi', 'afi', *wp(tx, ty, tyaw, 150, 470), tyaw) 
 sx, sy = wp(tx, ty, tyaw, 330, 900)
 npc('NPC_Sheru', 'Sheru', 'Sheru Bhai', 'ajay', sx, sy, tyaw)                                    # beside the stall
 
+# ---------------------------------------------------------------- AFI's tailoring shop (13 m along the street from the tea stall; the whole box was
+# checked against the building footprints: 0 blocked). A stand-in box shop like the tea stall; AFI is a friend and supporting character.
+AFI_Y = -2550
+rbox('Afi_Floor', tx, ty, tyaw, -350, 500, -3250, -1850, 0, 8, 'pavement')
+rbox('Afi_BackWall', tx, ty, tyaw, -370, -350, -3250, -1850, 0, 330, 'shop4')
+rbox('Afi_SideWall_L', tx, ty, tyaw, -350, 350, -3260, -3240, 0, 330, 'shop4')
+rbox('Afi_SideWall_R', tx, ty, tyaw, -350, 350, -1860, -1840, 0, 330, 'shop4')
+rbox('Afi_Roof', tx, ty, tyaw, -400, 500, -3300, -1800, 330, 360, 'teared')
+rbox('Afi_Sign', tx, ty, tyaw, 490, 510, -3300, -1800, 360, 460, 'bus2')
+rbox('Afi_Table', tx, ty, tyaw, -250, -100, -3100, -2000, 0, 90, 'wood')
+rbox('Afi_Machine', tx, ty, tyaw, -230, -130, -2700, -2500, 90, 150, 'pole')
+rbox('Afi_ClothRoll', tx, ty, tyaw, -250, -170, -2300, -2150, 90, 130, 'bus')
+npc('NPC_Afi', 'Afi', 'AFI', 'afi', *wp(tx, ty, tyaw, 330, AFI_Y), tyaw)                          # in front of the table, facing the street
+
 # ---------------------------------------------------------------- the temple (real outline; tower and sanctum are stand-ins)
 poly = WORLD['temple']['poly']
 em = WORLD['temple']['entranceMid']
@@ -260,6 +274,18 @@ board.set_editor_property('tags', [unreal.Name('ForgedNotice')])
 board.set_editor_property('scene_id', unreal.Name('NoticeExamine'))
 board.set_editor_property('photo_flag', unreal.Name('Photo_Notice'))
 board.set_editor_property('prompt_text', unreal.Text('Read the notice'))
+
+# AC's survey office: across the Old Bus Stand from the notice board (box checked against the building footprints: 0 blocked)
+rbox('Survey_Floor', nbx, nby, nyaw, -520, 520, -1750, -850, 0, 8, 'pavement')
+rbox('Survey_BackWall', nbx, nby, nyaw, -540, 540, -1770, -1750, 0, 340, 'stone')
+rbox('Survey_SideWall_L', nbx, nby, nyaw, -540, -520, -1760, -840, 0, 340, 'stone')
+rbox('Survey_SideWall_R', nbx, nby, nyaw, 520, 540, -1760, -840, 0, 340, 'stone')
+rbox('Survey_Roof', nbx, nby, nyaw, -580, 580, -1800, -800, 340, 370, 'bus2')
+rbox('Survey_Sign', nbx, nby, nyaw, -300, 300, -850, -830, 280, 330, 'templelight')
+rbox('Survey_Desk', nbx, nby, nyaw, -400, 400, -1650, -1450, 0, 90, 'wood')
+rbox('Survey_MapTable', nbx, nby, nyaw, -300, 300, -1400, -1100, 0, 80, 'stone')
+_acx, _acy = wp(nbx, nby, nyaw, -200, -700)
+npc('NPC_AC', 'AC', 'AC', 'ajay', _acx, _acy, nyaw + 90)
 try:
     bm = mat('templelight')
     if bm:
@@ -289,7 +315,7 @@ gate_x, gate_y = em[0] + ox * 1000, em[1] + oy * 1000
 npc('NPC_Murugesan', 'Murugesan', 'Aadithya', 'ajay', em[0] + ox * 1800 - oy * 500, em[1] + oy * 1800 + ox * 500, gyaw + 180)
 
 # Chapter 8 (Then Mann): the festival guests wait on the open ground outside the temple gate (local +X outwards, +Y left; every spot was
-# checked against the building footprints: 0 blocked). All of them are fictional stand-ins who "came home" for the festival; AFI is not used.
+# checked against the building footprints: 0 blocked). All of them are fictional stand-ins who "came home" for the festival; AFI and AC come as well.
 def temple_npc(label, npc_id, display, who, lx, ly):
     npc(label, npc_id, display, who, em[0] + ox * lx - oy * ly, em[1] + oy * lx + ox * ly, gyaw + 180)
 temple_npc('NPC_PriyaFest', 'PriyaFest', 'Kaviya', 'afi', 1800, -1500)
@@ -302,6 +328,9 @@ temple_npc('NPC_VarmanFest', 'VarmanFest', 'Mookaiyan', 'ajay', 4400, 500)
 temple_npc('NPC_JillFest', 'JillFest', 'Jill', 'ajay', 4400, 1500)
 temple_npc('NPC_JungFest', 'JungFest', 'Jung', 'ajay', 5000, 500)
 temple_npc('NPC_JakFest', 'JakFest', 'Jak', 'ajay', 4400, -500)
+# AFI and AC come to the festival too (spots checked against the building footprints and against the tea stall and Afi's shop: free)
+temple_npc('NPC_AfiFest', 'AfiFest', 'AFI', 'afi', 3000, -1500)
+temple_npc('NPC_ACFest', 'ACFest', 'AC', 'ajay', 3800, 2000)
 
 # ---------------------------------------------------------------- Chapter 3 places (Madurai Nights)
 # Every site below sits beside a REAL Madurai road point (from Content/World/madurai_world.json, checked against the building
@@ -510,6 +539,8 @@ for dest_id, x, y, radius in (('TeaShop', A['teaRoad'][0], A['teaRoad'][1], 500.
                               ('Courtallam', A['courtallamRoad'][0], A['courtallamRoad'][1], 600.0),
                               ('MamaField', A['fieldMarker'][0], A['fieldMarker'][1], 600.0),
                               ('M_AsviMeet', 600, 330, 450.0), ('M_GarageParking', -250, 300, 320.0),
+                              ('M_AfiShop', wp(tx, ty, tyaw, 520, AFI_Y)[0], wp(tx, ty, tyaw, 520, AFI_Y)[1], 500.0),
+                              ('M_SurveyOffice', wp(nbx, nby, nyaw, 600, -600)[0], wp(nbx, nby, nyaw, 600, -600)[1], 400.0),
                               ('M_OldBusStand', nbx, nby, 600.0), ('M_TempleGate', gate_x, gate_y, 700.0),
                               ('M_CricketGround', CRICKET[0] - 1500, CRICKET[1], 800.0), ('M_PumpHouse', PUMP[0] + 800, PUMP[1], 700.0),
                               ('M_MaduraiArrival', M_ARR[0], M_ARR[1], 600.0), ('M_Showroom', M_SHOW[0], M_SHOW[1], 800.0),

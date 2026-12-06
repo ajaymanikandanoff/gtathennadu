@@ -74,6 +74,7 @@ struct FTMMissionDef
 	int32 SaveSlot = -1;      // autosave slot used on completion (-1 = none)
 	FName CompleteFlag;
 	FString StartMessageText; // phone message from ASVI when the mission starts (optional)
+	TArray<TPair<FName, FString>> StartMessages;   // more phone messages (sender id, text) sent when the mission starts; "messages" in the JSON, for example from Afi or AC
 	FString EndObjective;     // objective text if no mission follows
 	FName CutsceneOnStart;    // video (C01..C05) played when the mission starts
 	TArray<FName> UnlockClothing;   // wardrobe items given when the mission completes
@@ -130,6 +131,8 @@ public:
 	/** Plays a named scene (subtitles line by line). False if unknown or one is already playing. */
 	UFUNCTION(BlueprintCallable, Category = "Missions") bool PlayScene(FName SceneId);
 	UFUNCTION(BlueprintPure, Category = "Missions") bool IsScenePlaying() const { return bScenePlaying; }
+	/** The English subtitle of line Index of a scene (empty when there is no such scene or line); used by tests to check later lines of a scene. */
+	UFUNCTION(BlueprintPure, Category = "Missions") FText GetSceneEnglishLine(FName SceneId, int32 Index) const;
 	/** Finishes the current scene at once (sets its flag). Used by tests and to skip dialogue. */
 	UFUNCTION(BlueprintCallable, Category = "Missions") void SkipScene();
 

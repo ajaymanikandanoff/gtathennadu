@@ -49,7 +49,7 @@
       ]
     },
     {
-      "id": "M6_04",
+      "id": "M6_04", "messages": [{"from": "AC", "text": "Ajay, I pulled the dispatch sheets from the register. Someone you know signed them. Call me when you are safe. - AC"}],
       "title": "The Night Road",
       "next": "M6_05",
       "reward": 250,

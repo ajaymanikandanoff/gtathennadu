@@ -4,7 +4,7 @@
   "title": "Kadalpuram",
   "missions": [
     {
-      "id": "M7_01",
+      "id": "M7_01", "messages": [{"from": "Afi", "text": "Sea air! Of course you went without me. Bring me a shell. - Afi"}],
       "title": "The Coast",
       "next": "M7_02",
       "reward": 100,

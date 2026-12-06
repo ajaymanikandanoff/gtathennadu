@@ -4,7 +4,7 @@
   "title": "Nambikkai",
   "missions": [
     {
-      "id": "M5_01",
+      "id": "M5_01", "messages": [{"from": "Afi", "text": "ASVI told me the good news! I am so proud of her. Tell her the tailor says congratulations. - Afi"}],
       "title": "A Good Piece of News",
       "next": "M5_02",
       "reward": 100,

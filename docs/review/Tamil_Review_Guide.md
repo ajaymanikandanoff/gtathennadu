@@ -22,7 +22,9 @@ Do not change the ID, File, Where, Speaker, English or "Tamil (current)" columns
 ## Names and their Tamil spelling (also in `docs/13_Character_Names.md`)
 | English | Tamil used |
 |---|---|
-| AJAY / ASVI / AFI | அஜய் / ஆஸ்வி / (AFI not used in dialogue) |
+| AJAY / ASVI | அஜய் / ஆஸ்வி |
+| AFI (girl, tailor, supporting character, new 2026-12-06) | அஃபி (my draft spelling; please confirm) |
+| AC (boy, survey-office assistant, new 2026-12-06) | ஏசி (my draft spelling; please confirm) |
 | Sheru Bhai | ஷேரு |
 | Thaluk Pulak Thallaki Mama | மாமா |
 | Modi | மோடி |

@@ -2,7 +2,7 @@
 
 How to use: fill in "New English" and, if you can, "New Tamil" for any name you want changed (leave blank to keep it). Then tell me, and I will replace it everywhere (dialogue, mission text, NPC name tags, tests, docs) and rebuild. If you give only the English name, I will write a Tamil spelling myself and you can check it.
 
-AJAY, ASVI and AFI are your compulsory names and are not in the list to change.
+AJAY, ASVI and AFI are your compulsory names and are not in the list to change. AC is the new story character you added (a boy, friendly ally); his Tamil spelling is ஏசி (draft), AFI is அஃபி (draft). Both Tamil spellings need the native speaker's check.
 
 The Tamil spellings below are my draft (the user gave English names only). They need a check by a fluent Tamil speaker.
 
