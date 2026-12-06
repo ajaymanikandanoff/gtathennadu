@@ -3707,6 +3707,15 @@ void ATMGameMode::RunLookSelfTest()
 			UE_LOG(LogTemp, Display, TEXT("TM LOOK measured: %s has %d face/hair parts, body skin %s"), *Who, L ? L->GetPartCount() : -1, L ? *L->GetSkinColour().ToString() : TEXT("-"));
 			LookCheck(L && L->HasPart("EyeWhiteL") && L->HasPart("EyeWhiteR") && L->HasPart("IrisL") && L->HasPart("IrisR"), "has two eyes (white and iris)");
 			LookCheck(L && L->HasPart("Nose") && L->HasPart("LipUpper") && L->HasPart("LipLower") && L->HasPart("BrowL") && L->HasPart("BrowR") && L->HasPart("EarL"), "has a nose, mouth, brows and ears");
+			LookCheck(L && L->HasPart("LidUpperL") && L->HasPart("LidUpperR") && L->HasPart("PupilL") && L->HasPart("NostrilL") && L->HasPart("MouthLine"), "has eyelids, pupils, nostrils and a mouth line");
+			if (L && L->GetPart("LidUpperL"))
+			{
+				L->SetEyelidClosure(0.f); const float OpenZ = L->GetPart("LidUpperL")->GetComponentLocation().Z;
+				L->SetEyelidClosure(1.f); const float ShutZ = L->GetPart("LidUpperL")->GetComponentLocation().Z;
+				L->SetEyelidClosure(0.f);
+				UE_LOG(LogTemp, Display, TEXT("TM LOOK measured: %s eyelid drops %.2f cm when it blinks"), *Who, OpenZ - ShutZ);
+				LookCheck(OpenZ - ShutZ > 0.8f && OpenZ - ShutZ < 3.f, "the upper eyelid comes down about a centimetre and a half when the eye closes");
+			}
 			UMaterialInterface* Mat0 = C->GetMesh()->GetMaterial(0);
 			LookCheck(Mat0 && Mat0->GetBaseMaterial() && Mat0->GetBaseMaterial()->GetName() == TEXT("M_NpcSkin"), "the body wears the skin material (not the mannequin grey)");
 			FLinearColor Skin = FLinearColor::Black;
