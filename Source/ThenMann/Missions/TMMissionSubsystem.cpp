@@ -1,4 +1,5 @@
 #include "Missions/TMMissionSubsystem.h"
+#include "Audio/TMVoiceSubsystem.h"
 #include "Cutscenes/TMCutsceneSubsystem.h"
 
 #include "Characters/TMCharacter.h"
@@ -179,6 +180,7 @@ void UTMMissionSubsystem::LoadData()
 				const TSharedPtr<FJsonObject> O = Pair.Value->AsObject();
 				if (!O.IsValid()) { continue; }
 				FTMScene Sc;
+				Sc.Chapter = Chapter;
 				Sc.SetFlag = FName(*Str(O, TEXT("setFlag")));
 				Sc.Notice = Str(O, TEXT("notice"));
 				const TArray<TSharedPtr<FJsonValue>>* Lines = nullptr;
@@ -626,6 +628,20 @@ bool UTMMissionSubsystem::TalkTo(FName NpcId)
 	return false;
 }
 
+void UTMMissionSubsystem::CountVoicedLines(int32& OutVoiced, int32& OutTotal) const
+{
+	OutVoiced = 0; OutTotal = 0;
+	const UTMVoiceSubsystem* Voice = GetWorld() ? GetWorld()->GetSubsystem<UTMVoiceSubsystem>() : nullptr;
+	for (const TPair<FName, FTMScene>& P : Scenes)
+	{
+		for (int32 i = 0; i < P.Value.Lines.Num(); ++i)
+		{
+			++OutTotal;
+			if (Voice && Voice->HasLine(P.Value.Chapter, UTMVoiceSubsystem::MakeLineId(P.Value.Chapter, P.Key.ToString(), i))) { ++OutVoiced; }
+		}
+	}
+}
+
 bool UTMMissionSubsystem::PlayScene(FName SceneId)
 {
 	const FTMScene* Sc = Scenes.Find(SceneId);
@@ -643,17 +659,26 @@ void UTMMissionSubsystem::ShowSceneLine()
 	const FTMScene* Sc = Scenes.Find(PlayingScene);
 	if (!Sc || !Sc->Lines.IsValidIndex(SceneLine)) { EndScene(); return; }
 	const FTMMissionLine& L = Sc->Lines[SceneLine];
+	// A recorded voice line (if there is one) plays with its subtitle; a longer recording keeps the subtitle up until it ends.
+	float Hold = 5.2f;
+	if (UTMVoiceSubsystem* Voice = GetWorld()->GetSubsystem<UTMVoiceSubsystem>())
+	{
+		const float Secs = Voice->PlayLine(Sc->Chapter, UTMVoiceSubsystem::MakeLineId(Sc->Chapter, PlayingScene.ToString(), SceneLine));
+		Hold = FMath::Max(Hold, Secs + 0.6f);
+	}
+	CurrentLineSeconds = Hold;
 	if (const ATMPlayerController* PC = Cast<ATMPlayerController>(UGameplayStatics::GetPlayerController(GetWorld(), 0)))
 	{
-		if (UTMHudWidget* Hud = PC->GetHudWidget()) { Hud->ShowSubtitle(FText::FromString(L.Speaker), L.Tamil, L.English, 5.f); }
+		if (UTMHudWidget* Hud = PC->GetHudWidget()) { Hud->ShowSubtitle(FText::FromString(L.Speaker), L.Tamil, L.English, Hold - 0.2f); }
 	}
 	++SceneLine;
-	GetWorld()->GetTimerManager().SetTimer(SceneTimer, this, &UTMMissionSubsystem::ShowSceneLine, 5.2f, false);
+	GetWorld()->GetTimerManager().SetTimer(SceneTimer, this, &UTMMissionSubsystem::ShowSceneLine, Hold, false);
 }
 
 void UTMMissionSubsystem::EndScene()
 {
 	GetWorld()->GetTimerManager().ClearTimer(SceneTimer);
+	if (UTMVoiceSubsystem* Voice = GetWorld()->GetSubsystem<UTMVoiceSubsystem>()) { Voice->StopLine(); }
 	const FTMScene* Sc = Scenes.Find(PlayingScene);
 	bScenePlaying = false;
 	if (!Sc) { return; }

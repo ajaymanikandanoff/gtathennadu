@@ -75,6 +75,11 @@ public:
 	// Settings
 	UFUNCTION(BlueprintCallable, Category = "Phone") void ToggleTamilSubtitles();
 	UFUNCTION(BlueprintCallable, Category = "Phone") void ToggleEnglishSubtitles();
+	UFUNCTION(BlueprintCallable, Category = "Phone") void ToggleVoices();
+	/** Voice volume steps through 100%, 75%, 50%, 25%, then back to 100%. */
+	UFUNCTION(BlueprintCallable, Category = "Phone") void CycleVoiceVolume();
+	UFUNCTION(BlueprintPure, Category = "Phone") FText GetSettingsVoiceLabel() const;
+	UFUNCTION(BlueprintPure, Category = "Phone") FText GetSettingsVolumeLabel() const;
 
 	// Read-outs (UI text) used by tests and screen readers
 	UFUNCTION(BlueprintPure, Category = "Phone") FText GetStatusBarTime() const;
@@ -95,6 +100,8 @@ public:
 	UFUNCTION() void OnApp6() { OpenScreen(ETMPhoneScreen::Map); }
 	UFUNCTION() void OnApp7() { OpenScreen(ETMPhoneScreen::Music); }
 	UFUNCTION() void OnApp8() { OpenScreen(ETMPhoneScreen::Settings); }
+	UFUNCTION() void OnToggleVoices() { ToggleVoices(); }
+	UFUNCTION() void OnCycleVolume() { CycleVoiceVolume(); }
 	UFUNCTION() void OnBack() { GoBackOrClose(); }
 	UFUNCTION() void OnHome() { GoHome(); }
 	UFUNCTION() void OnCall0() { CallContactAt(0); }
@@ -163,6 +170,8 @@ protected:
 	UPROPERTY() TArray<TObjectPtr<UTextBlock>> MapLabels;
 	UPROPERTY() TObjectPtr<UTextBlock> SettingsTamil;
 	UPROPERTY() TObjectPtr<UTextBlock> SettingsEnglish;
+	UPROPERTY() TObjectPtr<UTextBlock> SettingsVoice;
+	UPROPERTY() TObjectPtr<UTextBlock> SettingsVolume;
 	UPROPERTY() TObjectPtr<UTextBlock> MusicText;
 	UPROPERTY() TObjectPtr<UTextBlock> NotificationsSummaryBlock;
 	UPROPERTY() TObjectPtr<UTextBlock> CalendarSummaryBlock;

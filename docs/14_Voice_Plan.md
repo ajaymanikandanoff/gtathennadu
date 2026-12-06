@@ -1,6 +1,13 @@
 # 14 - Voice plan
 
-Status: PLAN ONLY (2026-12-06). The game has no voice at all today: every line is a Tamil subtitle with an English subtitle under it. Nothing in this plan has been built except the recording-script export (`tools/voice_script_export.py`), and nothing has been downloaded, installed or paid for.
+Status (2026-12-06): the playback side is BUILT and tested; there are NO recordings yet. Every line is still a Tamil subtitle with an English subtitle under it. Nothing has been downloaded, installed or paid for, and no AI voice has been generated.
+
+What exists in the game now:
+- `UTMVoiceSubsystem` plays `/Game/Audio/Voice/<chapter file>/<line ID>` when a scene line starts; the subtitle waits for the recording if it is longer than 5.2 s; skipping a scene stops the voice; a missing recording is silently a normal subtitle.
+- Phone > Settings has "Voices: ON/OFF" and "Voice volume" (100/75/50/25%). These settings are not saved between runs (same as the subtitle switches).
+- `tools/import_voice.py` turns a folder `<folder>/<chapter file>/<line ID>.wav` (or .ogg/.flac) into sound assets. Same file name again = replaces the earlier take (how a temporary AI voice is swapped for an actor).
+- The headless test checks the line IDs, playing, stopping, voices-off, the 9.6 s subtitle wait (with a 1.2 s test tone registered as a pretend 9 s recording) and the coverage count (`CountVoicedLines`: 1 voiced of all lines, that one being a test registration).
+- NOT tested: how it sounds (the headless test runs without sound), loudness, real Tamil recordings, lip sync.
 
 ## 1. How much voice is there? (measured from the game data)
 `python tools/voice_script_export.py` reads all dialogue scenes (Chapters 1 to 9):
@@ -30,7 +37,7 @@ Do not record anything until a native speaker has corrected the Tamil (`docs/rev
 
 If there is no budget for actors, the temporary AI voices can ship, but only if the licence allows it and a native speaker approves each line. Tell me which way you want to go; it is your decision.
 
-## 5. What I would build in the game (not started)
+## 5. What was planned for the game (items 1 to 4 are built, see the status above; 5 and 6 are not)
 1. **Playback:** when a dialogue line starts, play `Content/Audio/Voice/<chapter>/<line id>`; the subtitle waits for the audio length if it is longer than the usual 5 seconds. Skipping a line (Enter) stops its audio.
 2. **Importing:** a script (`tools/import_voice.py`, run in the editor) that turns a folder of WAV files into game sound assets by the line ID. WAV, OGG, FLAC and MP3 can all be imported by Unreal ([Epic: importing audio](https://dev.epicgames.com/documentation/unreal-engine/importing-audio-files?lang=ja)).
 3. **Settings:** a "Voice volume" and a "Voices on/off" entry in the phone's Settings app, next to the subtitle switches that already exist. Subtitles stay on by default, because the audio is Tamil and the English line helps non-Tamil players.

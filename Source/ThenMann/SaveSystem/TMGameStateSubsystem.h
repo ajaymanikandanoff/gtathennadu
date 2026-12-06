@@ -80,6 +80,9 @@ public:
 	/** Settings app: which subtitle lines the HUD shows (not saved yet). */
 	UPROPERTY(BlueprintReadWrite, Category = "TM|Settings") bool bShowTamilSubtitles = true;
 	UPROPERTY(BlueprintReadWrite, Category = "TM|Settings") bool bShowEnglishSubtitles = true;
+	/** Voice lines: on/off and volume 0..1 (not saved yet, like the subtitle switches). */
+	UPROPERTY(BlueprintReadWrite, Category = "TM|Settings") bool bVoiceEnabled = true;
+	UPROPERTY(BlueprintReadWrite, Category = "TM|Settings") float VoiceVolume = 1.0f;
 
 	/** Saves, resets, reloads and checks results. Returns true when everything persisted. */
 	bool RunSelfTest();

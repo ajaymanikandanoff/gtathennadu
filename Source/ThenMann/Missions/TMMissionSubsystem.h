@@ -16,6 +16,7 @@ struct FTMMissionLine
 struct FTMScene
 {
 	TArray<FTMMissionLine> Lines;
+	FString Chapter;   // the dialogue file it came from ("chapter7"): part of the voice line ID
 	FName SetFlag;
 	FString Notice;
 };
@@ -149,6 +150,11 @@ public:
 	/** One evaluation pass (also runs on a 0.25 s timer). */
 	UFUNCTION(BlueprintCallable, Category = "Missions") void Evaluate();
 
+	/** Voice: how many scene lines have a recording, of how many in all (the rest show as subtitles only). */
+	void CountVoicedLines(int32& OutVoiced, int32& OutTotal) const;
+	/** Seconds the current scene line stays on screen (5.2 unless a longer recording is playing). */
+	float GetCurrentLineSeconds() const { return CurrentLineSeconds; }
+
 	/** Resolves a waypoint target id to a world location. */
 	bool ResolveTarget(FName TargetId, FVector& OutLocation) const;
 
@@ -193,4 +199,5 @@ private:
 	int32 SceneLine = 0;
 	bool bScenePlaying = false;
 	FTimerHandle SceneTimer;
+	float CurrentLineSeconds = 5.2f;
 };

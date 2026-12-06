@@ -377,6 +377,14 @@ void UTMPhoneWidget::BuildUI()
 		SettingsEnglish = Cast<UTextBlock>(EnglishBtn->GetChildAt(0));
 		EnglishBtn->OnClicked.AddDynamic(this, &UTMPhoneWidget::OnToggleEnglish);
 		V->AddChildToVerticalBox(EnglishBtn)->SetPadding(FMargin(4.f, 4.f));
+		UButton* VoiceBtn = NewButton(TEXT("Voices: ON"), 18);
+		SettingsVoice = Cast<UTextBlock>(VoiceBtn->GetChildAt(0));
+		VoiceBtn->OnClicked.AddDynamic(this, &UTMPhoneWidget::OnToggleVoices);
+		V->AddChildToVerticalBox(VoiceBtn)->SetPadding(FMargin(4.f, 4.f));
+		UButton* VolumeBtn = NewButton(TEXT("Voice volume: 100%"), 18);
+		SettingsVolume = Cast<UTextBlock>(VolumeBtn->GetChildAt(0));
+		VolumeBtn->OnClicked.AddDynamic(this, &UTMPhoneWidget::OnCycleVolume);
+		V->AddChildToVerticalBox(VolumeBtn)->SetPadding(FMargin(4.f, 4.f));
 		V->AddChildToVerticalBox(NewText(FString::Printf(TEXT("Phone: %s"), *GetStyleName().ToString()), 15, false, true))->SetPadding(FMargin(4.f, 14.f, 4.f, 0.f));
 	}
 
@@ -594,6 +602,8 @@ void UTMPhoneWidget::RefreshSettingsLabels()
 	if (!State || !SettingsTamil) { return; }
 	SettingsTamil->SetText(FText::FromString(FString::Printf(TEXT("Tamil subtitles: %s"), State->bShowTamilSubtitles ? TEXT("ON") : TEXT("OFF"))));
 	SettingsEnglish->SetText(FText::FromString(FString::Printf(TEXT("English subtitles: %s"), State->bShowEnglishSubtitles ? TEXT("ON") : TEXT("OFF"))));
+	if (SettingsVoice) { SettingsVoice->SetText(FText::FromString(FString::Printf(TEXT("Voices: %s"), State->bVoiceEnabled ? TEXT("ON") : TEXT("OFF")))); }
+	if (SettingsVolume) { SettingsVolume->SetText(FText::FromString(FString::Printf(TEXT("Voice volume: %d%%"), FMath::RoundToInt(State->VoiceVolume * 100.f)))); }
 }
 
 // ---------------------------------------------------------------- actions
@@ -692,8 +702,26 @@ void UTMPhoneWidget::ToggleEnglishSubtitles()
 	RefreshSettingsLabels();
 }
 
+void UTMPhoneWidget::ToggleVoices()
+{
+	if (UTMGameStateSubsystem* State = PhoneStateOf(this)) { State->bVoiceEnabled = !State->bVoiceEnabled; }
+	RefreshSettingsLabels();
+}
+
+void UTMPhoneWidget::CycleVoiceVolume()
+{
+	if (UTMGameStateSubsystem* State = PhoneStateOf(this))
+	{
+		const int32 Pct = FMath::RoundToInt(State->VoiceVolume * 100.f);
+		State->VoiceVolume = Pct > 75 ? 0.75f : (Pct > 50 ? 0.5f : (Pct > 25 ? 0.25f : 1.0f));
+	}
+	RefreshSettingsLabels();
+}
+
 // ---------------------------------------------------------------- read-outs
 FText UTMPhoneWidget::GetStatusBarTime() const { return StatusTime ? StatusTime->GetText() : FText::GetEmpty(); }
+FText UTMPhoneWidget::GetSettingsVoiceLabel() const { return SettingsVoice ? SettingsVoice->GetText() : FText::GetEmpty(); }
+FText UTMPhoneWidget::GetSettingsVolumeLabel() const { return SettingsVolume ? SettingsVolume->GetText() : FText::GetEmpty(); }
 FText UTMPhoneWidget::GetSettingsTamilLabel() const { return SettingsTamil ? SettingsTamil->GetText() : FText::GetEmpty(); }
 FText UTMPhoneWidget::GetHomeMessagesLabel() const { return MessagesLabel ? MessagesLabel->GetText() : FText::GetEmpty(); }
 FText UTMPhoneWidget::GetNotificationsSummary() const { return NotificationsSummaryBlock ? NotificationsSummaryBlock->GetText() : FText::GetEmpty(); }

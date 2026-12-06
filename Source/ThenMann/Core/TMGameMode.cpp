@@ -11,6 +11,7 @@
 #include "Core/TMPlayerController.h"
 #include "GameFramework/PlayerStart.h"
 #include "Missions/TMMissionSubsystem.h"
+#include "Audio/TMVoiceSubsystem.h"
 #include "UI/TMFullMapWidget.h"
 #include "UI/TMMinimap.h"
 #include "World/TMRealWorld.h"
@@ -1701,6 +1702,14 @@ void ATMGameMode::RunPhoneSelfTest()
 	}
 	P->ToggleTamilSubtitles();
 	PhoneCheck(State->bShowTamilSubtitles, "Tamil subtitles switched back on");
+	PhoneCheck(P->GetSettingsVoiceLabel().ToString() == TEXT("Voices: ON") && P->GetSettingsVolumeLabel().ToString() == TEXT("Voice volume: 100%"), "Settings shows Voices ON at 100%");
+	P->ToggleVoices();
+	PhoneCheck(!State->bVoiceEnabled && P->GetSettingsVoiceLabel().ToString() == TEXT("Voices: OFF"), "Settings can switch the voices off");
+	P->ToggleVoices();
+	P->CycleVoiceVolume();
+	PhoneCheck(FMath::IsNearlyEqual(State->VoiceVolume, 0.75f) && P->GetSettingsVolumeLabel().ToString() == TEXT("Voice volume: 75%"), "the volume steps down to 75%");
+	P->CycleVoiceVolume(); P->CycleVoiceVolume(); P->CycleVoiceVolume();
+	PhoneCheck(FMath::IsNearlyEqual(State->VoiceVolume, 1.0f) && State->bVoiceEnabled, "the volume wraps from 25% back to 100%, voices on again");
 
 	// Navigation
 	P->GoHome();
@@ -2815,6 +2824,39 @@ void ATMGameMode::RunMissionPhaseB()
 	MissionCheck(State->LoadFromSlot(0) && State->HasStoryFlag(TEXT("Chapter8_Complete")) && State->HasStoryFlag(TEXT("Ending_NewOwner")) && State->HasStoryFlag(TEXT("Festival_Deal")) && State->CurrentSave->Money == 8400,
 		"after reloading, the ending, the festival decision and the money are back");
 	MissionCheck(Mis->GetActiveMissionId() == TEXT("M9_01"), "the reloaded save continues with M9_01 active");
+
+	// ---------- voice lines (the recordings are not made yet; this tests the playback pipeline with a 1.2 s test tone)
+	{
+		UTMVoiceSubsystem* Voice = World->GetSubsystem<UTMVoiceSubsystem>();
+		MissionCheck(Voice != nullptr, "the voice subsystem exists");
+		if (Voice)
+		{
+			MissionCheck(UTMVoiceSubsystem::MakeLineId(TEXT("chapter7"), TEXT("Varman_Meet"), 0) == TEXT("VO_chapter7_Varman_Meet_00"), "line IDs match docs/voice/Voice_Script.csv");
+			MissionCheck(Voice->HasLine(TEXT("_selftest"), TEXT("VO__selftest_beep_00")) && !Voice->HasLine(TEXT("chapter7"), TEXT("VO_chapter7_Varman_Meet_00")), "the imported test tone is found by its ID; unrecorded lines are not");
+			const float Len = Voice->PlayLine(TEXT("_selftest"), TEXT("VO__selftest_beep_00"));
+			MissionCheck(Len > 1.0f && Len < 1.5f && Voice->IsPlaying(), "the test recording plays and reports its length (about 1.2 s)");
+			Voice->StopLine();
+			MissionCheck(!Voice->IsPlaying(), "stopping ends the line");
+			State->bVoiceEnabled = false;
+			MissionCheck(Voice->PlayLine(TEXT("_selftest"), TEXT("VO__selftest_beep_00")) == 0.f && !Voice->IsPlaying(), "with voices switched off nothing plays");
+			State->bVoiceEnabled = true;
+
+			// a scene line with a (pretend) 9 second recording: the voice starts, the subtitle waits for it, skipping stops it
+			USoundBase* Beep = LoadObject<USoundBase>(nullptr, TEXT("/Game/Audio/Voice/_selftest/VO__selftest_beep_00.VO__selftest_beep_00"));
+			MissionCheck(Beep != nullptr, "the test tone loads as a sound asset");
+			Voice->RegisterTestLine(TEXT("VO_chapter7_Jill_Idle_00"), Beep, 9.f);
+			MissionCheck(Mis->PlayScene(TEXT("Jill_Idle")) && Voice->IsPlaying() && Voice->GetPlayingId() == TEXT("VO_chapter7_Jill_Idle_00") && FMath::IsNearlyEqual(Mis->GetCurrentLineSeconds(), 9.6f, 0.01f),
+				"a scene line plays its recording and the subtitle waits for it (9.6 s)");
+			Mis->SkipScene();
+			MissionCheck(!Voice->IsPlaying(), "skipping the scene stops the voice");
+			MissionCheck(Mis->PlayScene(TEXT("Jung_Idle")) && !Voice->IsPlaying() && FMath::IsNearlyEqual(Mis->GetCurrentLineSeconds(), 5.2f, 0.01f), "a line without a recording is a plain 5.2 s subtitle");
+			Mis->SkipScene();
+			int32 Voiced = 0, Total = 0;
+			Mis->CountVoicedLines(Voiced, Total);
+			MissionCheck(Voiced == 1 && Total > 600, "the coverage report counts 1 voiced line of all the scene lines");
+			Voice->ClearTestLines();
+		}
+	}
 
 	// ======================= Chapter 9: Epilogue (Doom), played from the NewOwner / Festival_Deal path just reloaded
 	Pump();
