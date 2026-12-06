@@ -132,3 +132,6 @@ The Tamil has NOT been reviewed by a native speaker (the assistant is not one); 
 
 ### Map in the car (2026-12-06)
 M (D-pad down) now opens the full-screen map from the driver's seat too. While it is open the car is held with the handbrake and ignores the driving keys, Exit and Reset; closing the map releases it. The radar and the map now turn with the car's heading in a car (they used the camera rotation, which a car does not update). 3 new VEHICLE checks, all 8 suites pass. NOT done: the real key press in a moving car was not tried by hand (the tests call the same toggle the key calls), the radar does not zoom out with speed, and the car stops dead when the map opens (no coasting).
+
+### Voice plan (2026-12-06)
+`docs/14_Voice_Plan.md` is a plan only: the game has no voice yet. Measured from the data: 622 spoken lines (530 different takes), about 45 minutes (estimate), 32 speaker names. `tools/voice_script_export.py` writes the recording script `docs/voice/Voice_Script.csv` with stable line IDs. Recommended order: native Tamil review, temporary AI voices, then human actors. Nothing was downloaded, installed or paid for; the licence and Tamil quality of the cloud and open-source voice options were NOT verified (the plan says so). Waiting for the owner's decisions in section 8 of the plan.
